@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>白话尺 · 这段话有多难读（离线版）</title>
+<style>
+  :root{
+    --bg:#f7f5ef; --card:#ffffff; --ink:#1c2430; --muted:#5b6675; --line:#e4dfd3;
+    --accent:#0f5c55; --soft:#eef5f3;
+    --a:#17795a; --a-bg:#e7f4ee;
+    --b:#2f6f9e; --b-bg:#e8f1f8;
+    --c:#a86a10; --c-bg:#fbf1df;
+    --d:#b23a2c; --d-bg:#fbeae7;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);line-height:1.6;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Roboto,sans-serif;}
+  button{font-family:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:26px 16px 52px}
+
+  header .kicker{font-size:12.5px;letter-spacing:.14em;color:#8a5a12;font-weight:700}
+  header h1{font-size:31px;line-height:1.28;margin:8px 0 8px;letter-spacing:-.01em}
+  header .sub{margin:0;color:#38414f;font-size:15px;max-width:760px}
+  header .tiny{margin:8px 0 0;color:var(--muted);font-size:12.5px}
+  header .tiny b{color:var(--ink)}
+
+  /* ---- 改前 → 改后 ---- */
+  .pair{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+  .pair-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin-bottom:9px}
+  .pair-title{font-size:14px;font-weight:800}
+  .pair-note{font-size:12px;color:var(--muted)}
+  .pair-grid{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);gap:8px;align-items:stretch}
+  .side{display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line);border-radius:12px;
+    padding:10px 12px;background:#fbfaf6;cursor:pointer;color:var(--ink);transition:border-color .15s ease,transform .15s ease}
+  .side:hover{transform:translateY(-1px)}
+  .side.before{border-color:#ecd3cb;background:#fdf6f3}
+  .side.before:hover{border-color:var(--d)}
+  .side.after{border-color:#c9e0d6;background:#f4faf7}
+  .side.after:hover{border-color:var(--accent)}
+  .side-tag{font-size:11.5px;font-weight:700;color:var(--muted)}
+  .side-score{display:flex;align-items:baseline;gap:6px}
+  .side-score b{font-size:26px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+  .side.before .side-score b{color:var(--d)}
+  .side.after .side-score b{color:var(--a)}
+  .side-score i{font-style:normal;font-size:12px;font-weight:800;padding:1px 7px;border-radius:999px;background:#fff;border:1px solid var(--line)}
+  .side-txt{font-size:12px;color:var(--muted);line-height:1.55;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .side .go{font-size:11.5px;color:var(--accent);font-weight:700;margin-top:2px}
+  .arrow{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:18px;font-weight:700}
+
+  /* ---- 主区 ---- */
+  .grid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:14px;margin-top:14px;align-items:start}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+
+  .samples{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:9px}
+  .lab{font-size:12px;color:var(--muted);font-weight:700;margin-right:2px}
+  .smp{font-size:12.5px;font-weight:700;padding:4px 11px;border-radius:999px;border:1px solid var(--line);
+    background:#fbfaf6;color:var(--ink);cursor:pointer}
+  .smp:hover{border-color:var(--accent);color:var(--accent)}
+  .smp.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .tag{font-size:11px;color:#8a5a12;background:#fbf0e2;border-radius:6px;padding:1px 6px;margin-left:auto}
+
+  #editor{width:100%;min-height:220px;border:1px solid var(--line);border-radius:12px;padding:12px;
+    font:inherit;font-size:15px;line-height:1.75;color:var(--ink);background:#fffdf9;resize:vertical;outline:none}
+  #editor:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(15,92,85,.1)}
+
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  .btn{font-size:14.5px;font-weight:700;padding:9px 17px;border-radius:999px;border:1px solid var(--line);
+    background:#fff;color:var(--ink);cursor:pointer}
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:#0c4b45}
+  .btn:disabled{opacity:.6;cursor:default}
+  .meta{margin-left:auto;font-size:12.5px;color:var(--muted);white-space:nowrap}
+  .hint{margin:9px 0 0;font-size:11.5px;color:var(--muted);line-height:1.6}
+
+  /* ---- 结果 ---- */
+  .result{min-height:300px}
+  .empty{text-align:center;color:var(--muted);font-size:14px;padding:56px 12px;line-height:2}
+  .scorebox{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:4px 2px 0}
+  .score-main{display:flex;align-items:baseline;gap:4px}
+  .score-num{font-size:72px;font-weight:800;line-height:.95;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+  .score-unit{font-size:13px;color:var(--muted);font-weight:600}
+  .grade-pill{display:inline-block;padding:4px 13px;border-radius:999px;font-size:14px;font-weight:800}
+  .score-desc{font-size:13.5px;color:var(--muted);margin-top:7px}
+  .g-A .score-num{color:var(--a)} .g-A .grade-pill{background:var(--a-bg);color:var(--a)}
+  .g-B .score-num{color:var(--b)} .g-B .grade-pill{background:var(--b-bg);color:var(--b)}
+  .g-C .score-num{color:var(--c)} .g-C .grade-pill{background:var(--c-bg);color:var(--c)}
+  .g-D .score-num{color:var(--d)} .g-D .grade-pill{background:var(--d-bg);color:var(--d)}
+
+  .meter{position:relative;height:8px;background:#ebe6da;border-radius:999px;margin:16px 10px 5px}
+  .meter .tick{position:absolute;top:-3px;width:2px;height:14px;background:#cfc7b5;border-radius:2px}
+  .meter .dot{position:absolute;top:-5px;width:18px;height:18px;border-radius:50%;background:var(--accent);
+    border:3px solid #fff;transform:translateX(-9px);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+  .m-g-A .dot{background:var(--a)} .m-g-B .dot{background:var(--b)}
+  .m-g-C .dot{background:var(--c)} .m-g-D .dot{background:var(--d)}
+  .meter-legend{position:relative;height:15px;margin:0 4px;font-size:10.5px;color:#8b8f96}
+  .meter-legend span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+  .meter-legend .ml-0{left:0;transform:none}
+  .meter-legend .ml-100{left:auto;right:0;transform:none}
+
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:7px;margin-top:13px}
+  .fact{background:#f8f6f0;border-radius:10px;padding:7px 4px;text-align:center}
+  .fact b{display:block;font-size:15.5px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}
+  .fact span{display:block;font-size:10.5px;color:var(--muted);line-height:1.4}
+
+  h3.sec{font-size:14px;margin:18px 0 8px;padding-left:9px;border-left:4px solid var(--accent);line-height:1.3}
+  h3.sec small{font-weight:600;color:var(--muted);font-size:11.5px;margin-left:5px}
+
+  .dim{margin:9px 0}
+  .dim-top{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}
+  .dim-top .dl{font-weight:700}
+  .dim-top .dl i{font-style:normal;font-weight:600;color:var(--muted);font-size:11px;margin-left:5px}
+  .dim-top .dv{font-weight:800;font-variant-numeric:tabular-nums}
+  .bar{height:7px;background:#eee9dd;border-radius:999px;overflow:hidden;margin:5px 0 3px}
+  .bar i{display:block;height:100%;border-radius:999px;background:var(--accent)}
+  .bar.mid i{background:var(--c)}
+  .bar.low i{background:var(--d)}
+  .dn{font-size:11.5px;color:var(--muted)}
+
+  .prob{border-left:4px solid #cfc7b5;background:#faf8f2;border-radius:0 10px 10px 0;padding:9px 11px;margin:9px 0}
+  .prob.sev-hi{border-left-color:var(--d);background:#fcf3f1}
+  .prob.sev-mid{border-left-color:var(--c);background:#fcf7ec}
+  .prob-head{display:flex;flex-wrap:wrap;gap:4px 9px;align-items:baseline;font-size:12px;color:var(--muted)}
+  .prob-head b{font-size:13px;color:var(--ink)}
+  .prob-labels{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 5px}
+  .lab-chip{font-size:11px;background:#f0ebe0;color:#5c4a20;border-radius:6px;padding:1px 7px;font-weight:700}
+  .prob blockquote{margin:0;padding:8px 10px;background:#fff;border:1px solid var(--line);border-radius:8px;
+    font-size:13.5px;line-height:1.75;overflow-wrap:anywhere;word-break:break-word}
+  .tips{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:#37424f}
+  .tips li{margin:2px 0}
+  .allgood{margin:8px 0;padding:10px 12px;border-radius:10px;background:#f1f8f4;color:#1c6b4c;font-size:13px;font-weight:600}
+
+  .term-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:6px 2px;border-bottom:1px dashed var(--line);font-size:13px}
+  .term-row .t{font-weight:800}
+  .term-row .x{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+  .term-row .p{color:var(--accent);font-weight:700}
+  .term-row .n{margin-left:auto;font-size:10.5px;color:var(--muted)}
+
+  footer{margin-top:22px;border-top:1px solid var(--line);padding-top:12px;font-size:11.5px;color:#8b8f96;
+    display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between}
+  footer a{color:var(--accent)}
+
+  /* ---- 复制失败时的纯文本弹层 ---- */
+  .sheet{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(20,24,32,.45);z-index:20;
+    display:flex;align-items:center;justify-content:center;padding:16px}
+  .sheet[hidden]{display:none}
+  .sheet-card{background:#fff;border-radius:14px;padding:14px;width:100%;max-width:620px;max-height:86vh;
+    display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+  .sheet-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:800}
+  .sheet-head button{font-size:12.5px;font-weight:700;padding:4px 12px;border-radius:999px;border:1px solid var(--line);
+    background:#fff;color:var(--ink);cursor:pointer}
+  .sheet-hint{margin:0;font-size:12px;color:var(--muted)}
+  #sheetText{width:100%;flex:1;min-height:280px;border:1px solid var(--line);border-radius:10px;padding:10px;
+    font:inherit;font-size:12.5px;line-height:1.6;background:#fffdf9;color:var(--ink);resize:vertical}
+
+  @media (max-width:900px){
+    .grid{grid-template-columns:1fr}
+    .result{min-height:0}
+  }
+  @media (max-width:640px){
+    .wrap{padding:18px 12px 44px}
+    header h1{font-size:24px}
+    .pair-grid{grid-template-columns:1fr;gap:6px}
+    .arrow{transform:rotate(90deg);height:16px;line-height:16px}
+    #editor{min-height:170px}
+    .score-num{font-size:60px}
+    .meta{margin-left:0;flex-basis:100%}
+  }
+  @media print{
+    body{background:#fff}
+    .samples,.row,.hint,.pair{display:none}
+    .panel{border:0;padding:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">白话尺 · plaincheck · 离线网页版</div>
+    <h1>这段话，到底有多难读？</h1>
+    <p class="sub">粘一段通知、条款、说明书，点一下「体检」：给你一个 0–100 的分、最长的那句在哪、哪些词该换成大白话。</p>
+    <p class="tiny">全部在浏览器本地算，<b>不联网、不上传、不登录</b>；打分规则、阈值、词典与 Python 命令行版是同一套（<b>同配置、同词典、同一样例分数已逐项对齐</b>）。</p>
+  </header>
+
+  <section class="pair" aria-label="改前改后对比">
+    <div class="pair-head">
+      <span class="pair-title">改前 → 改后</span>
+      <span class="pair-note">同一件事两种写法；两边分数都是页面现场算的，点卡片可载入正文</span>
+    </div>
+    <div class="pair-grid">
+      <button type="button" class="side before" id="loadBefore">
+        <span class="side-tag" id="beforeLabel">改前 · 公文腔</span>
+        <span class="side-score"><b id="beforeScore">—</b><i id="beforeGrade">…</i></span>
+        <span class="side-txt" id="beforeText"></span>
+        <span class="go">点开看这段 →</span>
+      </button>
+      <div class="arrow" aria-hidden="true">→</div>
+      <button type="button" class="side after" id="loadAfter">
+        <span class="side-tag" id="afterLabel">改后 · 大白话</span>
+        <span class="side-score"><b id="afterScore">—</b><i id="afterGrade">…</i></span>
+        <span class="side-txt" id="afterText"></span>
+        <span class="go">点开看这段 →</span>
+      </button>
+    </div>
+  </section>
+
+  <main class="grid">
+
+    <section class="panel" aria-label="输入">
+      <div class="samples">
+        <span class="lab">一键样例</span>
+        <button type="button" class="smp" data-sample="notice">物业通知</button>
+        <button type="button" class="smp" data-sample="bank">银行条款式</button>
+        <button type="button" class="smp" data-sample="checkup">体检说明式</button>
+        <span class="tag">仿真文本</span>
+      </div>
+      <textarea id="editor" spellcheck="false" placeholder="把要检查的一段中文粘在这里，然后点「体检」…"></textarea>
+      <div class="row">
+        <button type="button" class="btn primary" id="run">体检</button>
+        <button type="button" class="btn" id="clear">清空</button>
+        <button type="button" class="btn" id="copy">复制报告</button>
+        <span class="meta" id="inputMeta">0 字</span>
+      </div>
+      <p class="hint">样例是为演示自写的仿真文字（机构名、日期均为虚构），不是真实文件。分数是规则启发式，不是国标，不构成法律或合规意见。</p>
+    </section>
+
+    <section class="panel result" id="result" aria-live="polite">
+      <div id="emptyState" class="empty" hidden>左边粘一段文字，点「体检」。<br>不知道试什么？点上面的「物业通知」。</div>
+      <div id="resultBody" hidden></div>
+    </section>
+
+  </main>
+
+  <footer>
+    <span>白话尺 · plaincheck 网页版 ｜ 规则与命令行版一致 ｜ 全部本地计算</span>
+    <span><a href="../../../README.md">合集说明</a></span>
+  </footer>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-card">
+    <div class="sheet-head"><span>可读性体检报告（纯文本）</span><button type="button" id="sheetClose">关闭</button></div>
+    <p class="sheet-hint">浏览器不让自动复制，文本已全选：按 Ctrl+C（Mac 按 ⌘C）复制。</p>
+    <textarea id="sheetText" readonly spellcheck="false"></textarea>
+  </div>
+</div>
+
+<script>
+/* 白话尺 · 网页版核心引擎（纯函数，不碰 DOM）
+ *
+ * 与 Python 版一一对应：
+ *   src/plaincheck/text.py      strip_markdown / split_sentences / split_paragraphs /
+ *                               count_chars / extract_numbers
+ *   src/plaincheck/lexicon.py   term_hits / connector_count
+ *   src/plaincheck/metrics.py   compute_metrics
+ *   src/plaincheck/score.py     dimension_scores / total_score / grade / score_all
+ *   src/plaincheck/report.py    problem_sentences
+ *
+ * 词典与阈值/权重不写死在这里：由 build_web.py 从 data/lexicon.json、config/plaincheck.json
+ * 读出来后注入 window.PC_DATA；命令行版与网页版共用同一份配置。
+ * 一致性由 tests/test_web_parity.py 用 Node 跑 tests/golden_web.json 逐项核对。
+ */
+(function (root) {
+  "use strict";
+
+  var VERSION = "1.0.0";
+  var DIM_LABELS = {
+    sentence: "句长",
+    term: "术语密度",
+    structure: "结构复杂",
+    phrase: "长定语",
+    number: "数字与段落"
+  };
+  var DIM_KEYS = ["sentence", "term", "structure", "phrase", "number"];
+
+  /* 与 Python 的 round(x, nd) 对齐：对 double 的精确十进制展开做「就近舍入、正中间取偶」。
+   * 不用 x*10^n 再 Math.round——那会把 1.05 变成 10.5 的"正中间"而错判成 1.0。
+   * toFixed(20) 给出 double 的精确十进制展开（不足补零），据此判定 rest 与 0.5 的大小。 */
+  function pyRound(x, nd) {
+    if (!isFinite(x)) { return x; }
+    var neg = x < 0;
+    var s = Math.abs(x).toFixed(20);
+    var dot = s.indexOf(".");
+    var intPart = s.slice(0, dot);
+    var frac = s.slice(dot + 1);
+    var digits = intPart + frac.slice(0, nd);
+    var rest = frac.slice(nd);
+    var cmp;
+    if (rest.charAt(0) > "5") { cmp = 1; }
+    else if (rest.charAt(0) < "5") { cmp = -1; }
+    else { cmp = /[1-9]/.test(rest.slice(1)) ? 1 : 0; }
+
+    var clean = digits.replace(/^0+/, "") || "0";
+    var big;
+    if (typeof BigInt === "function") {
+      big = BigInt(clean);
+      if (cmp > 0 || (cmp === 0 && (big % BigInt(2)) === BigInt(1))) { big = big + BigInt(1); }
+      var res = big.toString();
+      if (nd > 0) {
+        while (res.length <= nd) { res = "0" + res; }
+        res = res.slice(0, res.length - nd) + "." + res.slice(res.length - nd);
+      }
+      var out = Number(res);
+      return neg ? -out : out;
+    }
+    /* 没有 BigInt 的极端老环境：退化为简单四舍五入（本页不会用到） */
+    var f = Math.pow(10, nd);
+    return Math.round(x * f) / f;
+  }
+
+  function clamp(x, lo, hi) {
+    if (lo === undefined) { lo = 0; }
+    if (hi === undefined) { hi = 100; }
+    return Math.max(lo, Math.min(hi, x));
+  }
+
+  function countOcc(text, sub) {
+    if (!sub) { return 0; }
+    return (text || "").split(sub).length - 1;
+  }
+
+  /* ---------- text.py ---------- */
+
+  function stripMarkdown(text) {
+    var t = text || "";
+    t = t.replace(/```[\s\S]*?```/g, " ");
+    t = t.replace(/`([^`]*)`/g, "$1");
+    t = t.replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1");
+    t = t.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
+    t = t.replace(/^\s{0,3}#{1,6}\s*/gm, "");
+    t = t.replace(/^\s{0,3}>\s?/gm, "");
+    t = t.replace(/^\s*(?:[-*+]|\d+[.)、])\s+/gm, "");
+    t = t.replace(/[*_~]{1,3}/g, "");
+    t = t.replace(/^\s*\|?[\s|:\-]+\|\s*$/gm, " ");
+    t = t.replace(/\|/g, " ");
+    return t;
+  }
+
+  var TRIM_EDGE = /^[ \t\r\u3000]+|[ \t\r\u3000]+$/g;
+
+  function splitSentences(text) {
+    var parts = (text || "").split(/[。！？!?；;\n]+/);
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var s = parts[i].replace(TRIM_EDGE, "");
+      if (s) { out.push(s); }
+    }
+    return out;
+  }
+
+  function splitParagraphs(text) {
+    var t = text || "";
+    var raw = /\n\s*\n+/.test(t) ? t.split(/\n\s*\n+/) : t.split("\n");
+    var out = [];
+    for (var i = 0; i < raw.length; i++) {
+      var p = raw[i].trim();
+      if (p) { out.push(p); }
+    }
+    return out;
+  }
+
+  function countChars(text) {
+    var m = (text || "").match(/[\u4e00-\u9fffA-Za-z0-9]/g);
+    return m ? m.length : 0;
+  }
+
+  function extractNumbers(text) {
+    return (text || "").match(/\d+(?:\.\d+)?%?/g) || [];
+  }
+
+  /* ---------- lexicon.py ---------- */
+
+  function termHits(text, lex) {
+    var t = text || "";
+    var items = (lex && lex.terms) || [];
+    var out = [];
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i] || {};
+      var term = it.term || "";
+      var n = term ? countOcc(t, term) : 0;
+      if (n) {
+        out.push({
+          term: term,
+          count: n,
+          plain: it.plain == null ? "" : String(it.plain),
+          note: it.note == null ? "" : String(it.note)
+        });
+      }
+    }
+    out.sort(function (a, b) {
+      return (b.count - a.count) || (b.term.length - a.term.length) || 0;
+    });
+    return out;
+  }
+
+  function connectorCount(text, lex) {
+    var t = text || "";
+    var conns = (lex && lex.connectors) || [];
+    var n = 0;
+    for (var i = 0; i < conns.length; i++) {
+      if (conns[i]) { n += countOcc(t, conns[i]); }
+    }
+    return n;
+  }
+
+  /* ---------- metrics.py ---------- */
+
+  function density(count, chars) {
+    return chars ? pyRound(count / chars * 100.0, 3) : 0;
+  }
+
+  function computeMetrics(text, lex, cfg) {
+    var reading = (cfg && cfg.reading) || {};
+    var longTh = parseInt(reading.long_sentence == null ? 35 : reading.long_sentence, 10);
+    var veryLongTh = parseInt(reading.very_long_sentence == null ? 50 : reading.very_long_sentence, 10);
+
+    var plain = stripMarkdown(text);
+    var sentences = splitSentences(plain);
+    var paragraphs = splitParagraphs(plain);
+    var chars = countChars(plain);
+
+    var lengths = [];
+    var i;
+    for (i = 0; i < sentences.length; i++) { lengths.push(countChars(sentences[i])); }
+    var nSent = lengths.length;
+    var sumLen = 0;
+    var maxLen = 0;
+    var longCount = 0;
+    var veryLongCount = 0;
+    for (i = 0; i < lengths.length; i++) {
+      sumLen += lengths[i];
+      if (lengths[i] > maxLen) { maxLen = lengths[i]; }
+      if (lengths[i] >= longTh) { longCount += 1; }
+      if (lengths[i] >= veryLongTh) { veryLongCount += 1; }
+    }
+    var meanLen = nSent ? pyRound(sumLen / nSent, 2) : 0;
+    var longRatio = nSent ? pyRound(longCount / nSent, 4) : 0;
+
+    var hits = termHits(plain, lex);
+    var termTotal = 0;
+    for (i = 0; i < hits.length; i++) { termTotal += hits[i].count; }
+    var conn = connectorCount(plain, lex);
+    var brackets = (plain.match(/[（(]/g) || []).length;
+    var passive = countOcc(plain, "被");
+    var deC = countOcc(plain, "的");
+    var digits = extractNumbers(plain).length;
+
+    var paraSum = 0;
+    for (i = 0; i < paragraphs.length; i++) { paraSum += countChars(paragraphs[i]); }
+    var paraAvg = paragraphs.length ? pyRound(paraSum / paragraphs.length, 1) : 0;
+
+    var cpm = parseInt(reading.chars_per_minute == null ? 240 : reading.chars_per_minute, 10) || 240;
+    var readingMin = chars ? pyRound(chars / cpm, 1) : 0;
+
+    var details = [];
+    for (i = 0; i < sentences.length; i++) {
+      var s = sentences[i];
+      var len = lengths[i];
+      var hasTerms = [];
+      for (var h = 0; h < hits.length; h++) {
+        if (s.indexOf(hits[h].term) !== -1) { hasTerms.push(hits[h].term); }
+      }
+      details.push({
+        index: i + 1,
+        text: s,
+        chars: len,
+        is_long: len >= longTh,
+        is_very_long: len >= veryLongTh,
+        terms: hasTerms,
+        brackets: (s.match(/[（(]/g) || []).length,
+        de: countOcc(s, "的"),
+        passive: countOcc(s, "被")
+      });
+    }
+
+    return {
+      chars: chars,
+      sentences: sentences,
+      n_sent: nSent,
+      mean_len: meanLen,
+      max_len: maxLen,
+      long_count: longCount,
+      very_long_count: veryLongCount,
+      long_ratio: longRatio,
+      long_threshold: longTh,
+      very_long_threshold: veryLongTh,
+      terms: hits,
+      term_total: termTotal,
+      term_density: density(termTotal, chars),
+      connector_count: conn,
+      connector_density: density(conn, chars),
+      bracket_count: brackets,
+      bracket_density: density(brackets, chars),
+      passive_count: passive,
+      passive_density: density(passive, chars),
+      de_count: deC,
+      de_density: density(deC, chars),
+      digit_count: digits,
+      digit_density: density(digits, chars),
+      n_para: paragraphs.length,
+      para_avg: paraAvg,
+      reading_minutes: readingMin,
+      details: details
+    };
+  }
+
+  /* ---------- score.py ---------- */
+
+  function dimensionScores(m, cfg) {
+    var s = 100.0;
+    s -= Math.max(0.0, Number(m.mean_len) - 20.0) * 4.0;
+    s -= Math.min(50.0, Number(m.long_ratio) * 100.0 * 0.8);
+    var sentence = clamp(s);
+
+    var term = clamp(100.0 - Math.min(100.0, Number(m.term_density) * 22.0));
+
+    var st = 100.0;
+    st -= Math.min(40.0, Number(m.bracket_density) * 20.0);
+    st -= Math.min(35.0, Number(m.connector_density) * 12.0);
+    st -= Math.min(25.0, Number(m.passive_density) * 15.0);
+    var structure = clamp(st);
+
+    var phrase = clamp(100.0 - Math.max(0.0, Number(m.de_density) - 4.0) * 8.0);
+
+    var num = 100.0;
+    num -= Math.max(0.0, Number(m.digit_density) - 3.0) * 12.0;
+    num -= Math.max(0.0, Number(m.para_avg) - 120.0) * 0.4;
+    var number = clamp(num);
+
+    return {
+      sentence: pyRound(sentence, 1),
+      term: pyRound(term, 1),
+      structure: pyRound(structure, 1),
+      phrase: pyRound(phrase, 1),
+      number: pyRound(number, 1)
+    };
+  }
+
+  function totalScore(dims, cfg) {
+    var weights = (cfg && cfg.score && cfg.score.weights) || {};
+    var total = 0;
+    for (var i = 0; i < DIM_KEYS.length; i++) {
+      var k = DIM_KEYS[i];
+      var w = weights[k] == null ? 0 : Number(weights[k]);
+      total += Number(dims[k]) * w;
+    }
+    return pyRound(total, 1);
+  }
+
+  function gradeOf(total, cfg) {
+    var sc = (cfg && cfg.score) || {};
+    var g = sc.grades || {};
+    var labels = sc.grade_labels || {};
+    var a = g.A == null ? 85 : Number(g.A);
+    var b = g.B == null ? 70 : Number(g.B);
+    var c = g.C == null ? 55 : Number(g.C);
+    var gr;
+    if (total >= a) { gr = "A"; }
+    else if (total >= b) { gr = "B"; }
+    else if (total >= c) { gr = "C"; }
+    else { gr = "D"; }
+    return { grade: gr, label: String(labels[gr] == null ? gr : labels[gr]) };
+  }
+
+  function scoreAll(m, cfg) {
+    var dims = dimensionScores(m, cfg);
+    var total = totalScore(dims, cfg);
+    var g = gradeOf(total, cfg);
+    return { dimensions: dims, total: total, grade: g.grade, label: g.label };
+  }
+
+  /* ---------- report.py: problem_sentences ---------- */
+
+  function problemSentences(m, top) {
+    var out = [];
+    var details = m.details || [];
+    var hitTerms = m.terms || [];
+    for (var i = 0; i < details.length; i++) {
+      var d = details[i];
+      var labels = [];
+      var tips = [];
+      var penalty = 0.0;
+
+      if (d.is_very_long) {
+        labels.push("过长（" + d.chars + "字）");
+        penalty += d.chars * 0.8;
+      } else if (d.is_long) {
+        labels.push("超长句（" + d.chars + "字）");
+        penalty += d.chars * 0.5;
+      }
+      if (d.terms && d.terms.length) {
+        labels.push("术语：" + d.terms.slice(0, 3).join("、"));
+        penalty += 6.0 * d.terms.length;
+      }
+      if (d.brackets) {
+        labels.push("带括号注释");
+        penalty += 5.0;
+      }
+      if (d.de >= 3) {
+        labels.push("长定语（" + d.de + " 个“的”）");
+        penalty += 4.0;
+      }
+      if (d.passive) {
+        labels.push("被字句");
+        penalty += 3.0;
+      }
+      if (penalty <= 0) { continue; }
+
+      if (d.is_long) {
+        tips.push("拆句：在逗号或分号处断成 2–3 句，一句只说一件事。");
+      }
+      if (d.terms && d.terms.length) {
+        var head = d.terms.slice(0, 3);
+        var map = [];
+        for (var h = 0; h < hitTerms.length; h++) {
+          if (head.indexOf(hitTerms[h].term) !== -1) {
+            map.push("「" + hitTerms[h].term + "」→「" + hitTerms[h].plain + "」");
+          }
+        }
+        tips.push("换词：" + map.join("；"));
+      }
+      if (d.brackets) {
+        tips.push("把括号里的话单独成句，别塞进主句。");
+      }
+      if (d.de >= 3) {
+        tips.push("长定语拆开：先说“谁”，再说“做了什么”。");
+      }
+      if (d.passive) {
+        tips.push("被字句改主动：谁对谁做了什么。");
+      }
+
+      out.push({
+        index: d.index,
+        text: d.text,
+        chars: d.chars,
+        labels: labels,
+        penalty: pyRound(penalty, 1),
+        tips: tips
+      });
+    }
+    out.sort(function (a, b) {
+      return (b.penalty - a.penalty) || (a.index - b.index);
+    });
+    if (top !== undefined && top !== null) { out = out.slice(0, top); }
+    return out;
+  }
+
+  /* ---------- 一次分析（对应 cli.analyze + report 的 top_n） ---------- */
+
+  function analyze(text, lex, cfg) {
+    var m = computeMetrics(text, lex, cfg);
+    var sc = scoreAll(m, cfg);
+    var top = parseInt(((cfg && cfg.report) || {}).top_problems, 10);
+    if (!top) { top = 5; }
+    var probs = problemSentences(m, top);
+    return { metrics: m, score: sc, problems: probs };
+  }
+
+  var PC = {
+    VERSION: VERSION,
+    DIM_LABELS: DIM_LABELS,
+    DIM_KEYS: DIM_KEYS,
+    pyRound: pyRound,
+    stripMarkdown: stripMarkdown,
+    splitSentences: splitSentences,
+    splitParagraphs: splitParagraphs,
+    countChars: countChars,
+    extractNumbers: extractNumbers,
+    termHits: termHits,
+    connectorCount: connectorCount,
+    computeMetrics: computeMetrics,
+    dimensionScores: dimensionScores,
+    totalScore: totalScore,
+    gradeOf: gradeOf,
+    scoreAll: scoreAll,
+    problemSentences: problemSentences,
+    analyze: analyze
+  };
+
+  if (typeof module !== "undefined" && module.exports) { module.exports = PC; }
+  root.PC = PC;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+window.PC_DATA = {"config":{"app":{"name":"白话尺 · plaincheck","language":"zh-CN"},"paths":{"lexicon":"data/lexicon.json","out_dir":"out"},"reading":{"chars_per_minute":240,"long_sentence":35,"very_long_sentence":50},"score":{"weights":{"sentence":0.3,"term":0.25,"structure":0.2,"phrase":0.1,"number":0.15},"grades":{"A":85,"B":70,"C":55},"grade_labels":{"A":"很好读","B":"基本好读","C":"需要改","D":"难读"}},"report":{"top_problems":5,"max_problem_sentences":40},"logging":{"level":"INFO","file":"data/plaincheck.log","max_bytes":524288,"backup_count":2}},"lexicon":{"terms":[{"term":"予以","plain":"给予","note":"公文腔"},{"term":"鉴于","plain":"考虑到","note":""},{"term":"兹","plain":"现在","note":""},{"term":"特此","plain":"（可删去）","note":""},{"term":"现就","plain":"现在把","note":""},{"term":"如下","plain":"下面","note":""},{"term":"上述","plain":"上面说的","note":""},{"term":"该等","plain":"这些","note":""},{"term":"原则上","plain":"一般","note":""},{"term":"进一步","plain":"再","note":""},{"term":"切实","plain":"真正","note":""},{"term":"加强","plain":"多做","note":""},{"term":"落实","plain":"做到","note":""},{"term":"推进","plain":"推动","note":""},{"term":"优化","plain":"改好","note":""},{"term":"统筹","plain":"统一安排","note":""},{"term":"赋能","plain":"帮上忙","note":""},{"term":"抓手","plain":"办法","note":""},{"term":"闭环","plain":"有头有尾","note":""},{"term":"打造","plain":"做成","note":""},{"term":"提升","plain":"提高","note":""},{"term":"完善","plain":"补全","note":""},{"term":"保障","plain":"保证","note":""},{"term":"实施","plain":"执行","note":""},{"term":"开展","plain":"做","note":""},{"term":"部署","plain":"安排","note":""},{"term":"结合","plain":"按","note":""},{"term":"有关","plain":"这个","note":""},{"term":"相应","plain":"对应的","note":""},{"term":"涉及","plain":"关系到","note":""},{"term":"对于","plain":"对","note":""},{"term":"根据","plain":"按","note":""},{"term":"按照","plain":"按","note":""},{"term":"依照","plain":"按","note":""},{"term":"不得","plain":"不能","note":""},{"term":"严禁","plain":"不许","note":""},{"term":"责令","plain":"要求","note":""},{"term":"限期","plain":"限时间","note":""},{"term":"整改","plain":"改","note":""},{"term":"审批","plain":"批准","note":""},{"term":"备案","plain":"登记","note":""},{"term":"核准","plain":"批准","note":""},{"term":"申领","plain":"申请领","note":""},{"term":"经办","plain":"办理","note":""},{"term":"受理","plain":"接收","note":""},{"term":"办理","plain":"办","note":""},{"term":"核验","plain":"核对","note":""},{"term":"结算","plain":"结账","note":""},{"term":"资质","plain":"资格","note":""},{"term":"专项","plain":"专门","note":""},{"term":"协同","plain":"一起","note":""},{"term":"联动","plain":"一起动","note":""},{"term":"试点","plain":"先试","note":""},{"term":"示范","plain":"样板","note":""},{"term":"督促","plain":"催","note":""},{"term":"考核","plain":"考评","note":""},{"term":"评估","plain":"估计","note":""},{"term":"问责","plain":"追责","note":""},{"term":"贯彻执行","plain":"执行","note":""},{"term":"经研究","plain":"研究后","note":""},{"term":"印发","plain":"发","note":""},{"term":"转发","plain":"转给","note":""}],"connectors":["以及","并且","此外","同时","另外","综上","据此","为此","与此同时","在此基础上","除此之外"]},"samples":{"note":"以下文本均为演示用仿真样例（自行撰写），不是任何真实单位/机构的文件；人名、机构名、文号均为虚构。","samples":[{"id":"notice","label":"物业通知","tag":"仿真样例","text":"各位业主：\n\n为进一步加强小区消防安全管理，切实保障全体业主生命财产安全，根据《中华人民共和国消防法》及有关规定，结合本小区实际情况，现就楼道堆物清理有关事项通知如下。\n\n一、严禁在楼道、楼梯间、安全出口等公共区域堆放杂物（包括纸箱、旧家具、自行车等）；已堆放的，请于2027年1月10日前自行清理完毕。\n\n二、对于逾期未清理的物品，物业服务中心将予以统一清运，由此产生的费用及相关责任由物品所有人承担，特此告知。\n\n三、请各位业主积极配合，并将本通知转发至家人及租户；拒不配合的，物业将报请有关主管部门依照有关规定予以处理。\n\n特此通知。\n\nXX花园物业服务中心\n2026年12月31日"},{"id":"bank","label":"银行条款式","tag":"仿真样例","text":"尊敬的客户：\n\n鉴于您向我行申请办理个人消费贷款业务，根据《个人贷款管理办法》及我行有关规定，现将有关条款告知如下：\n\n一、贷款利率按照全国银行间同业拆借中心公布的贷款市场报价利率（LPR）加点确定，具体以借款合同记载为准；在合同有效期内，如遇国家利率政策调整，我行有权按照有关规定相应调整。\n\n二、借款人应当按照合同约定的期限和方式归还贷款本息，不得以任何理由拖欠；逾期未还的，我行有权依照合同约定计收罚息（罚息利率为合同执行利率上浮50%），并有权将有关信息报送金融信用信息基础数据库。\n\n三、本条款未尽事宜，依照《中华人民共和国民法典》及我行相关规定执行；如对上述内容有异议，请于收到本告知书之日起十五个工作日内向我行提出，否则视为无异议。\n\n特此告知。\n\nXX银行股份有限公司\n2026年12月31日"},{"id":"checkup","label":"体检说明式","tag":"仿真样例","text":"体检报告说明：\n\n本报告依据您本次体检所检项目的结果出具，仅供健康评估参考，不作为临床诊断依据（如对结果有疑问，请咨询医生）。\n\n一、检查结果中标注「↑」者表示高于参考区间，标注「↓」者表示低于参考区间；参考区间根据检测方法和试剂不同可能存在差异，具体以本中心实验室所采用的参考区间为准。\n\n二、部分指标（如血脂、血糖等）受饮食、运动、情绪及用药等因素影响，单次检测结果不能反映长期水平，建议结合既往检查结果动态观察；必要时请前往专科门诊进一步诊治。\n\n三、报告中所列检查项目未涵盖全部疾病，体检未见异常亦不能排除潜在疾病；如出现不适症状，应及时就医。\n\nXX健康体检中心\n2026年12月31日"}],"pair":{"before_label":"改前 · 公文腔","after_label":"改后 · 大白话","before":"各有关单位：为进一步优化营商环境、切实提升政务服务效能，根据《关于进一步优化政务服务事项办理流程的通知》有关要求，结合工作实际，现就有关事项通知如下：凡符合本通知规定条件的申请人，应当于规定期限内向所在地经办机构提交予以受理的申请材料（材料不齐全或者不符合法定形式的，由经办机构一次性告知需要补正的全部内容），经审核后予以办理，并根据审核结果予以相应处理，不得以任何理由推诿、拖延，特此通知。","after":"这份通知说的是三件事。\n\n第一，谁能办：条件写在通知附件里，对照一下就知道。\n\n第二，去哪办：带齐材料，去当地办事大厅。材料不齐，工作人员会一次告诉你要补什么。\n\n第三，多久办好：窗口收下材料后，在规定时间内给结果。符合条件就办，不符合会书面告诉你原因。\n\n有问题，打 12345 问。"}}};
+</script>
+<script>
+(function () {
+  "use strict";
+  var D = window.PC_DATA;
+  var CFG = D.config;
+  var LEX = D.lexicon;
+  var SAMPLES = D.samples;
+
+  var editor = document.getElementById("editor");
+  var runBtn = document.getElementById("run");
+  var clearBtn = document.getElementById("clear");
+  var copyBtn = document.getElementById("copy");
+  var meta = document.getElementById("inputMeta");
+  var emptyState = document.getElementById("emptyState");
+  var resultBody = document.getElementById("resultBody");
+  var sampleBtns = Array.prototype.slice.call(document.querySelectorAll(".smp"));
+
+  var GRADE_DESC = {
+    A: "读起来很顺，可以直接发。",
+    B: "基本好读；把下面标出的长句再拆一下就更稳。",
+    C: "需要改：先处理下面「最该先改」的几句话。",
+    D: "难读：建议重写，先拆句、再换词。"
+  };
+  var last = null;
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function fmt(n) { return String(n); }
+  function clampPct(v) { return Math.max(0, Math.min(100, Number(v))); }
+
+  function weightOf(key) {
+    var w = (CFG.score && CFG.score.weights) ? CFG.score.weights[key] : 0;
+    return Math.round(Number(w || 0) * 100);
+  }
+
+  function dimNote(key, m) {
+    if (key === "sentence") {
+      return "平均 " + m.mean_len + " 字/句；长句 " + m.long_count + " 句（阈值 " + m.long_threshold + " 字）";
+    }
+    if (key === "term") {
+      return "命中 " + m.term_total + " 次，每百字 " + m.term_density + " 个";
+    }
+    if (key === "structure") {
+      return "括号 " + m.bracket_count + " 处、连接词 " + m.connector_count + " 处、“被” " + m.passive_count + " 次";
+    }
+    if (key === "phrase") {
+      return "“的”字密度 " + m.de_density + " 次/百字（超过 4 开始扣分）";
+    }
+    if (key === "number") {
+      return "数字串 " + m.digit_count + " 个（每百字 " + m.digit_density + "），平均段落 " + m.para_avg + " 字";
+    }
+    return "";
+  }
+
+  function longestIndex(m) {
+    var idx = 0;
+    for (var i = 0; i < m.details.length; i++) {
+      if (m.details[i].chars === m.max_len) { idx = m.details[i].index; break; }
+    }
+    return idx;
+  }
+
+  function render(res) {
+    var m = res.metrics;
+    var sc = res.score;
+    var probs = res.problems;
+    var g = sc.grade;
+    var H = [];
+
+    H.push('<div class="g-' + g + '">');
+    H.push('<div class="scorebox">');
+    H.push('  <div class="score-main"><span class="score-num">' + Number(sc.total).toFixed(1) + '</span><span class="score-unit">/ 100</span></div>');
+    H.push('  <div class="score-side"><span class="grade-pill">' + esc(g) + ' · ' + esc(sc.label) + '</span>');
+    H.push('    <div class="score-desc">' + esc(GRADE_DESC[g] || "") + '</div></div>');
+    H.push('</div>');
+
+    H.push('<div class="meter m-g-' + g + '" aria-hidden="true">');
+    H.push('  <span class="tick" style="left:55%"></span><span class="tick" style="left:70%"></span><span class="tick" style="left:85%"></span>');
+    H.push('  <span class="dot" style="left:' + clampPct(sc.total) + '%"></span>');
+    H.push('</div>');
+    H.push('<div class="meter-legend"><span class="ml-0">0</span><span style="left:55%">55 及格</span><span style="left:70%">70</span><span style="left:85%">85</span><span class="ml-100">100</span></div>');
+
+    H.push('<div class="facts">');
+    H.push('  <div class="fact"><b>' + m.chars + '</b><span>字数</span></div>');
+    H.push('  <div class="fact"><b>' + m.n_sent + '</b><span>句子</span></div>');
+    H.push('  <div class="fact"><b>' + m.mean_len + '</b><span>平均句长（字）</span></div>');
+    H.push('  <div class="fact"><b>' + m.max_len + '</b><span>最长句 · 第 ' + longestIndex(m) + ' 句</span></div>');
+    H.push('  <div class="fact"><b>' + m.reading_minutes + '</b><span>预计朗读（分钟）</span></div>');
+    H.push('</div>');
+
+    H.push('<h3 class="sec">五个维度<small>各自 0–100，按权重加权成总分</small></h3>');
+    for (var i = 0; i < PC.DIM_KEYS.length; i++) {
+      var k = PC.DIM_KEYS[i];
+      var v = Number(sc.dimensions[k]);
+      var cls = v < 55 ? " low" : (v < 75 ? " mid" : "");
+      H.push('<div class="dim">');
+      H.push('  <div class="dim-top"><span class="dl">' + esc(PC.DIM_LABELS[k]) + '<i>权重 ' + weightOf(k) + '%</i></span><span class="dv">' + v.toFixed(1) + '</span></div>');
+      H.push('  <div class="bar' + cls + '"><i style="width:' + clampPct(v) + '%"></i></div>');
+      H.push('  <div class="dn">' + esc(dimNote(k, m)) + '</div>');
+      H.push('</div>');
+    }
+
+    H.push('<h3 class="sec">最该先改的句子<small>' + (probs.length ? probs.length + ' 句，按扣分从高到低' : '') + '</small></h3>');
+    if (!probs.length) {
+      H.push('<div class="allgood">没有发现明显问题句。</div>');
+    } else {
+      for (var p = 0; p < probs.length; p++) {
+        var it = probs[p];
+        var sev = it.penalty >= 40 ? " sev-hi" : (it.penalty >= 15 ? " sev-mid" : "");
+        H.push('<div class="prob' + sev + '">');
+        H.push('  <div class="prob-head"><b>第 ' + it.index + ' 句</b><span>' + it.chars + ' 字</span><span>扣分权重 ' + it.penalty + '</span></div>');
+        H.push('  <div class="prob-labels">');
+        for (var l = 0; l < it.labels.length; l++) {
+          H.push('    <span class="lab-chip">' + esc(it.labels[l]) + '</span>');
+        }
+        H.push('  </div>');
+        H.push('  <blockquote>' + esc(it.text) + '</blockquote>');
+        if (it.tips.length) {
+          H.push('  <ul class="tips">');
+          for (var t = 0; t < it.tips.length; t++) {
+            H.push('    <li>' + esc(it.tips[t]) + '</li>');
+          }
+          H.push('  </ul>');
+        }
+        H.push('</div>');
+      }
+    }
+
+    H.push('<h3 class="sec">术语 → 白话<small>' + (m.terms.length ? '命中 ' + m.term_total + ' 次' : '') + '</small></h3>');
+    if (!m.terms.length) {
+      H.push('<div class="allgood">没命中词典里的术语（这是好事）。</div>');
+    } else {
+      H.push('<div>');
+      for (var h = 0; h < m.terms.length && h < 24; h++) {
+        var term = m.terms[h];
+        H.push('<div class="term-row"><span class="t">' + esc(term.term) + '</span><span class="x">×' + term.count + '</span>' +
+               '<span class="p">→ ' + esc(term.plain) + '</span>' +
+               (term.note ? '<span class="n">' + esc(term.note) + '</span>' : '') + '</div>');
+      }
+      H.push('</div>');
+    }
+    H.push('</div>');
+
+    resultBody.innerHTML = H.join("\n");
+    resultBody.hidden = false;
+    emptyState.hidden = true;
+  }
+
+  function buildReportText(res) {
+    var m = res.metrics, sc = res.score, probs = res.problems, L = [];
+    L.push("白话尺 · 可读性体检报告");
+    L.push("字数 " + m.chars + " ｜ 句子 " + m.n_sent + " ｜ 段落 " + m.n_para + " ｜ 平均句长 " + m.mean_len + " 字 ｜ 预计朗读 " + m.reading_minutes + " 分钟");
+    L.push("");
+    L.push("总评：" + Number(sc.total).toFixed(1) + " / 100 · " + sc.grade + "（" + sc.label + "）");
+    L.push("五维：句长 " + sc.dimensions.sentence + " ｜ 术语密度 " + sc.dimensions.term + " ｜ 结构 " + sc.dimensions.structure +
+           " ｜ 长定语 " + sc.dimensions.phrase + " ｜ 数字与段落 " + sc.dimensions.number);
+    L.push("");
+    L.push("最该先改的 " + probs.length + " 句：");
+    if (!probs.length) { L.push("  （没有发现明显问题句）"); }
+    for (var i = 0; i < probs.length; i++) {
+      var p = probs[i];
+      L.push("  " + (i + 1) + ". 第 " + p.index + " 句（" + p.chars + " 字）｜" + p.labels.join("、"));
+      L.push("     > " + p.text);
+      for (var t = 0; t < p.tips.length; t++) { L.push("     - " + p.tips[t]); }
+    }
+    L.push("");
+    L.push("术语 → 白话：");
+    if (!m.terms.length) { L.push("  （没命中词典里的术语）"); }
+    for (var h = 0; h < m.terms.length && h < 20; h++) {
+      L.push("  " + m.terms[h].term + " ×" + m.terms[h].count + " → " + m.terms[h].plain);
+    }
+    L.push("");
+    L.push("说明：规则启发式，不是国标，不构成法律或合规意见；只算形式不判语义。");
+    return L.join("\n");
+  }
+
+  function updateMeta() {
+    var n = PC.countChars(editor.value);
+    meta.textContent = n + " 字";
+  }
+
+  function analyzeCurrent(sourceLabel) {
+    var text = editor.value;
+    if (!text || !text.trim()) {
+      last = null;
+      resultBody.hidden = true;
+      emptyState.hidden = false;
+      return;
+    }
+    var res = PC.analyze(text, LEX, CFG);
+    last = { res: res, text: text };
+    render(res);
+  }
+
+  function loadText(text) {
+    editor.value = text;
+    updateMeta();
+    analyzeCurrent();
+  }
+
+  /* 样例按钮 */
+  function findSample(id) {
+    for (var i = 0; i < SAMPLES.samples.length; i++) {
+      if (SAMPLES.samples[i].id === id) { return SAMPLES.samples[i]; }
+    }
+    return null;
+  }
+  sampleBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var s = findSample(btn.getAttribute("data-sample"));
+      if (!s) { return; }
+      sampleBtns.forEach(function (x) { x.classList.remove("on"); });
+      btn.classList.add("on");
+      loadText(s.text);
+    });
+  });
+
+  runBtn.addEventListener("click", function () { analyzeCurrent(); });
+  editor.addEventListener("input", function () {
+    updateMeta();
+    sampleBtns.forEach(function (x) { x.classList.remove("on"); });
+  });
+  editor.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); analyzeCurrent(); }
+  });
+
+  clearBtn.addEventListener("click", function () {
+    editor.value = "";
+    updateMeta();
+    last = null;
+    sampleBtns.forEach(function (x) { x.classList.remove("on"); });
+    resultBody.hidden = true;
+    emptyState.hidden = false;
+    editor.focus();
+  });
+
+  var sheet = document.getElementById("sheet");
+  var sheetText = document.getElementById("sheetText");
+
+  function openSheet(txt) {
+    sheetText.value = txt;
+    sheet.hidden = false;
+    sheetText.focus();
+    sheetText.select();
+  }
+  document.getElementById("sheetClose").addEventListener("click", function () {
+    sheet.hidden = true;
+    copyBtn.focus();
+  });
+  sheet.addEventListener("click", function (e) {
+    if (e.target === sheet) { sheet.hidden = true; }
+  });
+
+  copyBtn.addEventListener("click", function () {
+    if (!last) {
+      copyBtn.textContent = "先点体检";
+      setTimeout(function () { copyBtn.textContent = "复制报告"; }, 1400);
+      return;
+    }
+    var txt = buildReportText(last.res);
+    var done = function () {
+      copyBtn.textContent = "已复制 ✓";
+      setTimeout(function () { copyBtn.textContent = "复制报告"; }, 1600);
+    };
+    var manual = function () {
+      openSheet(txt);
+      copyBtn.textContent = "已打开文本";
+      setTimeout(function () { copyBtn.textContent = "复制报告"; }, 1600);
+    };
+    var fallback = function () {
+      var ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.setAttribute("readonly", "readonly");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) { done(); } else { manual(); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  /* 改前 / 改后对比条：页面加载时现场算两边分数 */
+  function excerpt(s) {
+    var one = String(s).replace(/\s+/g, " ").trim();
+    return one.length > 62 ? one.slice(0, 62) + "…" : one;
+  }
+  function initPair() {
+    var pair = SAMPLES.pair;
+    var rb = PC.analyze(pair.before, LEX, CFG);
+    var ra = PC.analyze(pair.after, LEX, CFG);
+    document.getElementById("beforeLabel").textContent = pair.before_label;
+    document.getElementById("afterLabel").textContent = pair.after_label;
+    document.getElementById("beforeScore").textContent = Number(rb.score.total).toFixed(1);
+    document.getElementById("beforeGrade").textContent = rb.score.grade + " · " + rb.score.label;
+    document.getElementById("afterScore").textContent = Number(ra.score.total).toFixed(1);
+    document.getElementById("afterGrade").textContent = ra.score.grade + " · " + ra.score.label;
+    document.getElementById("beforeText").textContent = excerpt(pair.before);
+    document.getElementById("afterText").textContent = excerpt(pair.after);
+    document.getElementById("loadBefore").addEventListener("click", function () { loadText(pair.before); });
+    document.getElementById("loadAfter").addEventListener("click", function () { loadText(pair.after); });
+  }
+
+  /* 初始：载入第一段样例并出分，打开就是成品 */
+  initPair();
+  updateMeta();
+  if (SAMPLES.samples.length) {
+    sampleBtns[0].classList.add("on");
+    loadText(SAMPLES.samples[0].text);
+  }
+})();
+</script>
+</body>
+</html>

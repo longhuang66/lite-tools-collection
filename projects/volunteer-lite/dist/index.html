@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>志愿者排班与签到清单 · volunteer-lite 网页版总览</title>
+<style>
+  :root{
+    --paper:#F1EDE2; --card:#FCFAF4; --ink:#28323C; --ink-strong:#14202E;
+    --ink-2:#5A6572; --navy:#1F4E79; --navy-bg:#E3EEF8;
+    --green:#14532D; --green-border:#166534; --green-bg:#E7F6EC;
+    --red:#7F1D1D; --red-border:#9B1C1C; --red-bg:#FFF5F5;
+    --amber:#5C3B00; --amber-border:#9A6700; --amber-bg:#FFF1C2;
+    --line:#D8DEE6; --line-strong:#31465C;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
+    background:var(--paper); color:var(--ink);
+    font-size:17px; line-height:1.7;
+    padding:32px 20px 60px;
+  }
+  .wrap{max-width:960px;margin:0 auto}
+  h1{font-size:32px;font-weight:900;color:var(--ink-strong);line-height:1.3}
+  h1 small{display:block;font-size:15px;font-weight:400;color:var(--ink-2);margin-top:4px}
+  h2{font-size:24px;font-weight:900;color:var(--ink-strong);line-height:1.4}
+  .h-bar{width:44px;height:4px;background:var(--navy);margin:8px 0 14px}
+  section{margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}
+  p{margin:8px 0}
+  .sub{color:var(--ink-2)}
+  strong{color:var(--ink-strong)}
+  .num-font{font-family:Consolas,"Courier New",monospace}
+  .banner{
+    margin-top:18px;padding:12px 16px;background:var(--amber-bg);
+    border:1px solid var(--amber-border);color:var(--amber);font-weight:700;border-radius:8px;
+  }
+  .meta{margin-top:10px;color:var(--ink-2);font-size:15px}
+  /* 看板卡 */
+  .cardbox{border:2px solid var(--line-strong);background:var(--card);padding:20px 22px;margin-top:14px;border-radius:8px}
+  .cardbox-head{border-bottom:3px solid var(--navy);padding-bottom:10px;margin-bottom:12px}
+  .eyebrow{color:var(--navy);font-weight:900;letter-spacing:.08em;font-size:15px}
+  .cardbox-head .who{font-weight:700;color:var(--ink-strong);margin-top:2px}
+  .cardbox-head .who .date{font-weight:400;color:var(--ink-2);margin-left:10px}
+  .statgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:12px}
+  .statgrid .st{border:2px solid var(--line-strong);border-radius:8px;padding:8px 10px;background:#fff}
+  .statgrid .st .n{display:block;font-family:Consolas,"Courier New",monospace;font-size:26px;font-weight:700;line-height:1.2;color:var(--ink-strong)}
+  .statgrid .st .l{display:block;font-size:14px;color:var(--ink-2)}
+  .statgrid .st.good{border-color:var(--green-border);background:var(--green-bg)}
+  .statgrid .st.good .n{color:var(--green)}
+  .statgrid .st.bad{border-color:var(--red-border);background:var(--red-bg)}
+  .statgrid .st.bad .n{color:var(--red)}
+  .chips{margin-top:10px;font-size:16px}
+  .badge{display:inline-block;padding:0 8px;border-radius:4px;border:2px solid;font-weight:800;white-space:nowrap;font-size:15px}
+  .badge.ok{border-color:var(--green-border);color:var(--green);background:var(--green-bg)}
+  .badge.short{border-color:var(--red-border);color:var(--red);background:var(--red-bg)}
+  .badge.over{border-color:var(--amber-border);color:var(--amber);background:var(--amber-bg)}
+  .badge.promoted{border-color:var(--green-border);color:var(--green);background:var(--green-bg);font-size:13px;padding:0 6px}
+  .badge.candidate{border-color:var(--ink-2);color:var(--ink);background:var(--paper);font-size:13px;padding:0 6px}
+  table{border-collapse:collapse;width:100%;margin-top:12px;background:var(--card);border:1px solid var(--line)}
+  th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;font-size:16px}
+  th{background:var(--line-strong);color:#fff;font-weight:700;white-space:nowrap}
+  td.date{font-family:Consolas,"Courier New",monospace;white-space:nowrap;font-weight:700;color:var(--ink-strong)}
+  td.t{font-weight:800;color:var(--ink-strong)}
+  .scroll{overflow-x:auto}
+  .cand-text{color:var(--ink-2)}
+  /* 计算器 */
+  .calc{border:1px solid var(--line);background:var(--card);padding:20px 22px;margin-top:14px;border-radius:8px}
+  .opt-row{display:flex;flex-wrap:wrap;gap:14px 26px}
+  .opt{display:flex;align-items:center;gap:8px;min-height:46px;flex-wrap:wrap}
+  .opt label{font-weight:700;color:var(--ink-strong);white-space:nowrap}
+  .opt select{
+    min-height:46px;font-size:17px;font-family:inherit;padding:6px 10px;
+    border:2px solid var(--line-strong);border-radius:4px;background:#fff;color:var(--ink-strong);
+  }
+  .opt select:focus-visible{outline:3px solid var(--navy);outline-offset:1px}
+  .stat{margin-top:18px;padding:14px 18px;border:2px solid var(--green-border);border-radius:8px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .stat.short{border-color:var(--red-border)}
+  .stat.over{border-color:var(--amber-border)}
+  .stat .lab{font-size:17px;font-weight:700;color:var(--ink-strong)}
+  .stat .formula{font-size:15px;color:var(--ink-2)}
+  .stat-line{margin-top:12px;font-size:17px}
+  .stat-line b{color:var(--ink-strong)}
+  ul.roster-list{margin-top:10px;padding:0;list-style:none}
+  ul.roster-list li{padding:7px 0;border-top:1px dashed var(--line);font-size:16px}
+  ul.roster-list li:first-child{border-top:0}
+  .seat-tag{display:inline-block;margin-left:8px;padding:0 7px;border-radius:4px;font-size:14px;font-weight:800}
+  .seat-tag.zheng{border:2px solid var(--navy);color:var(--navy);background:var(--navy-bg)}
+  .seat-tag.ji{border:2px solid var(--ink-2);color:var(--ink);background:var(--paper)}
+  .seat-tag.prom{border:2px solid var(--green-border);color:var(--green);background:var(--green-bg)}
+  /* 签到表预览 */
+  .sheet-card{border:1.5px dashed #9A8F7A;border-radius:8px;padding:14px 16px;margin-top:14px;background:#FFFFFF}
+  .sheet-card .cid{color:var(--navy);font-weight:700;letter-spacing:1px;font-size:15px}
+  .sheet-card h3{font-size:19px;color:var(--ink-strong);margin:2px 0}
+  .sheet-card .sub2{font-size:15px;color:var(--ink-2)}
+  .sheet-card .brief-line{margin-top:8px;padding:6px 10px;background:var(--navy-bg);font-size:15px}
+  .sheet-card table{margin-top:10px}
+  .sheet-card th,.sheet-card td{padding:5px 8px;text-align:center;font-size:15px}
+  .sheet-card td.name{text-align:left;font-weight:800}
+  .sheet-card td.blank{background:#FCFCFD;height:44px}
+  .sheet-card .sign-note{margin-top:8px;padding-top:8px;border-top:1px dashed #C9BFA8;font-size:15px;color:var(--ink-2)}
+  code{
+    font-family:Consolas,"Courier New",monospace;font-size:15px;
+    background:var(--card);border:1px solid var(--line);padding:1px 6px;color:var(--ink-strong);
+  }
+  ol.steps{margin:10px 0 0 22px}
+  ol.steps li{margin:10px 0}
+  ul.rules{margin:10px 0 0 22px}
+  ul.rules li{margin:8px 0}
+  .followup{margin-top:14px;padding:12px 16px;border:2px solid var(--red-border);background:var(--red-bg);border-radius:8px;font-size:16px;color:var(--red)}
+  .disclaim{margin-top:14px;padding:12px 16px;border:1px solid var(--line-strong);color:var(--ink);background:var(--card);border-radius:8px;font-size:16px}
+  footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--ink-2);font-size:15px}
+  @media (max-width:720px){
+    body{padding:20px 14px 40px}
+    h1{font-size:26px}
+    h2{font-size:21px}
+    .statgrid .st .n{font-size:22px}
+    .cardbox{padding:16px 14px}
+    .calc{padding:16px 14px}
+    .opt-row{display:block}
+    .opt{margin-top:10px}
+    .statgrid{grid-template-columns:repeat(3,1fr)}
+    table{min-width:640px} /* 窄屏保持列宽可读，靠 .scroll 容器横向滚动 */
+    th{white-space:normal}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>志愿者排班与签到清单<small>volunteer-lite · 网页版总览（离线单文件，双击即开）</small></h1>
+    <div class="banner">本页全部为虚构样例：「青禾社区志愿服务队」、志愿者称呼（小林（大学生）、王阿姨（社区居民）等）、班次与签到数据均为虚构，日期仅用于演示口径与排版；未存储任何真实个人信息。</div>
+    <div class="meta">76 个测试全过 · 零依赖 · 不联网 · 不上传 · 打印页无脚本无外链 · 递补与统计口径与 Python 版一致</div>
+  </header>
+
+  <section id="s1">
+    <h2>① 班次总览看板（示例 · 贴值班台）</h2>
+    <div class="h-bar"></div>
+    <p class="sub">排班表打印页贴在值班台的那张纸：<strong>每班谁正选、谁机动、谁候补，一眼看完</strong>；候补递补由工具按报名先后自动算，不用在群里喊人。</p>
+    <div class="cardbox">
+      <div class="cardbox-head">
+        <div class="eyebrow">青禾社区志愿服务队 · 排班总览</div>
+        <div class="who">基准日：<span class="num-font">2026-12-31</span> 周四<span class="date">（只统计日期早于基准日的班次）</span></div>
+      </div>
+      <div class="statgrid" id="statgrid"></div>
+      <p class="chips" id="chips"></p>
+      <p class="sub">每班容量 = need（正选）+ buffer（机动）；候补按报名先后自动递补空位；打印时自动标「候补递补」。</p>
+      <div class="scroll"><table>
+        <thead><tr><th>日期</th><th>岗位 · 地点</th><th>时间</th><th>正选</th><th>机动（含递补）</th><th>仍在候补</th><th>状态</th></tr></thead>
+        <tbody id="roster-rows"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section id="s2">
+    <h2>② 候补递补模拟器（与 Python 排班口径一致）</h2>
+    <div class="h-bar"></div>
+    <p class="sub">有人临时来不了，最怕群里喊半天没人顶。选一个班次、再模拟其中一位临时取消，<strong>递补结果立刻算出来</strong>：谁顶上、顶的是正选还是机动、还剩几个候补。</p>
+    <div class="calc">
+      <div class="opt-row">
+        <div class="opt">
+          <label for="calc-shift">选择班次</label>
+          <select id="calc-shift"></select>
+        </div>
+        <div class="opt">
+          <label for="calc-cancel">模拟临时取消</label>
+          <select id="calc-cancel"></select>
+        </div>
+      </div>
+      <div class="stat" id="calc-stat">
+        <span class="lab" id="calc-status">—</span>
+        <span class="formula" id="calc-formula">—</span>
+      </div>
+      <p class="stat-line" id="calc-waitlist"></p>
+      <ul class="roster-list" id="calc-roster"></ul>
+    </div>
+  </section>
+
+  <section id="s3">
+    <h2>③ 签到表预览（示例 · 每班一页 A4）</h2>
+    <div class="h-bar"></div>
+    <p class="sub">现场签到手写、老人也会用：<strong>大行高、留空行给现场加入的人</strong>，集合说明和取消截止时间印在表上方，不用再翻聊天记录。</p>
+    <div class="sheet-card">
+      <div class="cid">签到表 · 每班一页</div>
+      <h3>垃圾分类引导</h3>
+      <p class="sub2"><span class="num-font">2026-12-27</span> 周六 08:00–10:00 · 青禾社区东门 · 岗亭 · 应到 <b class="num-font">3</b> 人（正选 2 + 机动 1）· 现场负责：社区工作人员 小周</p>
+      <p class="brief-line">集合说明：穿运动鞋；到东门岗亭找小周报到；自带水杯。取消截止：<span class="num-font">2026-12-26 18:00</span>。</p>
+      <div class="scroll"><table>
+        <thead><tr><th>序号</th><th>称呼</th><th>席位</th><th>签到</th><th>签退</th><th>时长</th><th>备注</th></tr></thead>
+        <tbody id="sheet-rows"></tbody>
+      </table></div>
+      <p class="sign-note">空行留给现场加入的人手写；签退晚于签到才有效；本表不采集电话与证件号。</p>
+    </div>
+  </section>
+
+  <section id="s4">
+    <h2>④ 出勤统计（示例 · 只算已结束班次）</h2>
+    <div class="h-bar"></div>
+    <p class="sub">活动结束后算账：<strong>应到 / 实到 / 未到 / 爽约率 / 时长</strong>，只统计日期早于基准日的班次；当天班次结束后次日再统计。</p>
+    <div class="cardbox">
+      <div class="cardbox-head">
+        <div class="eyebrow">已结束班次 · 出勤统计</div>
+        <div class="who">基准日：<span class="num-font">2026-12-31</span>（已结束 <span class="num-font">2</span> 个班次）</div>
+      </div>
+      <div class="scroll"><table>
+        <thead><tr><th>班次</th><th>应到</th><th>实到</th><th>未到</th><th>爽约率</th><th>时长</th><th>未到名单</th></tr></thead>
+        <tbody id="att-rows"></tbody>
+      </table></div>
+      <p class="sub">额外签到（有签到但不在最终名单里，如未递补的候补）：<b class="num-font" id="att-extra">0</b> 人次。</p>
+      <div class="scroll"><table>
+        <thead><tr><th>称呼</th><th>应到</th><th>实到</th><th>未到</th><th>累计时长</th></tr></thead>
+        <tbody id="vol-rows"></tbody>
+      </table></div>
+      <div class="followup" id="followup"></div>
+    </div>
+  </section>
+
+  <section id="s5">
+    <h2>⑤ 口径与边界（先说清楚，再谈工具）</h2>
+    <div class="h-bar"></div>
+    <ul class="rules">
+      <li><strong>时长不是官方记录</strong>：服务时长以志愿云 / 中国志愿服务协同平台等正式登记为准；本工具的时长只用于队内复盘与排班参考。</li>
+      <li><strong>免费活动本来就有约 20%–30% 临时缺席</strong>：爽约率写的是运营参考，不是给人贴标签。</li>
+      <li><strong>跟进线只提示、不惩罚</strong>：累计未到达到阈值（默认 2 次，`config/settings.json` 可改）只进「需要跟进」名单——先问原因，再决定换班、换岗或暂停；不自动拉黑、不公开、不扣此前时长。</li>
+      <li><strong>隐私最小化可验证</strong>：志愿者对象只允许 `id / display_name / group` 三个字段；拒绝电话、证件号、住址、邮箱（7 位以上连续数字或带 `@` 的称呼直接校验失败）；打印页无脚本、无外链，CSP `default-src 'none'`，断网可用。</li>
+      <li><strong>候补顺序 = `signups` 数组先后</strong>：同一人不能重复报名同一班次；超出容量的 confirmed 进「超员」提示、不自动排入。</li>
+      <li><strong>时间不支持跨夜</strong>：`end` 必须晚于 `start`；首尾相接的两个班次不算时间冲突。</li>
+    </ul>
+  </section>
+
+  <section id="s6">
+    <h2>⑥ 三步换成你的队伍</h2>
+    <div class="h-bar"></div>
+    <ol class="steps">
+      <li>改 <code>data\volunteers.json</code>：志愿对象只填 <code>id / display_name / group</code>（称呼就行，不要写电话），把 <code>org.sample</code> 改成 <code>false</code>，样例横幅消失；</li>
+      <li>跑 <code>python volunteer_lite.py check --today 2026-12-31</code> 看校验与摘要（摘要不打印人名）；</li>
+      <li>跑 <code>python volunteer_lite.py build --today 2026-12-31</code> 出排班表与逐班签到表，活动结束后跑 <code>report --today ...</code> 出出勤统计，去 <code>out\</code> 双击打开，Ctrl+P 打印（A4 纵向，勾选「背景图形」）。</li>
+    </ol>
+    <p class="sub">本页设计 token（取色、字体分工、禁用清单）见 <code>DESIGN.md</code>；桌面 / 手机截图见 <code>screenshot-desktop-1100.png</code>、<code>screenshot-mobile-390.png</code>。</p>
+    <div class="disclaim">免责：本工具不记官方志愿时长，不替代志愿云 / 中国志愿服务协同平台等正式登记；样例人物、班次与签到数据均为虚构。报告页是内部复盘底稿，不要发群或朋友圈。</div>
+  </section>
+
+  <footer>volunteer-lite · 志愿者排班与签到清单 · 网页版总览 · 离线单文件 · 零外链 · 2026-12-31</footer>
+</div>
+
+<script>
+'use strict';
+/* 数据与 data/volunteers.json 一致（虚构样例）；递补与统计逻辑逐行对照 src/volunteer_lite/roster.py */
+const VOLUNTEERS = {
+  v1:"小林（大学生）", v2:"王阿姨（社区居民）", v3:"阿杰（大学生）",
+  v4:"陈叔（退休）", v5:"小周（大学生）", v6:"李姐（社区骨干）"
+};
+const SHIFTS = [
+  { id:"s1", date:"2026-12-27", start:"08:00", end:"10:00", role:"垃圾分类引导", place:"青禾社区东门 · 岗亭", need:2, buffer:1 },
+  { id:"s2", date:"2026-12-29", start:"14:00", end:"16:00", role:"长者手机课助教", place:"社区活动室 · 二楼", need:2, buffer:0 },
+  { id:"s3", date:"2026-12-31", start:"09:00", end:"11:00", role:"图书整理", place:"社区图书角", need:2, buffer:1 },
+  { id:"s4", date:"2027-01-03", start:"14:00", end:"16:00", role:"活动拍照与引导", place:"社区广场", need:1, buffer:1 },
+  { id:"s5", date:"2027-01-05", start:"08:30", end:"10:30", role:"垃圾分类引导", place:"青禾社区东门 · 岗亭", need:2, buffer:0 }
+];
+const SIGNUPS = [
+  { id:"r1", shift:"s1", vol:"v1", status:"confirmed", tin:"07:55", tout:"10:05" },
+  { id:"r2", shift:"s1", vol:"v2", status:"confirmed", tin:"08:00", tout:"10:00" },
+  { id:"r3", shift:"s1", vol:"v3", status:"confirmed", tin:"", tout:"" },
+  { id:"r4", shift:"s2", vol:"v2", status:"confirmed", tin:"13:58", tout:"16:02" },
+  { id:"r5", shift:"s2", vol:"v3", status:"confirmed", tin:"", tout:"" },
+  { id:"r6", shift:"s2", vol:"v4", status:"waitlisted", tin:"", tout:"" },
+  { id:"r7", shift:"s3", vol:"v1", status:"confirmed", tin:"", tout:"" },
+  { id:"r8", shift:"s3", vol:"v4", status:"confirmed", tin:"", tout:"" },
+  { id:"r9", shift:"s3", vol:"v5", status:"waitlisted", tin:"", tout:"" },
+  { id:"r10", shift:"s4", vol:"v5", status:"confirmed", tin:"", tout:"" },
+  { id:"r11", shift:"s4", vol:"v1", status:"waitlisted", tin:"", tout:"" },
+  { id:"r12", shift:"s4", vol:"v2", status:"waitlisted", tin:"", tout:"" },
+  { id:"r13", shift:"s5", vol:"v2", status:"confirmed", tin:"", tout:"" },
+  { id:"r14", shift:"s5", vol:"v3", status:"waitlisted", tin:"", tout:"" },
+  { id:"r15", shift:"s5", vol:"v4", status:"waitlisted", tin:"", tout:"" },
+  { id:"r16", shift:"s5", vol:"v6", status:"waitlisted", tin:"", tout:"" }
+];
+const TODAY = "2026-12-31";
+
+function toMin(t){ const p = t.split(":"); return (+p[0]) * 60 + (+p[1]); }
+function hoursText(min){ return (min / 60).toFixed(1); }
+
+/* 逐行对照 roster.build_rosters：confirmed 先占位，超容量进 overflow；waitlisted 按数组顺序递补；前 need 席位为正选 */
+function buildRoster(sh, cancelledId){
+  const rows = SIGNUPS.filter(r => r.shift === sh.id && r.id !== cancelledId && r.status !== "cancelled");
+  const confirmed = rows.filter(r => r.status === "confirmed");
+  const waitlisted = rows.filter(r => r.status === "waitlisted");
+  const capacity = sh.need + sh.buffer;
+  const seated = confirmed.slice(0, capacity);
+  const overflow = confirmed.slice(capacity);
+  const roster = [];
+  seated.forEach(r => {
+    roster.push({ r, seat: roster.length < sh.need ? "正选" : "机动", source: "confirmed" });
+  });
+  const rest = [];
+  waitlisted.forEach(r => {
+    if (roster.length < capacity) {
+      roster.push({ r, seat: roster.length < sh.need ? "正选" : "机动", source: "promoted" });
+    } else {
+      rest.push({ r });
+    }
+  });
+  const shortfall = Math.max(0, sh.need - roster.length);
+  const extra = Math.max(0, roster.length - sh.need);
+  let statusText;
+  if (overflow.length) statusText = "超员 " + overflow.length + " 人，需人工调整";
+  else if (shortfall > 0) statusText = "缺 " + shortfall + " 人";
+  else if (sh.buffer > 0 && extra < sh.buffer) statusText = "正选已满（机动 " + extra + "/" + sh.buffer + "）";
+  else if (sh.buffer > 0 && extra >= sh.buffer) statusText = "满员（含机动 " + extra + " 人）";
+  else statusText = "满员";
+  return { roster, rest, overflow, shortfall, extra, statusText, capacity };
+}
+
+function shiftLabel(sh){ return sh.date.slice(5) + " " + sh.role; }
+
+/* ① 看板 */
+function renderBoard(){
+  const plans = SHIFTS.map(sh => ({ sh, p: buildRoster(sh) }));
+  const stat = {
+    shifts: SHIFTS.length,
+    upcoming: SHIFTS.filter(s => s.date >= TODAY).length,
+    past: SHIFTS.filter(s => s.date < TODAY).length,
+    promoted: 0, rest: 0
+  };
+  plans.forEach(x => { stat.promoted += x.p.roster.filter(e => e.source === "promoted").length; stat.rest += x.p.rest.length; });
+  document.getElementById("statgrid").innerHTML = [
+    { n: stat.shifts, l: "班次总数", cls: "" },
+    { n: stat.upcoming, l: "待上岗班次", cls: "" },
+    { n: stat.past, l: "已结束班次", cls: "" },
+    { n: stat.promoted, l: "候补递补人次", cls: "" },
+    { n: stat.rest, l: "仍在候补人次", cls: "" },
+    { n: 0, l: "时间冲突", cls: "good" }
+  ].map(x => '<div class="st ' + x.cls + '"><span class="n">' + x.n + '</span><span class="l">' + x.l + '</span></div>').join("");
+
+  const ch = [];
+  if (stat.rest > 0) ch.push("仍在候补 " + stat.rest + " 人次（按报名先后）");
+  ch.push("缺岗 0 个 · 超员 0 个 · 时间冲突 0 处");
+  document.getElementById("chips").innerHTML = ch.map(t => "<span class='badge candidate'>" + t + "</span>").join(" ");
+
+  document.getElementById("roster-rows").innerHTML = plans.map(x => {
+    const sh = x.sh, p = x.p;
+    const zheng = p.roster.filter(e => e.seat === "正选").map(e => VOLUNTEERS[e.r.vol]);
+    const ji = p.roster.filter(e => e.seat === "机动").map(e =>
+      VOLUNTEERS[e.r.vol] + (e.source === "promoted" ? " <span class='badge promoted'>递补</span>" : ""));
+    const rest = p.rest.map(e => VOLUNTEERS[e.r.vol]);
+    const cls = p.overflow.length ? "over" : (p.shortfall > 0 ? "short" : "ok");
+    return "<tr><td class='date'>" + sh.date.slice(5) + "</td>" +
+      "<td class='t'>" + sh.role + " · " + sh.place + "</td>" +
+      "<td class='date'>" + sh.start + "–" + sh.end + "</td>" +
+      "<td>" + (zheng.length ? zheng.join("、") : "<span class='cand-text'>空缺</span>") + "</td>" +
+      "<td>" + (ji.length ? ji.join("、") : "<span class='cand-text'>—</span>") + "</td>" +
+      "<td class='cand-text'>" + (rest.length ? rest.join("、") : "—") + "</td>" +
+      "<td><span class='badge " + cls + "'>" + p.statusText + "</span></td></tr>";
+  }).join("");
+}
+
+/* ② 递补模拟器 */
+let calcShift = "s4", calcCancel = "";
+function renderCalc(){
+  const sh = SHIFTS.find(s => s.id === calcShift);
+  const p = buildRoster(sh, calcCancel);
+  const selShift = document.getElementById("calc-shift");
+  if (!selShift.options.length) {
+    selShift.innerHTML = SHIFTS.map(s => '<option value="' + s.id + '">' + shiftLabel(s) + "（" + s.start + "–" + s.end + "）</option>").join("");
+    selShift.value = calcShift;
+  }
+  const selCancel = document.getElementById("calc-cancel");
+  const cur = calcCancel;
+  const opts = ["<option value=''>不取消（看当前排班）</option>"].concat(
+    p.roster.map(e => "<option value='" + e.r.id + "'" + (cur === e.r.id ? " selected" : "") + ">" +
+      VOLUNTEERS[e.r.vol] + "（" + e.seat + (e.source === "promoted" ? "·递补" : "") + "）</option>"));
+  selCancel.innerHTML = opts.join("");
+  selCancel.value = cur;
+
+  const statEl = document.getElementById("calc-stat");
+  statEl.className = "stat " + (p.overflow.length ? "over" : (p.shortfall > 0 ? "short" : ""));
+  document.getElementById("calc-status").textContent = p.statusText;
+  document.getElementById("calc-formula").textContent =
+    "容量 " + p.capacity + " = need " + sh.need + " + buffer " + sh.buffer + "；候补按报名先后递补，前 " + sh.need + " 个席位是正选";
+  document.getElementById("calc-waitlist").innerHTML = p.rest.length
+    ? "仍在候补（按报名先后）：<b>" + p.rest.map(e => VOLUNTEERS[e.r.vol]).join("、") + "</b> —— 有人退出时按此顺序顶上"
+    : "仍在候补：无";
+  document.getElementById("calc-roster").innerHTML = p.roster.map((e, i) =>
+    "<li>" + (i + 1) + ". <b>" + VOLUNTEERS[e.r.vol] + "</b>" +
+    "<span class='seat-tag " + (e.seat === "正选" ? "zheng" : "ji") + "'>" + e.seat + "</span>" +
+    (e.source === "promoted" ? "<span class='seat-tag prom'>候补递补</span>" : "<span class='badge candidate'>已确认</span>") +
+    "</li>").join("");
+}
+document.getElementById("calc-shift").addEventListener("change", function(){ calcShift = this.value; calcCancel = ""; renderCalc(); });
+document.getElementById("calc-cancel").addEventListener("change", function(){ calcCancel = this.value; renderCalc(); });
+
+/* ③ 签到表预览（s1） */
+function renderSheet(){
+  const sh = SHIFTS[0];
+  const p = buildRoster(sh);
+  const rows = p.roster.map((e, i) => {
+    const r = e.r;
+    const hours = (r.tin && r.tout) ? hoursText(toMin(r.tout) - toMin(r.tin)) : "";
+    return "<tr><td>" + (i + 1) + "</td><td class='name'>" + VOLUNTEERS[r.vol] + "</td><td>" + e.seat +
+      "</td><td>" + (r.tin || "") + "</td><td>" + (r.tout || "") + "</td><td>" + hours + "</td><td></td></tr>";
+  }).join("");
+  const blanks = Array.from({length: 3}, (_, i) =>
+    "<tr><td>" + (p.roster.length + i + 1) + "</td><td class='blank'></td><td class='blank'></td><td class='blank'></td><td class='blank'></td><td class='blank'></td><td class='blank'></td></tr>").join("");
+  document.getElementById("sheet-rows").innerHTML = rows + blanks;
+}
+
+/* ④ 出勤统计：只算 date < today，逐行对照 roster.attendance_stats */
+function renderAttendance(){
+  const per = {};
+  const rows = [];
+  let tE = 0, tA = 0, tN = 0, tM = 0, tExtra = 0;
+  SHIFTS.forEach(sh => {
+    if (!(sh.date < TODAY)) return;
+    const p = buildRoster(sh);
+    const rosterIds = p.roster.map(e => e.r.id);
+    let a = 0, n = 0, m = 0;
+    const aNames = [], nNames = [];
+    p.roster.forEach(e => {
+      const r = e.r;
+      if (!per[r.vol]) per[r.vol] = { name: VOLUNTEERS[r.vol], expected: 0, attended: 0, noShow: 0, minutes: 0 };
+      per[r.vol].expected++;
+      if (r.tin) { a++; aNames.push(VOLUNTEERS[r.vol]); per[r.vol].attended++; }
+      else { n++; nNames.push(VOLUNTEERS[r.vol]); per[r.vol].noShow++; }
+    });
+    SIGNUPS.forEach(r => {
+      if (r.shift !== sh.id) return;
+      if (r.tin && r.tout) m += toMin(r.tout) - toMin(r.tin);
+      if (!rosterIds.includes(r.id) && r.tin) tExtra++;
+      if (r.tin && r.tout) {
+        if (!per[r.vol]) per[r.vol] = { name: VOLUNTEERS[r.vol], expected: 0, attended: 0, noShow: 0, minutes: 0 };
+        per[r.vol].minutes += toMin(r.tout) - toMin(r.tin);
+      }
+    });
+    const rate = p.roster.length ? (n / p.roster.length * 100) : 0;
+    rows.push({ label: sh.date.slice(5) + " " + sh.role, e: p.roster.length, a, n, rate, m, nNames });
+    tE += p.roster.length; tA += a; tN += n; tM += m;
+  });
+  document.getElementById("att-rows").innerHTML = rows.map(r =>
+    "<tr><td class='date'>" + r.label + "</td><td class='num-font'>" + r.e + "</td><td class='num-font'>" + r.a +
+    "</td><td class='num-font'>" + r.n + "</td><td class='num-font'>" + r.rate.toFixed(1) + "%</td><td class='num-font'>" +
+    hoursText(r.m) + " 小时</td><td>" + (r.nNames.length ? r.nNames.join("、") : "—") + "</td></tr>").join("") +
+    "<tr><td class='t'>合计</td><td class='num-font'>" + tE + "</td><td class='num-font'>" + tA + "</td><td class='num-font'>" + tN +
+    "</td><td class='num-font'>" + (tE ? (tN / tE * 100).toFixed(1) : "0.0") + "%</td><td class='num-font'>" + hoursText(tM) + " 小时</td><td>—</td></tr>";
+  document.getElementById("att-extra").textContent = tExtra;
+  const vols = Object.values(per).sort((x, y) => (y.noShow - x.noShow) || (y.minutes - x.minutes));
+  document.getElementById("vol-rows").innerHTML = vols.map(v =>
+    "<tr><td class='t'>" + v.name + "</td><td class='num-font'>" + v.expected + "</td><td class='num-font'>" + v.attended +
+    "</td><td class='num-font'>" + v.noShow + "</td><td class='num-font'>" + hoursText(v.minutes) + " 小时</td></tr>").join("");
+  const THRESHOLD = 2;
+  const hits = vols.filter(v => v.noShow >= THRESHOLD);
+  document.getElementById("followup").innerHTML = hits.length
+    ? "需要跟进（累计未到 ≥ " + THRESHOLD + " 次，可在 config\\settings.json 调整）：" +
+      hits.map(v => "<b>" + v.name + "</b>（" + v.noShow + " 次）").join("、") +
+      " —— 该做的事：先电话或当面问原因（时间冲突？体验不好？），再决定换班、换岗或暂停；不自动拉黑、不公开、不扣此前时长。"
+    : "暂无人达到跟进线（累计未到 ≥ " + THRESHOLD + " 次）。";
+}
+
+renderBoard();
+renderCalc();
+renderSheet();
+renderAttendance();
+</script>
+</body>
+</html>

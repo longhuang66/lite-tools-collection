@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta name="referrer" content="no-referrer">
+<title>社区共享工具借用台账 · 网页版总览（虚构样例）</title>
+<style>
+:root{
+  --paper:#EEF2F6; --card:#FFFFFF;
+  --ink-strong:#111827; --ink:#374151; --ink-2:#4B5563;
+  --navy:#1F4E79; --navy-deep:#1E3A5F; --navy-bg:#E3EEF8;
+  --green:#166534; --green-deep:#14532D; --green-bg:#E7F6EC;
+  --red:#B91C1C; --red-deep:#7F1D1D; --red-bg:#FFF5F5;
+  --amber:#9A6700; --amber-ink:#5C3B00; --amber-bg:#FFF1C2;
+  --stone:#57534E; --stone-bg:#F5F5F4;
+  --line:#94A3B8; --line-strong:#64748B;
+  --warn:#5C3B00; --warn-bg:#FFF1C2;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{margin:0;background:var(--paper);color:var(--ink-strong);
+  font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;
+  font-size:17px;line-height:1.7;}
+.wrap{max-width:1040px;margin:0 auto;padding:22px 18px 34px;}
+.banner{background:var(--warn-bg);color:var(--warn);border:3px solid var(--amber);
+  padding:10px 14px;font-weight:800;margin:0 0 16px;}
+.eyebrow{margin:0 0 4px;color:var(--navy);font-weight:800;letter-spacing:.08em;font-size:15px;}
+h1{margin:0 0 6px;font-size:31px;line-height:1.25;}
+h1 small{font-size:16px;font-weight:700;color:var(--ink-2);margin-left:8px;}
+.who{margin:0 0 2px;font-weight:700;}
+.who .date{font-weight:500;margin-left:12px;}
+.lede{margin:6px 0 0;color:var(--ink);}
+h2{font-size:21px;line-height:1.3;margin:26px 0 10px;padding-left:10px;
+  border-left:7px solid var(--navy);break-after:avoid;}
+h3{font-size:17px;margin:14px 0 6px;}
+.note-s{font-size:14px;color:var(--ink-2);margin:2px 0 8px;}
+.src{font-size:13px;color:var(--ink-2);margin:6px 0 0;}
+.src b{color:var(--navy-deep);}
+/* 统计卡 */
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:14px 0 4px;}
+.stat{background:var(--card);border:2px solid var(--ink-strong);border-radius:8px;padding:10px 12px;}
+.stat .n{font-family:Consolas,"Courier New",monospace;font-size:26px;font-weight:900;line-height:1.2;}
+.stat .t{font-size:13px;color:var(--ink-2);font-weight:700;}
+.stat.good{border-color:var(--green);background:#F0FDF4;}
+.stat.good .n{color:var(--green-deep);}
+.stat.warn{border-color:var(--red);background:var(--red-bg);}
+.stat.warn .n{color:var(--red);}
+/* 提醒 chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px;}
+.chip{border:2px solid var(--line-strong);border-radius:999px;background:var(--card);
+  padding:2px 12px;font-size:14px;font-weight:700;}
+.chip.red{border-color:var(--red);color:var(--red-deep);background:var(--red-bg);}
+.chip.amber{border-color:var(--amber);color:var(--amber-ink);background:var(--amber-bg);}
+/* 表格 */
+.scroll{overflow-x:auto;margin:8px 0 4px;}
+table{width:100%;border-collapse:collapse;background:var(--card);min-width:640px;}
+th,td{border:1px solid var(--line-strong);padding:7px 10px;text-align:left;vertical-align:top;}
+th{background:var(--navy-bg);font-weight:800;white-space:nowrap;}
+td.mono{font-family:Consolas,"Courier New",monospace;white-space:nowrap;}
+td.strong{font-weight:800;}
+td.note-cell{color:var(--ink);font-size:14px;}
+tr.overdue-row td{background:var(--red-bg);}
+.empty{color:var(--ink);font-weight:500;}
+/* 徽章（与打印页语义一一对应） */
+.badge{display:inline-block;padding:1px 8px;border-radius:4px;border:2px solid var(--line-strong);
+  font-weight:800;white-space:nowrap;font-size:14px;line-height:1.5;}
+.badge.available{border-color:var(--green);color:var(--green-deep);background:var(--green-bg);}
+.badge.borrowed{border-color:var(--navy);color:var(--navy-deep);background:var(--navy-bg);}
+.badge.overdue{border-color:var(--red);color:var(--red-deep);background:var(--red-bg);}
+.badge.maintenance{border-color:var(--amber);color:var(--amber-ink);background:var(--amber-bg);}
+.badge.retired{border-color:var(--stone);color:#292524;background:var(--stone-bg);}
+/* 模拟器 */
+.sim{background:var(--card);border:2px solid var(--line-strong);border-radius:8px;padding:14px 16px;margin:10px 0;}
+.sim-row{margin:8px 0;}
+.sim-row label{font-weight:800;margin-right:8px;}
+.sim-row select,.sim-row input[type=date]{font-family:inherit;font-size:16px;padding:4px 8px;
+  border:1px solid var(--line-strong);border-radius:4px;background:var(--card);color:var(--ink-strong);}
+.sim-out{border-top:1px dashed var(--line);margin-top:12px;padding-top:10px;}
+.sim-out p{margin:4px 0;}
+.verdict{font-weight:900;}
+.verdict.ok{color:var(--green-deep);}
+.verdict.no{color:var(--red-deep);}
+.notice{color:var(--amber-ink);font-weight:700;}
+.mono{font-family:Consolas,"Courier New",monospace;}
+/* 小票复刻 */
+.slips{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;}
+.slip{border:3px dashed var(--navy);border-radius:10px;padding:12px 14px 10px;background:var(--card);}
+.slip-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap;}
+.slip-lib{margin:0;font-size:13px;color:var(--navy);font-weight:800;}
+.slip-no{margin:0 0 2px;font-size:24px;font-weight:900;letter-spacing:.04em;line-height:1.2;}
+.slip-line{margin:2px 0;font-size:15px;}
+.slip-line b{color:var(--navy-deep);}
+.slip-check{margin:8px 0 2px;font-size:15px;font-weight:800;}
+.slip-check span{display:inline-block;margin-right:14px;font-weight:500;}
+.slip-sign{margin:6px 0 0;border-top:1px dashed var(--line);padding-top:6px;font-size:14px;color:var(--ink-2);}
+.slip-foot{margin:6px 0 0;font-size:12px;color:var(--ink-2);}
+/* 边界与三步 */
+.rules-box{background:var(--card);border:2px solid var(--line-strong);border-radius:8px;padding:10px 14px;margin:10px 0;}
+.steps{background:var(--card);border:1px solid var(--line-strong);border-radius:8px;padding:10px 14px;margin:10px 0;}
+.steps ol{margin:4px 0 0;padding-left:1.5em;}
+.steps code{font-family:Consolas,"Courier New",monospace;background:var(--navy-bg);padding:0 4px;border-radius:3px;}
+.footer{margin-top:24px;border-top:4px solid var(--navy);padding-top:10px;}
+.disclaimer{border:2px solid var(--line-strong);background:var(--card);padding:8px 11px;font-size:14px;color:#1F2937;}
+.footnote{margin:7px 0 0;font-size:13px;color:var(--ink);}
+:focus-visible{outline:3px solid var(--navy);outline-offset:2px;}
+@media (max-width:720px){
+  .wrap{padding:16px 12px 24px;}
+  h1{font-size:24px;}
+  .stats{grid-template-columns:repeat(3,1fr);}
+  .slips{grid-template-columns:1fr;}
+  .sim-row select,.sim-row input[type=date]{max-width:100%;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="banner" role="note">虚构样例 · 「青禾社区共享工具柜」、工具、居民称呼与短号、借还记录全部虚构，仅演示排版与计算口径；装自己的事请改 data/tools.json。</div>
+
+<header>
+  <p class="eyebrow">共享工具柜 · 网页版总览（第 13 轮补）</p>
+  <h1>社区共享工具借用台账<small>tool-lite</small></h1>
+  <p class="who">青禾社区共享工具柜（虚构）<span class="date">基准日：2026-12-31 周四</span></p>
+  <p class="lede">工具可借看板 + 借出小票 + 归还核销表的本地底稿：哪件在、谁借了几天、逾期多久，一眼看清。公开看板不显示借用人；借用人与短号只出现在窗口内部表。本页断网可用，无脚本外链，数据不上传。</p>
+</header>
+
+<h2>一、工具柜总账（6 项计数）</h2>
+<div class="stats">
+  <div class="stat"><div class="n">10</div><div class="t">工具总数</div></div>
+  <div class="stat good"><div class="n">2</div><div class="t">可借</div></div>
+  <div class="stat"><div class="n">6</div><div class="t">借出中</div></div>
+  <div class="stat warn"><div class="n">1</div><div class="t">逾期</div></div>
+  <div class="stat"><div class="n">1</div><div class="t">维修中</div></div>
+  <div class="stat"><div class="n">7</div><div class="t">在借小票（已还 4 张）</div></div>
+</div>
+<div class="chips">
+  <span class="chip red">逾期 1 件：电锤（逾期 4 天，只列工具不列人）</span>
+  <span class="chip amber">2 人达在借上限 2 件：王阿姨、张叔</span>
+  <span class="chip">无严重逾期（阈值 7 天，只提示人工联系，不自动处罚）</span>
+</div>
+<p class="src">口径：<b>src/tool_lite/calc.py · build_board</b>，与 <span class="mono">python tool_lite.py check --today 2026-12-31</span> 实跑一致；「借出中 6」不含逾期 1，在借小票 7 = 6 + 1。</p>
+
+<h2>二、公开可借看板（贴在工具柜旁的那张）</h2>
+<p class="note-s">居民先问"电钻在不在"——这张表就是答案。逾期只写工具名和天数，不写谁借的；不搞"老赖榜"。</p>
+<div class="scroll">
+<table>
+<colgroup><col style="width:24%"><col style="width:14%"><col style="width:24%"><col style="width:38%"></colgroup>
+<thead><tr><th>工具</th><th>分类</th><th>状态</th><th>备注</th></tr></thead>
+<tbody>
+<tr><td class="strong">扳手套装（8–24mm）</td><td>手动工具</td><td><span class="badge borrowed">借出中 · 还有 2 天</span></td><td class="note-cell">12 件套，借出前点数</td></tr>
+<tr><td class="strong">钳子 / 螺丝刀组</td><td>手动工具</td><td><span class="badge available">可借</span></td><td class="note-cell">十字、一字各 2 把</td></tr>
+<tr><td class="strong">人字梯（1.8m）</td><td>活动用品</td><td><span class="badge borrowed">借出中 · 还有 4 天</span></td><td class="note-cell">展开后检查卡扣；不借给儿童</td></tr>
+<tr><td class="strong">折叠桌（1.2m）</td><td>活动用品</td><td><span class="badge borrowed">借出中 · 还有 7 天</span></td><td class="note-cell">含收纳袋；借出前检查桌腿</td></tr>
+<tr><td class="strong">高压水枪</td><td>清洁园艺</td><td><span class="badge available">可借</span></td><td class="note-cell">含 10m 水管接头</td></tr>
+<tr><td class="strong">充电式电钻</td><td>电动工具</td><td><span class="badge borrowed">借出中 · 还有 3 天</span></td><td class="note-cell">含 2 块电池和充电座；借出前试转</td></tr>
+<tr><td class="strong">有线手电钻</td><td>电动工具</td><td><span class="badge maintenance">维修中 · 暂不外借</span></td><td class="note-cell">开关接触不良，待修</td></tr>
+<tr class="overdue-row"><td class="strong">电锤</td><td>电动工具</td><td><span class="badge overdue">逾期 4 天</span></td><td class="note-cell">含钻头 3 支；使用请戴护目镜</td></tr>
+<tr><td class="strong">卷尺（5m）</td><td>量尺/测量</td><td><span class="badge borrowed">借出中 · 还有 5 天</span></td><td class="note-cell">回收时请擦净</td></tr>
+<tr><td class="strong">水平尺（60cm）</td><td>量尺/测量</td><td><span class="badge borrowed">借出中 · 还有 6 天</span></td><td class="note-cell">请勿当撬棍用</td></tr>
+</tbody>
+</table>
+</div>
+<p class="src">口径：<b>calc.py · build_board rows</b>：按（分类、名称、编号）排序；<span class="mono">today</span> 晚于应还日即逾期，当天到期显示"今天到期"。公开表无借用人列。</p>
+
+<h2>三、归还窗口核销表（窗口内部那张）</h2>
+<p class="note-s">按应还日排，逾期的排最前；借用人 + 短号只在这张表出现，不外贴。归还时按"外观 / 配件 / 清洁"三查打勾。</p>
+<div class="scroll">
+<table>
+<colgroup><col style="width:24%"><col style="width:12%"><col style="width:10%"><col style="width:20%"><col style="width:16%"><col style="width:18%"></colgroup>
+<thead><tr><th>工具</th><th>借用人</th><th>短号</th><th>借出 → 应还</th><th>状态</th><th>归还三查 / 检查人</th></tr></thead>
+<tbody>
+<tr class="overdue-row"><td class="strong">电锤</td><td>陈叔</td><td class="mono">A023</td><td class="mono">12-20 → 12-27</td><td><span class="badge overdue">逾期 4 天</span></td><td class="empty">待归还</td></tr>
+<tr><td class="strong">扳手套装（8–24mm）</td><td>李伯</td><td class="mono">A007</td><td class="mono">12-26 → 01-02</td><td><span class="badge borrowed">还有 2 天</span></td><td class="empty">待归还</td></tr>
+<tr><td class="strong">充电式电钻</td><td>王阿姨</td><td class="mono">A012</td><td class="mono">12-27 → 01-03</td><td><span class="badge borrowed">还有 3 天</span></td><td class="empty">待归还</td></tr>
+<tr><td class="strong">人字梯（1.8m）</td><td>小周</td><td class="mono">A018</td><td class="mono">12-28 → 01-04</td><td><span class="badge borrowed">还有 4 天</span></td><td class="empty">待归还</td></tr>
+<tr><td class="strong">卷尺（5m）</td><td>张叔</td><td class="mono">A031</td><td class="mono">12-29 → 01-05</td><td><span class="badge borrowed">还有 5 天</span></td><td class="empty">待归还</td></tr>
+<tr><td class="strong">水平尺（60cm）</td><td>张叔</td><td class="mono">A031</td><td class="mono">12-30 → 01-06</td><td><span class="badge borrowed">还有 6 天</span></td><td class="empty">待归还</td></tr>
+<tr><td class="strong">折叠桌（1.2m）</td><td>王阿姨</td><td class="mono">A012</td><td class="mono">12-31 → 01-07</td><td><span class="badge borrowed">还有 7 天</span></td><td class="empty">待归还</td></tr>
+</tbody>
+</table>
+</div>
+<p class="src">口径：<b>calc.py · active</b>：未归还记录按（应还日、工具编号）排序；状态 = 逾期 N 天 / 今天到期 / 还有 N 天。已归还 4 张（完好 2、需清洁 1、损坏 1）进台账不进此表。</p>
+
+<h2>四、借出模拟器：登记前先试一遍</h2>
+<p class="note-s">选工具 → 选借用人 → 填借出日和应还日 → 即时出判定。判定顺序与 Python 校验完全一致：维修中/停用 → 同工具已有未归还 → 应还日早于借出日 → 可以借；上限只提示不自动拒绝。</p>
+<div class="sim">
+  <div class="sim-row">
+    <label for="sim-tool">想借的工具：</label>
+    <select id="sim-tool">
+      <option value="t4">扳手套装（8–24mm）· 借出中还有 2 天</option>
+      <option value="t5" selected>钳子 / 螺丝刀组 · 可借</option>
+      <option value="t8">人字梯（1.8m）· 借出中还有 4 天</option>
+      <option value="t10">折叠桌（1.2m）· 借出中还有 7 天</option>
+      <option value="t9">高压水枪 · 可借</option>
+      <option value="t1">充电式电钻 · 借出中还有 3 天</option>
+      <option value="t3">有线手电钻 · 维修中</option>
+      <option value="t2">电锤 · 逾期 4 天</option>
+      <option value="t6">卷尺（5m）· 借出中还有 5 天</option>
+      <option value="t7">水平尺（60cm）· 借出中还有 6 天</option>
+    </select>
+  </div>
+  <div class="sim-row">
+    <label for="sim-person">借用人：</label>
+    <select id="sim-person">
+      <option value="r1">王阿姨（A012）· 在借 2 件</option>
+      <option value="r2">李伯（A007）· 在借 1 件</option>
+      <option value="r3">陈叔（A023）· 在借 1 件</option>
+      <option value="r4">张叔（A031）· 在借 2 件</option>
+      <option value="r5">小周（A018）· 在借 1 件</option>
+      <option value="r6" selected>刘奶奶（A005）· 在借 0 件</option>
+    </select>
+  </div>
+  <div class="sim-row">
+    <label for="sim-borrow">借出日：</label>
+    <input type="date" id="sim-borrow" value="2026-12-31" min="2020-01-01" max="2027-12-31">
+    <label for="sim-due" style="margin-left:14px">应还日：</label>
+    <input type="date" id="sim-due" value="2027-01-07" min="2020-01-01" max="2027-12-31">
+    <span class="note-s" style="display:inline">（基准日固定 2026-12-31，改日期看到期状态怎么变）</span>
+  </div>
+  <div class="sim-out">
+    <p id="sim-now"></p>
+    <p class="verdict" id="sim-verdict"></p>
+    <p id="sim-detail"></p>
+    <p id="sim-limit"></p>
+  </div>
+</div>
+<p class="src">口径：<b>schema.py 借用规则 + calc.py 逾期天数</b>：同一工具同时只能有一条未归还记录；维修中/停用不能挂未归还；应还日不能早于借出日；逾期 N 天 = max(0, 基准日 − 应还日)；上限 = 在借 ≥ 2 只提示。</p>
+
+<h2>五、按人看：谁借了几件、有没有到上限（窗口内部）</h2>
+<div class="scroll">
+<table>
+<colgroup><col style="width:16%"><col style="width:10%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:26%"></colgroup>
+<thead><tr><th>借用人</th><th>短号</th><th>在借</th><th>逾期</th><th>累计借</th><th>已归还</th><th>上限 2 件</th></tr></thead>
+<tbody>
+<tr><td class="strong">王阿姨</td><td class="mono">A012</td><td class="mono strong">2</td><td class="mono">0</td><td class="mono">2</td><td class="mono">0</td><td><span class="badge borrowed">已达上限</span></td></tr>
+<tr><td class="strong">李伯</td><td class="mono">A007</td><td class="mono">1</td><td class="mono">0</td><td class="mono">2</td><td class="mono">1</td><td class="empty">未达</td></tr>
+<tr><td class="strong">陈叔</td><td class="mono">A023</td><td class="mono">1</td><td class="mono strong">1</td><td class="mono">1</td><td class="mono">0</td><td class="empty">未达</td></tr>
+<tr><td class="strong">张叔</td><td class="mono">A031</td><td class="mono strong">2</td><td class="mono">0</td><td class="mono">3</td><td class="mono">1</td><td><span class="badge borrowed">已达上限</span></td></tr>
+<tr><td class="strong">小周</td><td class="mono">A018</td><td class="mono">1</td><td class="mono">0</td><td class="mono">2</td><td class="mono">1</td><td class="empty">未达</td></tr>
+<tr><td class="strong">刘奶奶</td><td class="mono">A005</td><td class="mono">0</td><td class="mono">0</td><td class="mono">1</td><td class="mono">1</td><td class="empty">未达</td></tr>
+</tbody>
+</table>
+</div>
+<p class="src">口径：<b>calc.py · stats</b>：在借 = 未归还条数；在借 ≥ 2 标"已达上限"；逾期只计数，联系与处理由工作人员人工进行。</p>
+
+<h2>六、借出小票长这样（打印页复刻）</h2>
+<p class="note-s">沿虚线剪开给居民一张；归还时凭小票对三查。空白票留着现场手写。</p>
+<div class="slips">
+  <article class="slip">
+    <div class="slip-top"><p class="slip-lib">青禾社区共享工具柜（虚构）</p><span class="badge borrowed">借出中</span></div>
+    <p class="slip-no">充电式电钻</p>
+    <p class="slip-line">借用人：<b>王阿姨（A012）</b></p>
+    <p class="slip-line">借出：<b>2026-12-27</b> → 应还：<b>2027-01-03</b></p>
+    <p class="slip-line">备注：含 2 块电池和充电座；借出前试转</p>
+    <p class="slip-check">归还三查：<span>□ 外观</span><span>□ 配件</span><span>□ 清洁</span></p>
+    <p class="slip-sign">归还日期：____ 年 __ 月 __ 日　检查人签字：________</p>
+    <p class="slip-foot">请按时归还；损坏或缺件请主动说明，由社区人工处理。</p>
+  </article>
+  <article class="slip">
+    <div class="slip-top"><p class="slip-lib">青禾社区共享工具柜（虚构）</p><span class="badge available">空白票</span></div>
+    <p class="slip-no">（现场手写）</p>
+    <p class="slip-line">借用人：________（短号 ______）</p>
+    <p class="slip-line">借出：__ 月 __ 日 → 应还：__ 月 __ 日</p>
+    <p class="slip-line">工具备注：____________________</p>
+    <p class="slip-check">归还三查：<span>□ 外观</span><span>□ 配件</span><span>□ 清洁</span></p>
+    <p class="slip-sign">归还日期：____ 年 __ 月 __ 日　检查人签字：________</p>
+    <p class="slip-foot">借期 7 天，每人同时在借不超过 2 件（以窗口登记为准）。</p>
+  </article>
+</div>
+<p class="src">样例：<b>out/loan_slips.html</b> 共 7 张在借小票 + 2 空白行；小票给本人，不张贴。</p>
+
+<h2>七、口径与边界</h2>
+<div class="steps">
+  <ol>
+    <li><b>不碰钱</b>：不收押金、不算滞纳金、不做保险或法律追偿；费用与赔偿按社区公示规则人工处理。</li>
+    <li><b>公开看板不显示借用人</b>：逾期只列工具和天数；借用人 + 短号只在窗口内部表；不搞"老赖榜/黑名单"。</li>
+    <li><b>上限与阈值是自设的</b>：每人同时在借 2 件（<span class="mono">max_active_per_borrower</span>）、严重逾期 7 天（<span class="mono">serious_overdue_days</span>），都只提示，不自动拒绝、不自动处罚。</li>
+    <li><b>隐私最小化</b>：只收称呼 + 字母开头短号；数据里出现 7 位以上连续数字、11 位带空格数字或 @，Python 校验层直接拒绝。</li>
+    <li><b>时间基准只有一个</b>：<span class="mono">--today</span> 参数；逾期天数 = max(0, today − 应还日)，当天到期显示"今天到期"。</li>
+    <li><b>三张打印页全离线</b>：无脚本、无外链、CSP <span class="mono">default-src 'none'</span>、全量转义；本页同样零外链。</li>
+  </ol>
+</div>
+
+<h2>八、三步换成你的工具柜</h2>
+<div class="steps">
+  <ol>
+    <li>打开 <code>data/tools.json</code>：改工具柜名、地点、开放时间、借用规则；<code>"sample": true</code> 改 <code>false</code> 去掉样例横幅。</li>
+    <li>工具与借还记录照格式改：工具状态只能填 可借 / 维修中 / 停用；同一工具同时只能有一条未归还记录；借用人只收称呼 + 字母开头短号。</li>
+    <li>跑 <code>python tool_lite.py build --today 2026-12-31</code>，去 <code>out/</code> 双击三张 HTML 打印；本页数字与打印页同源，改完可对照。</li>
+  </ol>
+</div>
+
+<footer class="footer">
+  <div class="disclaimer">本工具只做本地借用登记与归还提醒，不是收费、押金、保险或法律追偿系统；工具安全使用、损坏赔偿与逾期处理以社区公示规则和当地法律为准。</div>
+  <p class="footnote">本页只含称呼与登记短号；公开看板不显示借用人，数据只在本机，不上传。可断网打开；没有外部脚本、没有外链。虚构样例，仅演示排版与口径。</p>
+</footer>
+
+</div>
+<script>
+(function(){
+  "use strict";
+  /* 与 src/tool_lite/schema.py 借用规则 + calc.py build_board 同口径的最小实现。
+     数据取自 data/tools.json（虚构），基准日固定 2026-12-31。 */
+  var TODAY = "2026-12-31";
+  var MAX_ACTIVE = 2;   /* max_active_per_borrower */
+  var SERIOUS = 7;      /* serious_overdue_days */
+  /* 工具：active 为未归还记录（due=应还日，who=借用人称呼+短号） */
+  var TOOLS = {
+    t1:{name:"充电式电钻",status:"可借",active:{due:"2027-01-03",who:"王阿姨（A012）"}},
+    t2:{name:"电锤",status:"可借",active:{due:"2026-12-27",who:"陈叔（A023）"}},
+    t3:{name:"有线手电钻",status:"维修中",active:null},
+    t4:{name:"扳手套装（8–24mm）",status:"可借",active:{due:"2027-01-02",who:"李伯（A007）"}},
+    t5:{name:"钳子 / 螺丝刀组",status:"可借",active:null},
+    t6:{name:"卷尺（5m）",status:"可借",active:{due:"2027-01-05",who:"张叔（A031）"}},
+    t7:{name:"水平尺（60cm）",status:"可借",active:{due:"2027-01-06",who:"张叔（A031）"}},
+    t8:{name:"人字梯（1.8m）",status:"可借",active:{due:"2027-01-04",who:"小周（A018）"}},
+    t9:{name:"高压水枪",status:"可借",active:null},
+    t10:{name:"折叠桌（1.2m）",status:"可借",active:{due:"2027-01-07",who:"王阿姨（A012）"}}
+  };
+  var PEOPLE = {
+    r1:{name:"王阿姨",card:"A012",active:2},
+    r2:{name:"李伯",card:"A007",active:1},
+    r3:{name:"陈叔",card:"A023",active:1},
+    r4:{name:"张叔",card:"A031",active:2},
+    r5:{name:"小周",card:"A018",active:1},
+    r6:{name:"刘奶奶",card:"A005",active:0}
+  };
+  var $ = function(id){ return document.getElementById(id); };
+  function dayDiff(a, b){ /* a - b（天） */
+    var d = (Date.parse(a) - Date.parse(b)) / 86400000;
+    return isNaN(d) ? 0 : Math.round(d);
+  }
+  function dueLabel(due){ /* calc.py 逾期/到期口径 */
+    var left = dayDiff(due, TODAY);
+    if (left < 0) return {txt:"逾期 " + (-left) + " 天", overdue:-left};
+    if (left === 0) return {txt:"今天到期", overdue:0};
+    return {txt:"还有 " + left + " 天", overdue:0};
+  }
+  function render(){
+    var t = TOOLS[$("sim-tool").value];
+    var p = PEOPLE[$("sim-person").value];
+    var borrow = $("sim-borrow").value;
+    var due = $("sim-due").value;
+    $("sim-now").textContent = "工具：" + t.name + "（" + t.status + (t.active ? " · 现借给 " + t.active.who + "，应还 " + t.active.due : " · 无未归还记录") + "）｜ 借用人：" + p.name + "（" + p.card + "）· 现在在借 " + p.active + " 件";
+    var v = $("sim-verdict");
+    var d = $("sim-detail");
+    var lim = $("sim-limit");
+    lim.textContent = "";
+    d.textContent = "";
+    if (t.status === "维修中" || t.status === "停用") {
+      v.textContent = "不能借：" + t.name + " 状态为" + t.status + "——Python 校验不允许维修中/停用的工具挂未归还记录。";
+      v.className = "verdict no";
+      return;
+    }
+    if (t.active) {
+      var lab = dueLabel(t.active.due);
+      v.textContent = "不能借：同一工具同时只能有一条未归还记录——" + t.name + " 现在借给 " + t.active.who + "（应还 " + t.active.due + "，" + lab.txt + "）。";
+      v.className = "verdict no";
+      return;
+    }
+    if (dayDiff(due, borrow) < 0) {
+      v.textContent = "不能借：应还日（" + due + "）不能早于借出日（" + borrow + "）——loans 校验口径。";
+      v.className = "verdict no";
+      return;
+    }
+    var span = dayDiff(due, borrow);
+    var dl = dueLabel(due);
+    v.textContent = "可以借：" + t.name + " 登记给 " + p.name + "（" + p.card + "），借出 " + borrow + " → 应还 " + due + "。";
+    v.className = "verdict ok";
+    d.textContent = "借期 " + span + " 天；归还时按「外观 / 配件 / 清洁」三查打勾。基准日 2026-12-31 看板会显示：" + dl.txt + "（逾期天数 = max(0, " + TODAY + " − " + due + ")）。";
+    if (dl.overdue >= SERIOUS) {
+      lim.textContent = "注意：该日期下逾期 " + dl.overdue + " 天 ≥ 严重逾期阈值 " + SERIOUS + " 天——页面只提示「工作人员人工联系」，不自动处罚。";
+      lim.className = "notice";
+    }
+    if (p.active >= MAX_ACTIVE) {
+      lim.textContent = "注意：" + p.name + " 已在借 " + p.active + " 件，达到上限 " + MAX_ACTIVE + " 件——口径只提示「已达上限」，不自动拒绝，是否借出由工作人员人工判断。";
+      lim.className = "notice";
+    }
+  }
+  $("sim-tool").addEventListener("change", render);
+  $("sim-person").addEventListener("change", render);
+  $("sim-borrow").addEventListener("change", render);
+  $("sim-due").addEventListener("change", render);
+  render();
+})();
+</script>
+</body>
+</html>

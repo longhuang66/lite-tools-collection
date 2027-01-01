@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>公众信息雷达 · 每日简报（样例）</title>
+<style>
+  :root {
+    --paper: #FAF9F6; --ink: #1C211E; --brand: #0E5A4C; --accent: #A8560B;
+    --n100: #F2F1EC; --n300: #DDDBD3; --n500: #8A877D; --n700: #444740;
+    --r-s: 4px; --r-m: 8px; --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+  body { font-size: 15px; line-height: 1.7; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: var(--s6) var(--s5) var(--s7); }
+  h1 { font-family: "Source Han Serif SC", "Noto Serif SC", serif; font-size: 1.45em; margin: 0 0 var(--s1); }
+  .stats { color: var(--n700); font-size: 0.92em; margin: 0 0 var(--s4);
+           font-variant-numeric: tabular-nums; font-family: Georgia, "Times New Roman", serif; }
+  .sample-note { background: #F7EFDF; border-left: 3px solid var(--accent); border-radius: var(--r-m);
+                  padding: var(--s3) var(--s4); margin: 0 0 var(--s5); font-size: 0.88em; color: var(--n700); }
+  .sample-note b { color: var(--accent); }
+  h2 { font-family: "Source Han Serif SC", "Noto Serif SC", serif; font-size: 1.12em;
+        border-bottom: 1px solid var(--n300); padding-bottom: var(--s2); margin: var(--s6) 0 var(--s3); }
+  h2 .count { color: var(--brand); font-family: Georgia, serif; font-variant-numeric: tabular-nums; }
+  ol { list-style: none; margin: 0; padding: 0; }
+  .item { padding: var(--s4) 0; border-bottom: 1px solid var(--n300); }
+  .item:last-child { border-bottom: 0; }
+  .item-head { display: flex; align-items: baseline; gap: var(--s3); }
+  .no { color: var(--brand); font-family: Georgia, serif; font-variant-numeric: tabular-nums; flex: 0 0 1.6em; }
+  .score { color: var(--accent); font-family: Georgia, serif; font-variant-numeric: tabular-nums;
+            font-weight: 700; flex: 0 0 3.2em; text-align: right; font-size: 1.08em; }
+  .item-head h3 { font-size: 1.02em; margin: 0; font-weight: 600; }
+  .meta { color: var(--n500); font-size: 0.82em; margin: var(--s1) 0 0 calc(1.6em + 3.2em + var(--s3) * 2); }
+  .summary, .why { margin: var(--s1) 0 0 calc(1.6em + 3.2em + var(--s3) * 2); color: var(--n700); }
+  .why { font-size: 0.85em; color: var(--n500); }
+  .url { margin: var(--s1) 0 0 calc(1.6em + 3.2em + var(--s3) * 2); font-size: 0.78em;
+          color: var(--n500); word-break: break-all; }
+  .low-item { padding: var(--s2) 0; border-bottom: 1px solid var(--n300); color: var(--n700); }
+  .low-item .score { margin-right: var(--s3); }
+  footer { margin-top: var(--s7); border-top: 1px solid var(--n300); padding-top: var(--s3);
+            font-size: 0.78em; color: var(--n500); }
+  a { color: var(--brand); }
+  a:hover { background: var(--n100); }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  @media (max-width: 720px) {
+    body { font-size: 14px; }
+    main { padding: var(--s5) var(--s4) var(--s6); }
+    .meta, .summary, .why, .url { margin-left: 0; }
+    .item-head { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>公众信息雷达 · 每日简报</h1>
+  <p class="stats">2026-12-31 ｜ 去重后 13 条 ｜ 高 5 · 中 8 · 低 0 ｜ 拉取 16 条（去重掉 3 条） ｜ 源 4 个</p>
+  <p class="sample-note"><b>样例说明</b>：本页全部内容来自 fixtures 离线示例数据，标题、摘要、链接均为演示用假地址（example.com），不是真实新闻。工具产出即这个样式——接上你自己的源，就长这样。</p>
+
+  <h2>高价值（<span class="count">5</span> 条，带理由）</h2>
+  <ol>
+<li class="item"><div class="item-head"><span class="no">1</span><span class="score">82.7</span><h3>多家银行下调存款利率，一年期定存跌破1.5%</h3></div><p class="meta">财经媒体（离线示例） ｜ 12-31 03:20Z</p><p class="summary">继国有大行之后，多家股份制银行与城商行陆续下调人民币存款利率，一年期定期存款挂牌利率跌破1.5%。业内指出，银行净息差压力仍在，存款利率与贷款利率联动下行。</p><p class="why">为什么高分：关键词:利率；来源:media；时效:9.7h；互动:410；摘要:78字(偏短)</p><p class="url">https://news.example.com/finance/deposit-rate.html</p></li>
+<li class="item"><div class="item-head"><span class="no">2</span><span class="score">71.5</span><h3>国务院关税税则委员会公布2027年关税调整方案，936项商品税率调整</h3></div><p class="meta">政策发布（离线示例） ｜ 12-30 09:00Z ｜ 合并自：RSS 示例源（离线）</p><p class="summary">国务院关税税则委员会公布2027年关税调整方案，对936项商品实施低于最惠国税率的进口暂定税率，涉及部分资源类商品与关键零部件。方案自2027年1月1日起施行。</p><p class="why">为什么高分：关键词:关税、调整；来源:gov；时效:28.0h；摘要:80字</p><p class="url">https://example.gov.cn/zhengce/2026/1230-tariff.html</p></li>
+<li class="item"><div class="item-head"><span class="no">3</span><span class="score">70.9</span><h3>多部门发布新规：个人养老金账户缴费上限拟上调，向社会公开征求意见至1月20日</h3></div><p class="meta">政策发布（离线示例） ｜ 12-31 01:00Z ｜ 合并自：财经媒体（离线示例）</p><p class="summary">多部门联合发布通知，拟将个人养老金账户年度缴费上限提高，并扩大可投产品范围。通知明确自即日起向社会公开征求意见，截止时间为1月20日。业内人士认为，此举有助于引导长期资金入市。</p><p class="why">为什么高分：关键词:新规、征求意见、发布；来源:gov；时效:12.0h；摘要:88字</p><p class="url">https://example.gov.cn/zhengce/2026/1231-pension.html</p></li>
+<li class="item"><div class="item-head"><span class="no">4</span><span class="score">68.5</span><h3>某电商平台被曝数据泄露，涉及千万条订单信息</h3></div><p class="meta">财经媒体（离线示例） ｜ 12-30 23:50Z</p><p class="summary">有安全研究员称，某电商平台一批订单数据在网上被叫卖，涉及上千万条记录。平台方面回应已第一时间报警并启动排查，目前未发现利用泄露信息实施诈骗的情况。</p><p class="why">为什么高分：关键词:泄露、数据；来源:media；时效:13.2h；互动:530；摘要:73字(偏短)</p><p class="url">https://news.example.com/tech/data-leak.html</p></li>
+<li class="item"><div class="item-head"><span class="no">5</span><span class="score">63.5</span><h3>两部委：2027年起部分新能源车购置税优惠调整，车价或受传导</h3></div><p class="meta">政策发布（离线示例） ｜ 12-31 00:10Z</p><p class="summary">财政部、税务总局发布公告，自2027年起对部分新能源乘用车的购置税优惠进行调整，设置过渡期。多家机构测算，政策退坡后终端车价将出现不同程度上调，行业集中度或进一步提升。</p><p class="why">为什么高分：关键词:政策、发布、调整；来源:gov；时效:12.8h；摘要:84字</p><p class="url">https://example.gov.cn/zhengce/2026/1231-ev-tax.html</p></li>
+  </ol>
+
+  <h2>中价值（<span class="count">8</span> 条）</h2>
+  <ol>
+<li class="item"><div class="item-head"><span class="no">1</span><span class="score">53.2</span><h3>半导体设备订单回暖，两家龙头公告中标12亿产线项目</h3></div><p class="meta">财经媒体（离线示例） ｜ 12-31 01:40Z ｜ 合并自：RSS 示例源（离线）</p><p class="summary">两家半导体设备公司公告称中标合计约12亿元的产线设备项目。分析认为，国内晶圆厂扩产节奏在四季度回暖，设备国产化率继续提升，相关公司明年订单能见度提高。</p><p class="why">为什么高分：关键词:公告；来源:media；时效:11.3h；互动:75；摘要:75字(偏短)</p><p class="url">https://news.example.com/tech/semicap-order.html</p></li>
+<li class="item"><div class="item-head"><span class="no">2</span><span class="score">50.8</span><h3>隔夜外盘：纳指跌0.6%，网络安全板块创历史新高</h3></div><p class="meta">财经媒体（离线示例） ｜ 12-30 22:30Z</p><p class="summary">隔夜美股三大指数收跌，纳指跌0.6%，网络安全板块逆势走强并创历史新高。机构认为，安全合规支出具备刚性，但高利率环境下成长股估值仍受压制。</p><p class="why">为什么高分：关键词:利率；来源:media；时效:14.5h；互动:32；摘要:69字(偏短)</p><p class="url">https://news.example.com/global/overnight.html</p></li>
+<li class="item"><div class="item-head"><span class="no">3</span><span class="score">46.9</span><h3>新能源车购置税要变了，现在买还是等等？</h3></div><p class="meta">社区讨论（离线示例） ｜ 12-31 03:05Z</p><p class="summary">刚下的通知，明年开始部分车型购置税优惠调整，纠结要不要今年下定。</p><p class="why">为什么高分：关键词:调整；来源:community；时效:9.9h；互动:54；摘要:32字(偏短)</p><p class="url">https://bbs.example.com/t/1002</p></li>
+<li class="item"><div class="item-head"><span class="no">4</span><span class="score">45.6</span><h3>国家统计局：11月规模以上工业企业利润同比增长14.8%，电子行业贡献过半</h3></div><p class="meta">政策发布（离线示例） ｜ 12-30 13:40Z</p><p class="summary">国家统计局数据显示，11月全国规模以上工业企业利润同比增长14.8%，其中计算机通信和其他电子设备制造业利润增长较快，对整体增速贡献超过一半。上游有色金属冶炼行业利润同样改善明显。</p><p class="why">为什么高分：关键词:数据；来源:gov；时效:23.3h；摘要:90字</p><p class="url">https://example.gov.cn/stats/2026/1230-profit.html</p></li>
+<li class="item"><div class="item-head"><span class="no">5</span><span class="score">45.5</span><h3>两部委：新能源车购置税优惠2027年起调整，车企连夜改价</h3></div><p class="meta">财经媒体（离线示例） ｜ 12-31 02:05Z</p><p class="why">为什么高分：关键词:调整；来源:media；时效:10.9h；互动:260</p><p class="url">https://news.example.com/finance/ev-tax-2026.html</p></li>
+<li class="item"><div class="item-head"><span class="no">6</span><span class="score">45.2</span><h3>光伏组件价格连续三周上涨，下游装机排队拿货</h3></div><p class="meta">RSS 示例源（离线） ｜ 12-31 02:30Z</p><p class="summary">多家组件厂报价连续三周上调，部分二三线厂商也跟进涨价。下游电站业主排队拿货，业内预计短期价格仍有支撑，但新增产能投放可能压制涨幅。</p><p class="why">为什么高分：关键词:涨价；来源:media；时效:10.5h；摘要:65字(偏短)</p><p class="url">https://rss.example.com/finance/pv-price</p></li>
+<li class="item"><div class="item-head"><span class="no">7</span><span class="score">45.0</span><h3>大家怎么看？养老金缴费上限要是提高，你会多缴吗</h3></div><p class="meta">社区讨论（离线示例） ｜ 12-31 02:20Z</p><p class="summary">楼里有人说这是变相逼着存钱，也有人觉得多一个免税额度挺好。你怎么选？</p><p class="why">为什么高分：来源:community；时效:10.7h；互动:86；摘要:34字(偏短)</p><p class="url">https://bbs.example.com/t/1001</p></li>
+<li class="item"><div class="item-head"><span class="no">8</span><span class="score">44.7</span><h3>半导体设备这波订单是真的吗</h3></div><p class="meta">社区讨论（离线示例） ｜ 12-31 02:40Z</p><p class="summary">看到两家公司公告中标了，设备板块是不是要起？有没有懂行的说说。</p><p class="why">为什么高分：关键词:公告；来源:community；时效:10.3h；互动:21；摘要:31字(偏短)</p><p class="url">https://bbs.example.com/t/1003</p></li>
+  </ol>
+
+  
+
+  <footer>只聚合公开信息并排序，不保证准确、完整、及时，不构成任何投资、法律、医疗或消费建议。样例页由 build_web.py 从 fixtures 生成，链接为演示地址、未做成可点击外链。</footer>
+</main>
+</body>
+</html>

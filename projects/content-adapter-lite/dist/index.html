@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>content-adapter-lite · 多平台内容适配台</title>
+<style>
+  /* tokens 见 DESIGN.md：1 主色 + 1 强调色 + 中性阶 */
+  :root{
+    --accent:#1E5B4F; --amber:#A05A1C;
+    --bg:#FAFAF8; --panel:#FFFFFF;
+    --ink-900:#1A211D; --ink-700:#3C4640; --ink-600:#55605A; --ink-500:#6E7973;
+    --line:#E4E2DC; --line-strong:#C9C7BF; --warn-bg:#F7EFE6;
+    --mono:"Cascadia Mono",Consolas,ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg);color:var(--ink-700);
+    font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:14px;line-height:1.7;
+  }
+  .wrap{max-width:1280px;margin:0 auto;padding:24px 24px 64px}
+  /* ---------- header ---------- */
+  header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:24px}
+  header h1{font-size:18px;font-weight:700;color:var(--ink-900);letter-spacing:.01em}
+  header .sub{font-size:12px;color:var(--ink-600)}
+  header .actions{margin-left:auto}
+  .btn{
+    display:inline-block;font:inherit;font-size:13px;cursor:pointer;
+    border-radius:4px;padding:6px 14px;border:1px solid var(--line-strong);
+    background:var(--panel);color:var(--ink-700);
+  }
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:#174A40;color:#fff}
+  .btn.small{font-size:12px;padding:4px 10px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+  /* ---------- layout ---------- */
+  main{display:grid;grid-template-columns:1fr;gap:32px}
+  @media (min-width:900px){ main{grid-template-columns:380px 1fr} }
+  /* ---------- 输入区 ---------- */
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:12px;color:var(--ink-600);margin-bottom:6px}
+  .field label .opt{color:var(--ink-500);font-weight:400}
+  input[type=text],textarea{
+    width:100%;font:inherit;color:var(--ink-900);background:var(--panel);
+    border:1px solid var(--line-strong);border-radius:4px;padding:8px 12px;
+  }
+  textarea{min-height:220px;resize:vertical;line-height:1.7}
+  input::placeholder,textarea::placeholder{color:var(--ink-500)}
+  .field .hint{font-size:12px;color:var(--ink-500);margin-top:4px}
+  .input-actions{display:flex;gap:8px;margin-top:20px}
+  .input-note{font-size:12px;color:var(--ink-600);margin-top:10px}
+  /* ---------- 输出区 ---------- */
+  .output h2{font-size:14px;font-weight:700;color:var(--ink-900);margin-bottom:4px}
+  .output .empty{padding:48px 0;color:var(--ink-600);font-size:13px}
+  .platform{border-top:1px solid var(--line);padding:24px 0 8px;margin-bottom:8px}
+  .platform-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .platform-head .name{font-size:15px;font-weight:700;color:var(--ink-900)}
+  .platform-head .note{font-size:12px;color:var(--ink-600)}
+  .platform-head .count{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px;color:var(--ink-500);margin-left:auto;white-space:nowrap}
+  .platform-head .count.over{color:var(--amber);font-weight:700}
+  .platform-head .btn{margin-left:8px}
+  .prow{display:flex;gap:12px;margin-top:12px;align-items:baseline;flex-wrap:wrap}
+  .prow .k{flex:0 0 64px;font-size:12px;color:var(--ink-600)}
+  .prow .v{flex:1;min-width:200px;font-size:14px;color:var(--ink-900);line-height:1.6}
+  .prow .len{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px;color:var(--ink-500);white-space:nowrap}
+  .prow .len.over{color:var(--amber);font-weight:700}
+  .bodybox{
+    margin-top:12px;margin-left:76px;background:var(--panel);border:1px solid var(--line);
+    border-radius:4px;padding:14px 16px;font-size:14px;line-height:1.8;color:var(--ink-700);
+    white-space:pre-wrap;word-break:break-word;
+  }
+  .tagrow{margin:10px 0 0 76px;font-size:13px;color:var(--accent);word-break:break-word}
+  .tagrow .tagk{color:var(--ink-600);margin-right:8px;font-size:12px}
+  .checks{margin:14px 0 0 76px;list-style:none}
+  .checks li{font-size:13px;line-height:1.8;color:var(--ink-600)}
+  .checks li.ok::before{content:"·";color:var(--accent);font-weight:700;margin-right:8px}
+  .checks li.warn{color:var(--amber)}
+  .checks li.warn::before{content:"!";color:var(--amber);font-weight:700;margin-right:8px}
+  .checks li.info::before{content:"·";color:var(--ink-500);margin-right:8px}
+  @media (max-width:640px){
+    .bodybox,.tagrow,.checks{margin-left:0}
+    .prow .k{flex-basis:56px}
+    .wrap{padding:16px 16px 48px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>content-adapter-lite</h1>
+    <span class="sub">多平台内容适配台 · 一篇草稿改写为六个平台版本 · 全程本地离线，不联网不上传</span>
+    <span class="actions"><button class="btn" id="btnSample" type="button">填入示例草稿</button></span>
+  </header>
+  <main>
+    <section class="input" aria-label="草稿输入">
+      <div class="field">
+        <label for="fTitle">标题</label>
+        <input type="text" id="fTitle" placeholder="草稿标题" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="fBody">正文</label>
+        <textarea id="fBody" placeholder="粘贴草稿正文，段落之间空一行"></textarea>
+      </div>
+      <div class="field">
+        <label for="fLink">链接 <span class="opt">可选</span></label>
+        <input type="text" id="fLink" placeholder="https:// 原文或仓库地址" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="fTags">标签 <span class="opt">可选，逗号分隔</span></label>
+        <input type="text" id="fTags" placeholder="如：A股, 复盘, 交易纪律" autocomplete="off">
+      </div>
+      <div class="input-actions">
+        <button class="btn primary" id="btnClear" type="button">清空</button>
+      </div>
+      <p class="input-note">右侧六个版本随输入实时更新；每个版本的「检查」列给出超字数、缺链接、疑似敏感词等提醒。示例草稿为虚构内容，仅用于演示。</p>
+    </section>
+    <section class="output" id="output" aria-label="平台版本输出" aria-live="polite">
+      <h2>平台版本</h2>
+      <p class="empty" id="emptyState">左侧填入草稿后，X / 知乎 / 掘金 / 小红书 / V2EX / GitHub 六个版本会出现在这里。</p>
+      <div id="platforms"></div>
+    </section>
+  </main>
+</div>
+
+<script id="adapter-core">
+/* 核心适配逻辑：纯函数，无 DOM 依赖。node 测试通过提取本段脚本运行。 */
+(function(){
+  'use strict';
+
+  var SENSITIVE = ['保证收益','稳赚','稳赢','稳赚不赔','稳定盈利','稳定收益','零风险','保本','翻倍','暴涨','必涨','财富密码','内幕消息','小道消息','加微信','加群','扫码关注','免费领取','限时抢','秒杀','错过再等','全网最低','满仓干','梭哈','确定性机会'];
+
+  function countChars(s){ return Array.from(s || '').length; }
+
+  /* X 口径：非 ASCII 字符权重 2，URL 固定按 23 计 */
+  function weightedLenX(s){
+    var text = s || '';
+    var urls = text.match(/https?:\/\/[^\s]+/g) || [];
+    var rest = text.replace(/https?:\/\/[^\s]+/g, '');
+    var w = 0;
+    for (var _i = 0, _a = Array.from(rest); _i < _a.length; _i++){ var ch = _a[_i]; w += ch.codePointAt(0) > 127 ? 2 : 1; }
+    return w + urls.length * 23;
+  }
+
+  function splitParas(body){
+    return (body || '').split(/\n+/).map(function(x){ return x.trim(); }).filter(Boolean);
+  }
+
+  function splitSentences(par){
+    var m = (par || '').match(/[^。！？!?.\n]*[。！？!?]+|[^。！？!?.\n]+/g) || [];
+    return m.map(function(x){ return x.trim(); }).filter(Boolean);
+  }
+
+  function firstSentence(body){
+    var paras = splitParas(body);
+    if (!paras.length) return '';
+    var sents = splitSentences(paras[0]);
+    return sents.length ? sents[0] : paras[0];
+  }
+
+  function parseTags(raw){
+    return (raw || '').split(/[,，、\s]+/).map(function(x){ return x.trim().replace(/^#+/, ''); }).filter(Boolean);
+  }
+
+  /* 标题超限处理：先取分隔符前的主短语，仍超限再硬截 */
+  function shortenTitle(t, limit){
+    t = (t || '').trim();
+    var out = t, truncated = false;
+    if (countChars(t) > limit){
+      var head = t.split(/[：:｜|—–·]/)[0].trim();
+      if (head && countChars(head) <= limit){ out = head; }
+      else { out = Array.from(t).slice(0, limit).join(''); }
+      truncated = countChars(out) < countChars(t);
+    }
+    return { text: out, truncated: truncated, len: countChars(out) };
+  }
+
+  function findSensitive(text){
+    var hit = [];
+    for (var i = 0; i < SENSITIVE.length; i++){
+      if ((text || '').indexOf(SENSITIVE[i]) !== -1 && hit.indexOf(SENSITIVE[i]) === -1) hit.push(SENSITIVE[i]);
+    }
+    return hit;
+  }
+
+  function longParas(body){
+    return splitParas(body).filter(function(p){ return countChars(p) > 300; });
+  }
+
+  function joinParts(parts, sep){
+    return parts.filter(Boolean).join(sep);
+  }
+
+  function baseChecks(input, sensitiveWords, longOnes){
+    var checks = [];
+    if (!countChars((input.body || '').trim())) checks.push({ level:'warn', text:'正文为空，各平台版本将是空壳' });
+    if (sensitiveWords.length) checks.push({ level:'warn', text:'疑似敏感词：' + sensitiveWords.join('、') + ' —— 有审核或限流风险，建议改写后再发' });
+    if (longOnes.length) checks.push({ level:'warn', text: longOnes.length + ' 个段落超过 300 字，长段落在这六个平台都难读，建议拆分' });
+    return checks;
+  }
+
+  /* ---------- X（280 权重字符，无独立标题） ---------- */
+  function buildX(input){
+    var tags = input.tags, hook0 = firstSentence(input.body), link = (input.link || '').trim();
+    var tagline = tags.slice(0, 3).map(function(t){ return '#' + t.replace(/\s+/g, ''); }).join(' ');
+    var checks = [];
+    if (!hook0) checks.push({ level:'warn', text:'正文为空，无法生成开头钩子' });
+
+    var text = joinParts([hook0, link, tagline], '\n\n');
+    if (tagline && weightedLenX(text) > 280){
+      text = joinParts([hook0, link], '\n\n');
+      checks.push({ level:'info', text:'带 3 个话题会超 280 权重，自动版已去掉话题行，可手工换 1 个加回' });
+    }
+    if (weightedLenX(text) > 280){
+      var wLink = link ? weightedLenX('\n\n' + link) : 0;
+      var budget = 280 - wLink - 2; /* 预留省略号 2 权重 */
+      var acc = 0, out = [];
+      for (var _i = 0, _a = Array.from(hook0); _i < _a.length; _i++){
+        var cw = _a[_i].codePointAt(0) > 127 ? 2 : 1;
+        if (acc + cw > budget) break;
+        acc += cw; out.push(_a[_i]);
+      }
+      var hook = out.join('').replace(/[\s，、,]+$/, '') + '…';
+      text = joinParts([hook, link], '\n\n');
+      checks.push({ level:'warn', text:'正文钩子超出 X 上限，已自动截断到 ' + countChars(hook) + ' 字，建议重写更短的开头' });
+    }
+    var w = weightedLenX(text);
+    if (!link) checks.push({ level:'info', text:'未填链接：X 帖子带外链通常更有效' });
+    if (tags.length > 3) checks.push({ level:'info', text:'话题取前 3 个（' + tags.slice(0,3).join('、') + '），X 上话题越多权重越散' });
+    if (!tagline) checks.push({ level:'info', text:'未填标签：建议补 1–3 个话题提高被发现概率' });
+    if (w <= 280) checks.push({ level:'ok', text:'总权重 ' + w + ' / 280，可直接发布' });
+    if (tagline && w <= 280) checks.push({ level:'ok', text:'话题行已带：' + tags.slice(0,3).join('、') });
+
+    return {
+      id:'x', name:'X（推特）', note:'280 权重字符内：钩子 + 链接 + 最多 3 个话题',
+      title: hook0, titleLen: countChars(hook0), titleLimit: null,
+      body: text, bodyLen: w, bodyLimit: 280, bodyLenDisplay: w + ' w / 280 w',
+      tags: tags.slice(0,3).map(function(t){ return '#' + t.replace(/\s+/g,''); }),
+      checks: checks
+    };
+  }
+
+  /* ---------- 知乎（标题 ≤100；长文加导读） ---------- */
+  function buildZhihu(input){
+    var body = input.body || '', link = (input.link || '').trim();
+    var title = shortenTitle(input.title, 100);
+    var s = firstSentence(body);
+    var text = body;
+    if (countChars(body) > 800 && s){ text = s.replace(/[。！？]$/, '') + '。以下展开。\n\n' + body; }
+    if (link) text += '\n\n来源：' + link;
+
+    var checks = [];
+    if (title.truncated) checks.push({ level:'warn', text:'原标题 ' + countChars(input.title) + ' 字超知乎 100 字上限，已截为「' + title.text + '」，建议手工确认' });
+    else checks.push({ level:'ok', text:'标题 ' + title.len + ' / 100 字' });
+    if (countChars(body) > 800) checks.push({ level:'ok', text:'长文已自动加一句导读（首句前置），知乎读者吃这一套' });
+    if (countChars(body)) checks.push({ level:'ok', text:'正文 ' + countChars(text) + ' 字，段落结构保留原文' });
+    if (!link) checks.push({ level:'info', text:'未填链接：知乎引用站外内容需注明来源' });
+    if (!input.tags.length) checks.push({ level:'info', text:'未填标签：发布时在知乎手动添加话题（如 A 股、投资、复盘）' });
+
+    return {
+      id:'zhihu', name:'知乎', note:'标题 100 字内；长文自动加导读；文末带来源',
+      title: title.text, titleLen: title.len, titleLimit: 100,
+      body: text, bodyLen: countChars(text), bodyLimit: null, bodyLenDisplay: countChars(text) + ' 字',
+      tags: input.tags,
+      checks: checks
+    };
+  }
+
+  /* ---------- 掘金（TL;DR + 正文；标题 ≤100，推荐 ≤64） ---------- */
+  function buildJuejin(input){
+    var body = input.body || '', link = (input.link || '').trim();
+    var title = shortenTitle(input.title, 100);
+    var s = firstSentence(body);
+    var text = joinParts(['> TL;DR：' + s, body, link ? '## 相关链接\n\n' + link : ''], '\n\n');
+    var tags = input.tags;
+
+    var checks = [];
+    if (title.truncated) checks.push({ level:'warn', text:'原标题超 100 字上限，已截断' });
+    else if (title.len > 64) checks.push({ level:'info', text:'标题 ' + title.len + ' 字在 100 上限内，但掘金推荐 ≤64 字，列表页更完整' });
+    else checks.push({ level:'ok', text:'标题 ' + title.len + ' / 100 字（推荐 ≤64）' });
+    if (!s) checks.push({ level:'warn', text:'正文为空，TL;DR 无法生成' });
+    else checks.push({ level:'ok', text:'已生成 TL;DR：' + s.slice(0, 20) + (countChars(s) > 20 ? '…' : '') });
+    if (!tags.length) checks.push({ level:'info', text:'未填标签：掘金需 1–3 个标签，建议补技术类（如 JavaScript、量化）' });
+    else checks.push({ level:'ok', text:'标签取前 3 个：' + tags.slice(0,3).join('、') });
+    if (!link) checks.push({ level:'info', text:'未填链接：可补仓库或原文链接增加可信度' });
+
+    return {
+      id:'juejin', name:'掘金', note:'TL;DR 开头 + 正文；标题 100 字内（推荐 64）',
+      title: title.text, titleLen: title.len, titleLimit: 100,
+      body: text, bodyLen: countChars(text), bodyLimit: null, bodyLenDisplay: countChars(text) + ' 字',
+      tags: tags.slice(0,3),
+      checks: checks
+    };
+  }
+
+  /* ---------- 小红书（标题 ≤20 硬限，正文 ≤1000，正文不放外链） ---------- */
+  function buildXhs(input){
+    var body = input.body || '';
+    var title = shortenTitle(input.title, 20);
+    var tags = input.tags.slice(0, 5);
+    var tagline = tags.map(function(t){ return '#' + t.replace(/\s+/g, ''); }).join(' ');
+
+    /* 短句化：每段按句切分，每 2 句成一段 */
+    var out = [];
+    for (var i = 0; i < splitParas(body).length; i++){
+      var sents = splitSentences(splitParas(body)[i]);
+      for (var j = 0; j < sents.length; j += 2){
+        out.push(sents.slice(j, j + 2).join(''));
+      }
+    }
+    var LIMIT = 1000;
+    var text = '', over = false;
+    for (var k = 0; k < out.length; k++){
+      var candidate = text ? text + '\n' + out[k] : out[k];
+      var withTags = tagline ? candidate + '\n\n' + tagline : candidate;
+      if (countChars(withTags) > LIMIT){ over = true; break; }
+      text = candidate;
+    }
+    if (tagline) text = text + '\n\n' + tagline;
+
+    var checks = [];
+    if (title.truncated) checks.push({ level:'warn', text:'原标题 ' + countChars(input.title) + ' 字超小红书 20 字上限，已截为「' + title.text + '」，建议手工微调更抓人' });
+    else checks.push({ level:'ok', text:'标题 ' + title.len + ' / 20 字' });
+    if (over) checks.push({ level:'warn', text:'正文超 1000 字，已自动截断到 ' + countChars(text) + ' 字，建议压缩成小红书短篇' });
+    else checks.push({ level:'ok', text:'正文 ' + countChars(text) + ' / 1000 字，已按短句分段' });
+    if (input.link) checks.push({ level:'info', text:'小红书正文不放外链（易限流），链接建议放评论区或主页' });
+    if (!tags.length) checks.push({ level:'info', text:'未填标签：小红书建议 3–5 个话题标签' });
+    else checks.push({ level:'ok', text:'标签 ' + tagline });
+    checks.push({ level:'info', text:'小红书原生帖常用表情符号做节奏，此处不自动添加，是否使用由你决定' });
+
+    return {
+      id:'xhs', name:'小红书', note:'标题 20 字硬限；正文 1000 字内短句分段；不放外链',
+      title: title.text, titleLen: title.len, titleLimit: 20,
+      body: text, bodyLen: countChars(text), bodyLimit: 1000, bodyLenDisplay: countChars(text) + ' / 1000',
+      tags: tags.map(function(t){ return '#' + t.replace(/\s+/g,''); }),
+      checks: checks
+    };
+  }
+
+  /* ---------- V2EX（短标题习惯 ≤40；正文 + 详情 + 求补充） ---------- */
+  function buildV2ex(input){
+    var body = input.body || '', link = (input.link || '').trim();
+    var title = input.title || '';
+    var text = joinParts([body, link ? '详情：' + link : '', '欢迎补充与指正。'], '\n\n');
+
+    var checks = [];
+    if (countChars(title) > 40) checks.push({ level:'info', text:'标题 ' + countChars(title) + ' 字，V2EX 习惯 ≤40 字，太长在节点列表里显示不全' });
+    else checks.push({ level:'ok', text:'标题 ' + countChars(title) + ' 字，符合 V2EX 短标题习惯' });
+    checks.push({ level:'info', text:'V2EX 无标签机制，发布时选节点（如「分享创造」「奇思妙想」「投资」）' });
+    if (!link) checks.push({ level:'info', text:'未填链接：分享类帖子带详情链接回复率更高' });
+
+    return {
+      id:'v2ex', name:'V2EX', note:'短标题 + 正文 + 详情链接；无标签机制，选节点发布',
+      title: title, titleLen: countChars(title), titleLimit: null,
+      body: text, bodyLen: countChars(text), bodyLimit: null, bodyLenDisplay: countChars(text) + ' 字',
+      tags: [],
+      checks: checks
+    };
+  }
+
+  /* ---------- GitHub（README 风格 Markdown） ---------- */
+  function buildGithub(input){
+    var body = input.body || '', link = (input.link || '').trim();
+    var title = input.title || '';
+    var s = firstSentence(body);
+    var md = joinParts([
+      '# ' + title,
+      s ? '> ' + s : '',
+      '## 是什么\n\n' + body,
+      link ? '## 链接\n\n- ' + link : '',
+      input.tags.length ? '## 关键词\n\n' + input.tags.join('、') : ''
+    ], '\n\n');
+
+    var checks = [];
+    if (countChars(title) > 72) checks.push({ level:'info', text:'标题 ' + countChars(title) + ' 字，README 首行惯例 ≤72 字' });
+    else checks.push({ level:'ok', text:'标题 ' + countChars(title) + ' 字，符合 README 首行惯例' });
+    if (body.indexOf('```') !== -1) checks.push({ level:'ok', text:'正文含代码块，README 结构完整' });
+    else checks.push({ level:'info', text:'技术项目 README 建议带一段示例命令或代码块' });
+    if (!link) checks.push({ level:'warn', text:'未填仓库/文章链接：README 缺落地入口，转化弱' });
+    else checks.push({ level:'ok', text:'已带链接小节' });
+
+    return {
+      id:'github', name:'GitHub', note:'README 风格 Markdown：标题 + 引言 + 是什么 + 链接 + 关键词',
+      title: title, titleLen: countChars(title), titleLimit: null,
+      body: md, bodyLen: countChars(md), bodyLimit: null, bodyLenDisplay: countChars(md) + ' 字',
+      tags: input.tags,
+      checks: checks
+    };
+  }
+
+  /* 主入口：input = {title, body, link, tags}，返回 6 个平台版本数组 */
+  function adaptAll(input){
+    input = input || {};
+    var norm = {
+      title: (input.title || '').trim(),
+      body: (input.body || '').trim(),
+      link: (input.link || '').trim(),
+      tags: parseTags(input.tags)
+    };
+    var sensitiveWords = findSensitive(norm.title + norm.body);
+    var longOnes = longParas(norm.body);
+    var results = [buildX(norm), buildZhihu(norm), buildJuejin(norm), buildXhs(norm), buildV2ex(norm), buildGithub(norm)];
+    var extra = baseChecks(norm, sensitiveWords, longOnes);
+    for (var i = 0; i < results.length; i++){
+      results[i].checks = extra.concat(results[i].checks);
+    }
+    return results;
+  }
+
+  var SAMPLE = {
+    title: '止损这条线，画在开盘前',
+    body: '今天上午的盘面其实没什么故事，真正值得说的是止损。\n\n我的习惯是把止损位画在开盘前，挂单的时候就写好，盘中只执行、不重算。因为开盘之后你看到的每一个数字都在劝你再等一下——等反弹、等确认、等一根阳线。等的结果通常是亏损从 3% 走到 8%。\n\n这不是什么稳定盈利的秘诀，只是一条让我少亏的线：亏 5% 走人，第二天再想。多数散户的问题不是不会买，而是舍不得卖。',
+    link: 'https://example.com/daily/123',
+    tags: 'A股, 复盘, 交易纪律'
+  };
+
+  var API = {
+    adaptAll: adaptAll,
+    countChars: countChars,
+    weightedLenX: weightedLenX,
+    splitSentences: splitSentences,
+    firstSentence: firstSentence,
+    parseTags: parseTags,
+    shortenTitle: shortenTitle,
+    findSensitive: findSensitive,
+    longParas: longParas,
+    SENSITIVE: SENSITIVE,
+    SAMPLE: SAMPLE,
+    PLATFORM_NAMES: ['X（推特）','知乎','掘金','小红书','V2EX','GitHub']
+  };
+
+  var __ADAPTER_API__ = API;
+  if (typeof window !== 'undefined') window.AdapterCore = API;
+  if (typeof globalThis !== 'undefined') globalThis.__ADAPTER_API__ = API; /* 供 node 测试提取 */
+})();
+</script>
+
+<script>
+/* ---------- UI 渲染（依赖上面的 AdapterCore） ---------- */
+(function(){
+  'use strict';
+  var core = window.AdapterCore;
+  var els = {
+    title: document.getElementById('fTitle'),
+    body: document.getElementById('fBody'),
+    link: document.getElementById('fLink'),
+    tags: document.getElementById('fTags'),
+    platforms: document.getElementById('platforms'),
+    emptyState: document.getElementById('emptyState')
+  };
+
+  function getInput(){
+    return { title: els.title.value, body: els.body.value, link: els.link.value, tags: els.tags.value };
+  }
+
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function copyText(text, btn){
+    function done(){ btn.textContent = '已复制'; setTimeout(function(){ btn.textContent = '复制'; }, 1500); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch(e){}
+      document.body.removeChild(ta); done();
+    }
+  }
+
+  function render(){
+    var input = getInput();
+    var hasAny = core.countChars(input.title) > 0 || core.countChars(input.body) > 0;
+    els.emptyState.style.display = hasAny ? 'none' : '';
+    if (!hasAny){ els.platforms.innerHTML = ''; return; }
+    var results = core.adaptAll(input);
+    var html = '';
+    for (var i = 0; i < results.length; i++){
+      var r = results[i];
+      var checksHtml = '';
+      for (var j = 0; j < r.checks.length; j++){
+        checksHtml += '<li class="' + r.checks[j].level + '">' + esc(r.checks[j].text) + '</li>';
+      }
+      var titleLenHtml = r.titleLimit
+        ? '<span class="len' + (r.titleLen > r.titleLimit ? ' over' : '') + '">' + r.titleLen + ' / ' + r.titleLimit + '</span>'
+        : '<span class="len">' + r.titleLen + ' 字</span>';
+      var bodyOver = r.bodyLimit && r.bodyLen > r.bodyLimit;
+      var copyPayload;
+      if (r.id === 'x' || r.id === 'github'){
+        copyPayload = r.body; /* X 与 GitHub 的正文已含标题/钩子，不重复拼接 */
+      } else {
+        copyPayload = r.title ? r.title + '\n\n' + r.body : r.body;
+        if (r.tags.length) copyPayload += '\n\n' + r.tags.join(' ');
+      }
+      html += '<section class="platform" id="p-' + r.id + '">'
+        + '<div class="platform-head">'
+        + '<span class="name">' + esc(r.name) + '</span>'
+        + '<span class="note">' + esc(r.note) + '</span>'
+        + '<span class="count' + (bodyOver ? ' over' : '') + '">' + esc(r.bodyLenDisplay) + '</span>'
+        + '<button class="btn small" type="button" data-copy="' + esc(encodeURIComponent(copyPayload)) + '">复制</button>'
+        + '</div>'
+        + '<div class="prow"><span class="k">建议标题</span><span class="v">' + esc(r.title || '（无）') + '</span>' + titleLenHtml + '</div>'
+        + '<div class="bodybox">' + esc(r.body) + '</div>'
+        + (r.tags.length ? '<p class="tagrow"><span class="tagk">标签</span>' + esc(r.tags.join('  ')) + '</p>' : '')
+        + '<ul class="checks">' + checksHtml + '</ul>'
+        + '</section>';
+    }
+    els.platforms.innerHTML = html;
+    var btns = els.platforms.querySelectorAll('button[data-copy]');
+    for (var b = 0; b < btns.length; b++){
+      (function(btn){
+        btn.addEventListener('click', function(){
+          copyText(decodeURIComponent(btn.getAttribute('data-copy')), btn);
+        });
+      })(btns[b]);
+    }
+  }
+
+  ['fTitle','fBody','fLink','fTags'].forEach(function(id){
+    document.getElementById(id).addEventListener('input', render);
+  });
+
+  document.getElementById('btnSample').addEventListener('click', function(){
+    els.title.value = core.SAMPLE.title;
+    els.body.value = core.SAMPLE.body;
+    els.link.value = core.SAMPLE.link;
+    els.tags.value = core.SAMPLE.tags;
+    render();
+    var first = document.getElementById('p-x');
+    if (first) first.scrollIntoView({ behavior:'smooth', block:'start' });
+  });
+
+  document.getElementById('btnClear').addEventListener('click', function(){
+    els.title.value = ''; els.body.value = ''; els.link.value = ''; els.tags.value = '';
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

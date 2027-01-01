@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>28 个离线单文件小工具</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f6f4ee;color:#1c1a15;line-height:1.55}
+header{background:#16130c;color:#f6f4ee;padding:40px 20px 32px;text-align:center}
+header h1{margin:0 0 10px;font-size:clamp(26px,6vw,40px)}
+header p{margin:0 auto;max-width:640px;color:#d8d2c2;font-size:16px}
+main{max-width:1080px;margin:0 auto;padding:8px 16px 40px}
+h2{font-size:20px;margin:32px 0 14px;padding-left:10px;border-left:5px solid #e8b400}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{display:block;background:#fff;border:1px solid #e3ddcd;border-radius:12px;padding:16px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
+.card:hover,.card:focus{border-color:#e8b400;transform:translateY(-2px)}
+.name{display:block;font-weight:700;font-size:17px;margin-bottom:6px}
+.use{display:block;font-size:14px;color:#3d382c;margin-bottom:8px}
+.who{display:block;font-size:13px;color:#8a8271}
+footer{text-align:center;color:#8a8271;font-size:13px;padding:0 16px 36px}
+@media (max-width:480px){.grid{grid-template-columns:1fr}header{padding:30px 16px 24px}}
+</style>
+</head>
+<body>
+<header>
+<h1>28 个离线单文件小工具</h1>
+<p>打开就能用，不联网、不注册、不装软件。点任意卡片进入工具；也可以把整个仓库下载下来，断网双击 HTML 文件使用。工具里的姓名、金额等都是虚构示例，换成你自己的内容即可。</p>
+</header>
+<main>
+<section><h2>社区办事（9）</h2><div class="grid">
+<a class="card" href="projects/garden-lite/dist/index.html"><span class="name">garden-lite</span><span class="use">社区共享花园地块认领与浇水轮值三张打印页</span><span class="who">给谁用：社区花园/屋顶菜园组织者</span></a>
+<a class="card" href="projects/library-lite/dist/index.html"><span class="name">library-lite</span><span class="use">社区图书角借阅与漂流登记三张 A4 纸</span><span class="who">给谁用：社区图书角/楼栋书架管理者</span></a>
+<a class="card" href="projects/meal-lite/dist/index.html"><span class="name">meal-lite</span><span class="use">社区助餐预约、备餐单、取餐核销表、大字海报</span><span class="who">给谁用：长者食堂/助餐点</span></a>
+<a class="card" href="projects/pet-lite/dist/index.html"><span class="name">pet-lite</span><span class="use">社区宠物走失寻宠启事、寄养交接卡、前台工作台</span><span class="who">给谁用：社区办公室/网格员/物业前台</span></a>
+<a class="card" href="projects/repair-lite/dist/index.html"><span class="name">repair-lite</span><span class="use">社区公共设施报修进度公示、派工单、验收回访表</span><span class="who">给谁用：社区/物业</span></a>
+<a class="card" href="projects/swap-lite/dist/index.html"><span class="name">swap-lite</span><span class="use">社区旧物交换市集摊位登记与以物易物凭证</span><span class="who">给谁用：社区市集组织者/网格员</span></a>
+<a class="card" href="projects/tool-lite/dist/index.html"><span class="name">tool-lite</span><span class="use">社区共享工具借用台账、借出小票、归还核销表</span><span class="who">给谁用：社区工具柜/工具图书馆管理者</span></a>
+<a class="card" href="projects/venue-lite/dist/index.html"><span class="name">venue-lite</span><span class="use">社区活动室预约排期、预约确认单、内部排期表</span><span class="who">给谁用：社区办公室/活动室值班台</span></a>
+<a class="card" href="projects/volunteer-lite/dist/index.html"><span class="name">volunteer-lite</span><span class="use">志愿者排班表、签到表、结束统计</span><span class="who">给谁用：社区服务队/学校志愿社团/活动小组</span></a>
+</div></section>
+<section><h2>家庭与老人（4）</h2><div class="grid">
+<a class="card" href="projects/easy-list/dist/index.html"><span class="name">easy-list</span><span class="use">大字版办事清单，12 张卡（养老金认证、医保、换身份证等）</span><span class="who">给谁用：中老年、不熟手机的人及子女</span></a>
+<a class="card" href="projects/home-ready/dist/index.html"><span class="name">home-ready</span><span class="use">家庭应急物资清单、盘点表、补货单</span><span class="who">给谁用：普通家庭</span></a>
+<a class="card" href="projects/med-list/dist/index.html"><span class="name">med-list</span><span class="use">家庭用药清单、复诊提醒卡、7 天打卡表</span><span class="who">给谁用：老人与照护者</span></a>
+<a class="card" href="projects/visit-lite/dist/index.html"><span class="name">visit-lite</span><span class="use">社区重点老人探访排期与记录三张 A4 纸</span><span class="who">给谁用：网格员/银龄志愿者小队</span></a>
+</div></section>
+<section><h2>内容创作（11）</h2><div class="grid">
+<a class="card" href="projects/content-adapter-lite/dist/index.html"><span class="name">content-adapter-lite</span><span class="use">一篇草稿离线生成 X/知乎/掘金/小红书/V2EX/GitHub 六平台版本并做格式检查</span><span class="who">给谁用：多平台分发的内容创作者</span></a>
+<a class="card" href="projects/cover-text-lite/dist/index.html"><span class="name">cover-text-lite</span><span class="use">给文章/视频做封面大字图</span><span class="who">给谁用：写文章、做视频的内容作者</span></a>
+<a class="card" href="projects/outline-lite/dist/index.html"><span class="name">outline-lite</span><span class="use">填判断与三条证据、目标字数，出文章骨架稿纸</span><span class="who">给谁用：写观点文的人</span></a>
+<a class="card" href="projects/plaincheck/dist/index.html"><span class="name">plaincheck</span><span class="use">白话尺：中文材料可读性打分、标问题句、给白话改法</span><span class="who">给谁用：写公告/条款/说明书/通知的人</span></a>
+<a class="card" href="projects/prompter-lite/dist/index.html"><span class="name">prompter-lite</span><span class="use">本地提词器，口播稿大字自动滚动</span><span class="who">给谁用：拍口播、录视频的人</span></a>
+<a class="card" href="projects/public-info-radar/dist/index.html"><span class="name">public-info-radar</span><span class="use">多源公开信息去重、打分，出每日简报</span><span class="who">给谁用：需要每日信息简报的人</span></a>
+<a class="card" href="projects/quote-lite/dist/index.html"><span class="name">quote-lite</span><span class="use">一句话加署名生成金句卡并导出 PNG</span><span class="who">给谁用：做图文的创作者</span></a>
+<a class="card" href="projects/subtitle-lite/dist/index.html"><span class="name">subtitle-lite</span><span class="use">口播稿自动断句、估时长，导出 SRT</span><span class="who">给谁用：做视频剪辑的人</span></a>
+<a class="card" href="projects/topic-lite/dist/index.html"><span class="name">topic-lite</span><span class="use">选题打分排序工具</span><span class="who">给谁用：内容创作者</span></a>
+<a class="card" href="projects/video-hook-lite/dist/index.html"><span class="name">video-hook-lite</span><span class="use">填三个框出短视频钩子、标题、封面大字、口播提纲</span><span class="who">给谁用：拍短视频的人</span></a>
+<a class="card" href="projects/video-shot-lite/dist/storyboard.html"><span class="name">video-shot-lite</span><span class="use">按选题/时长/风格生成可打印分镜台 HTML</span><span class="who">给谁用：做短视频的人</span></a>
+</div></section>
+<section><h2>小店经营（1）</h2><div class="grid">
+<a class="card" href="projects/shop-lite/dist/index.html"><span class="name">shop-lite</span><span class="use">小店三件套：价签、库存、记账</span><span class="who">给谁用：社区小商户/夫妻店/摊主</span></a>
+</div></section>
+<section><h2>小游戏（3）</h2><div class="grid">
+<a class="card" href="projects/dodge-lite/dist/index.html"><span class="name">dodge-lite</span><span class="use">小龙躲红弹吃金币的本地小游戏</span><span class="who">给谁用：休闲玩家</span></a>
+<a class="card" href="projects/flip-lite/dist/index.html"><span class="name">flip-lite</span><span class="use">4×4 十六张牌的翻牌记忆游戏</span><span class="who">给谁用：休闲玩家</span></a>
+<a class="card" href="projects/snake-lite/dist/index.html"><span class="name">snake-lite</span><span class="use">小龙贪吃蛇小游戏，最高分本地记录</span><span class="who">给谁用：休闲玩家</span></a>
+</div></section>
+</main>
+<footer>MIT 许可证 · 数据只存在你自己的浏览器/电脑里，不上传服务器</footer>
+</body>
+</html>

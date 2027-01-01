@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>社区图书角借阅与绘本漂流 · library-lite 网页版总览</title>
+<style>
+  :root{
+    --paper:#F1EDE2; --card:#FCFAF4; --ink:#2B2A24; --ink-strong:#171A14;
+    --ink-2:#6A6455; --green:#1F5B47; --green-bg:#E3F0E9; --red:#A03028; --red-bg:#F9DFDC;
+    --amber:#8A4A07; --amber-bg:#FBEED8; --line:#D9D0BD; --line-strong:#3C382F;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
+    background:var(--paper); color:var(--ink);
+    font-size:17px; line-height:1.7;
+    padding:32px 20px 60px;
+  }
+  .wrap{max-width:960px;margin:0 auto}
+  h1{font-size:32px;font-weight:900;color:var(--ink-strong);line-height:1.3}
+  h1 small{display:block;font-size:15px;font-weight:400;color:var(--ink-2);margin-top:4px}
+  h2{font-size:24px;font-weight:900;color:var(--ink-strong);line-height:1.4}
+  .h-bar{width:44px;height:4px;background:var(--green);margin:8px 0 14px}
+  section{margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}
+  p{margin:8px 0}
+  .sub{color:var(--ink-2)}
+  strong{color:var(--ink-strong)}
+  .num-font{font-family:Consolas,"Courier New",monospace}
+  .banner{
+    margin-top:18px;padding:12px 16px;background:var(--amber-bg);
+    border:1px solid var(--amber);color:var(--amber);font-weight:700;border-radius:8px;
+  }
+  .meta{margin-top:10px;color:var(--ink-2);font-size:15px}
+  /* 借书卡框 */
+  .cardbox{border:2px solid var(--line-strong);background:var(--card);padding:20px 22px;margin-top:14px;border-radius:8px}
+  .cardbox-head{border-bottom:3px solid var(--green);padding-bottom:10px;margin-bottom:12px}
+  .eyebrow{color:var(--green);font-weight:900;letter-spacing:.08em;font-size:15px}
+  .cardbox-head .who{font-weight:700;color:var(--ink-strong);margin-top:2px}
+  .cardbox-head .who .date{font-weight:400;color:var(--ink-2);margin-left:10px}
+  /* 计算器 */
+  .calc{border:1px solid var(--line);background:var(--card);padding:20px 22px;margin-top:14px;border-radius:8px}
+  .opt-row{display:flex;flex-wrap:wrap;gap:14px 26px}
+  .opt{display:flex;align-items:center;gap:8px;min-height:46px;flex-wrap:wrap}
+  .opt label{font-weight:700;color:var(--ink-strong);white-space:nowrap}
+  .opt input[type=date],.opt select{
+    min-height:46px;font-size:17px;font-family:inherit;padding:6px 10px;
+    border:2px solid var(--line-strong);border-radius:4px;background:#fff;color:var(--ink-strong);
+  }
+  .opt .why{font-size:15px;color:var(--ink-2)}
+  .opt input:focus-visible,.opt select:focus-visible{outline:3px solid var(--green);outline-offset:1px}
+  .stat{margin-top:18px;padding:14px 18px;border:2px solid var(--green);border-radius:8px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .stat .num{font-family:Consolas,"Courier New",monospace;font-size:36px;font-weight:700;color:var(--green);line-height:1.1}
+  .stat .lab{font-size:17px;font-weight:700;color:var(--ink-strong)}
+  .stat .formula{font-size:15px;color:var(--ink-2)}
+  .stat-line{margin-top:12px;font-size:17px}
+  .stat-line b{color:var(--ink-strong)}
+  table{border-collapse:collapse;width:100%;margin-top:12px;background:var(--card);border:1px solid var(--line)}
+  th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;font-size:16px}
+  th{background:var(--line-strong);color:#fff;font-weight:700;white-space:nowrap}
+  td.cat{white-space:nowrap;font-weight:700;color:var(--ink-strong)}
+  td.q,td.exp{font-family:Consolas,"Courier New",monospace;white-space:nowrap;color:var(--ink-strong)}
+  .scroll{overflow-x:auto}
+  .badge{display:inline-block;padding:0 8px;border-radius:4px;border:2px solid;font-weight:800;white-space:nowrap;font-size:15px}
+  .badge.bad{border-color:var(--red);color:var(--red);background:var(--red-bg)}
+  .badge.warn{border-color:var(--amber);color:var(--amber);background:var(--amber-bg)}
+  .badge.ok{border-color:var(--green);color:var(--green);background:var(--green-bg)}
+  .badge.none{border-color:var(--ink-2);color:var(--ink);background:var(--paper)}
+  .statstrip{margin-top:12px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;font-size:16px;display:flex;flex-wrap:wrap;gap:4px 24px}
+  .statstrip b{font-family:Consolas,"Courier New",monospace;color:var(--ink-strong)}
+  .statstrip .warn{color:var(--red);font-weight:800}
+  /* 跟进单 */
+  .follow-item{border:2px solid var(--line-strong);border-radius:8px;padding:10px 14px;margin:10px 0;background:var(--card)}
+  .follow-item .tick{font-size:22px;font-weight:900;margin-right:6px}
+  .follow-item.overdue{border-color:var(--red);background:var(--red-bg)}
+  .follow-item.today{border-color:var(--amber);background:var(--amber-bg)}
+  .follow-item small{display:block;color:var(--ink-2);font-size:15px}
+  .group-title{margin-top:20px;font-size:20px;font-weight:900;color:var(--ink-strong)}
+  .group-title:first-of-type{margin-top:12px}
+  /* 漂流接力卡 */
+  .relay{border:1.5px dashed #9A8F7A;border-radius:8px;padding:14px 16px;margin-top:14px;background:#FFFFFF}
+  .relay .cid{color:var(--green);font-weight:700;letter-spacing:1px;font-size:15px}
+  .relay h3{font-size:19px;color:var(--ink-strong);margin:2px 0}
+  .relay .sub2{font-size:15px;color:var(--ink-2)}
+  .relay-table{border-collapse:collapse;width:100%;margin-top:10px}
+  .relay-table th,.relay-table td{border:1px dashed #B9AE97;padding:5px 8px;font-size:15px;text-align:left;height:34px}
+  .relay-table th{background:#F4EFE2;font-weight:600;height:auto}
+  .relay-table td.hand{color:var(--ink);min-width:9em}
+  .relay-table td.hand.empty{border-bottom-style:dashed}
+  .relay .sign{margin-top:10px;padding-top:8px;border-top:1px dashed #C9BFA8;font-size:15px;color:var(--ink-2)}
+  /* 三步 */
+  ol.steps{margin:10px 0 0 22px}
+  ol.steps li{margin:10px 0}
+  code{
+    font-family:Consolas,"Courier New",monospace;font-size:15px;
+    background:var(--card);border:1px solid var(--line);padding:1px 6px;color:var(--ink-strong);
+  }
+  .rules{margin:10px 0 0 22px}
+  .rules li{margin:8px 0}
+  .disclaim{margin-top:14px;padding:12px 16px;border:1px solid var(--red);color:var(--red);background:var(--card);border-radius:8px;font-size:16px}
+  footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--ink-2);font-size:15px}
+  @media (max-width:720px){
+    body{padding:20px 14px 40px}
+    h1{font-size:26px}
+    h2{font-size:21px}
+    .stat .num{font-size:30px}
+    .cardbox{padding:16px 14px}
+    .calc{padding:16px 14px}
+    .opt-row{display:block}
+    .opt{margin-top:10px}
+    th{white-space:normal}
+    td.cat{white-space:normal}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>社区图书角借阅与绘本漂流<small>library-lite · 网页版总览（离线单文件，双击即开）</small></h1>
+    <div class="banner">本页全部为虚构样例：「梧桐里社区图书角」、读者称呼（小雨妈妈、阿哲、圆圆奶奶等）与字母短码均为虚构，书名/日期/捐赠仅用于演示排版与计算；未存储任何真实个人信息。</div>
+    <div class="meta">109 个测试全过 · 零依赖 · 不联网 · 不上传 · 打印页无脚本无外链 · 口径与 Python 版一致</div>
+  </header>
+
+  <section id="s1">
+    <h2>① 公开书架看板（示例）</h2>
+    <div class="h-bar"></div>
+    <p class="sub">贴在书架旁的那块板子：按孩子年龄段分格，一格一行，只回答两个问题——<strong>现在有哪些书可借、哪些被借完了</strong>。规则写在开头，不看押金不看卡号。</p>
+    <div class="cardbox">
+      <div class="cardbox-head">
+        <div class="eyebrow">社区图书角 · 公开书架</div>
+        <div class="who">梧桐里社区图书角（样例）<span class="date">社区活动室一楼东侧靠窗</span></div>
+      </div>
+      <p><strong>开放与借书时间</strong>：周二至周日 9:00-11:30、14:00-18:00（周一整理书架）。</p>
+      <p><strong>借书规则（6 条）</strong>：每次最多借 2 本，借期 14 天，可续借 1 次再延 7 天；不用押金、不用办卡，留一个称呼和一个字母开头短码就能借；<strong>逾期不罚款、不点名</strong>，志愿者按短码轻轻提醒一次；弄坏弄丢说一声就好；读完可以写一句话推荐夹进书里，传给下一位邻居。</p>
+      <p class="sub">书架状态按 <span class="num-font">2026-12-31</span> 实时计算（馆藏 16 册 − 在借 9 册 = 可借 7 册）：</p>
+      <div class="statstrip" id="shelf-strip"></div>
+      <div id="shelf-groups"></div>
+    </div>
+  </section>
+
+  <section id="s2">
+    <h2>② 借期计算器</h2>
+    <div class="h-bar"></div>
+    <p class="sub">借书那天起 14 天，续借过一次再加 7 天。选借书日和续借次数，页面按 <span class="num-font">2026-12-31</span> 算出<strong>应还日和现在的状态</strong>，并给出志愿者的提醒话术。默认填的是样例借出记录「大卫，不可以」。</p>
+    <div class="calc">
+      <div class="opt-row">
+        <div class="opt">
+          <label for="borrowed">借书日</label>
+          <input type="date" id="borrowed" value="2026-12-18">
+        </div>
+        <div class="opt">
+          <label for="renewed">已续借</label>
+          <select id="renewed">
+            <option value="0" selected>0 次</option>
+            <option value="1">1 次</option>
+          </select>
+        </div>
+        <div class="opt">
+          <span class="why">借期 14 天 · 每次续借 +7 天 · 最多续 1 次（config/settings.json 可改）</span>
+        </div>
+      </div>
+      <div class="stat">
+        <span class="num" id="calc-due">—</span>
+        <span class="lab">应还日</span>
+        <span class="formula" id="calc-formula"></span>
+      </div>
+      <p class="stat-line" id="calc-state"></p>
+      <p class="stat-line" id="calc-reminder"></p>
+      <p class="sub">口径：应还日 = 借书日 + 14 天 + 续借次数 × 7 天；快到期 = 还剩 1–3 天；逾期 14 天以上进「长期逾期」。与 Python 版 <code>calc.py</code> 逐条对齐。</p>
+    </div>
+  </section>
+
+  <section id="s3">
+    <h2>③ 前台跟进单（示例）</h2>
+    <div class="h-bar"></div>
+    <p class="sub">志愿者用的内部单子：在借的 9 册按<strong>应还日最早在前</strong>排，谁该提醒、怎么说话（不罚款、不点名），一张纸写完。红色框只给逾期两类。</p>
+    <div class="statstrip" id="follow-strip"></div>
+    <div id="follow-list"></div>
+    <p class="sub">本月借阅最热 3 种：<span id="top-books"></span>（按含已还的借出次数统计）。</p>
+  </section>
+
+  <section id="s4">
+    <h2>④ 绘本漂流接力卡（示例）</h2>
+    <div class="h-bar"></div>
+    <p class="sub">夹在书里的那张卡：谁读过、哪天还回来、下一位是谁。<strong>「一句话推荐」是它最出片的部分</strong>——孩子和老人写的原始句子，比任何书评都真实。空格子留着等人写。</p>
+    <div class="relay">
+      <span class="cid num-font">RELAY · B-006</span>
+      <h3>《夏洛的网》 E.B.怀特 · 童话 · 7-12岁</h3>
+      <p class="sub2">这本现在在「小满（短码 D023）」手上（虚构），应还日 <span class="num-font">2026-12-31</span>。接力表 3 行已填、3 行留空：</p>
+      <div class="scroll"><table class="relay-table">
+        <thead><tr><th style="width:7em">日期</th><th style="width:7em">读者短码</th><th>一句话推荐（读到哪/哪里好看）</th></tr></thead>
+        <tbody>
+          <tr><td class="num-font">2026-11-02</td><td class="num-font">A207</td><td class="hand">夏洛为威尔伯织网的第 3 章前后的两段我看哭了，孩子问我什么是朋友。</td></tr>
+          <tr><td class="num-font">2026-11-24</td><td class="num-font">C105</td><td class="hand">乐乐（5 岁半）指定连读三晚，只爱"老鼠坦普尔顿偷吃东西"那页。</td></tr>
+          <tr><td class="num-font">2026-12-17</td><td class="num-font">D023</td><td class="hand">读到一半，先占个位：威尔伯逃出围栏又回来的那段最逗。</td></tr>
+          <tr><td><span class="num-font">&nbsp;</span></td><td class="hand empty"></td><td class="hand empty"></td></tr>
+          <tr><td><span class="num-font">&nbsp;</span></td><td class="hand empty"></td><td class="hand empty"></td></tr>
+          <tr><td><span class="num-font">&nbsp;</span></td><td class="hand empty"></td><td class="hand empty"></td></tr>
+        </tbody>
+      </table></div>
+      <p class="sign">读完写一行，把书带回图书角就行——它自己会找到下一位读者。</p>
+    </div>
+    <div class="relay">
+      <span class="cid num-font">RELAY · 空白卡</span>
+      <h3>空白漂流接力卡（打印后夹进新书）</h3>
+      <p class="sub2">新书入库时夹一张，书目栏打印，推荐栏全留空：</p>
+      <div class="scroll"><table class="relay-table">
+        <thead><tr><th style="width:7em">日期</th><th style="width:7em">读者短码</th><th>一句话推荐（读到哪/哪里好看）</th></tr></thead>
+        <tbody>
+          <tr><td><span class="num-font">&nbsp;</span></td><td class="hand empty"></td><td class="hand empty"></td></tr>
+          <tr><td><span class="num-font">&nbsp;</span></td><td class="hand empty"></td><td class="hand empty"></td></tr>
+          <tr><td><span class="num-font">&nbsp;</span></td><td class="hand empty"></td><td class="hand empty"></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section id="s5">
+    <h2>⑤ 改成你的图书角三步</h2>
+    <div class="h-bar"></div>
+    <ol class="steps">
+      <li>看本页示例，然后改 <code>data/library.json</code>：图书 12 行、读者 6 行、借阅/捐赠记录换成自己的（把 <code>site.sample</code> 改成 <code>false</code>，样例横幅消失）；</li>
+      <li>命令行跑 <code>python library_lite.py check --today 2026-12-31</code> 校验，再跑 <code>python library_lite.py build --today 2026-12-31</code>，在 <code>out/</code> 生成书架看板、借阅卡/漂流卡、前台跟进单三张可打印页；</li>
+      <li>双击对应 <code>out/*.html</code> → <code>Ctrl+P</code> → A4 纵向、默认边距、勾选"背景图形"：书架板贴书架旁、漂流卡裁开夹进书里、跟进单留给值班志愿者。</li>
+    </ol>
+    <ul class="rules">
+      <li><strong>隐私硬规则</strong>：不收押金、不办卡、不留手机号——登记只认"称呼 + 字母开头短码"，公开看板上不出现任何可联系到个人的信息。</li>
+      <li><strong>逾期口径</strong>：不罚款、不点名、不上报。志愿者当面或私信说一句"有空带来就行"；长期逾期（14 天以上）当面问一句是否需要帮忙。借期规则各地图书角不同，本页写的是项目自设口径，可改 <code>config/settings.json</code>。</li>
+      <li><strong>捐赠口径</strong>：公示"收与不收"——教辅/作答过的书、盗版、破损不收（样例里"已作答教辅 5 册"就是婉拒示例）；收下的先"整理中"再"已上架"，全在捐赠公示里可见。</li>
+    </ul>
+    <div class="disclaim">本页及生成的三张打印页均为工具排版演示，图书角、读者称呼、短码、日期全部虚构；真实使用前请按本图书角实际情况核对。</div>
+  </section>
+
+  <footer>
+    library-lite · 社区图书角借阅与绘本漂流 · 网页版（虚构样例） · 2026-12-31 第 8 轮改进<br>
+    项目：library-lite · 测试 109 个全过 · 断网可用，页面不含任何外部请求。
+  </footer>
+</div>
+
+<script>
+"use strict";
+var TODAY = {y:2026, m:12, d:31}; /* 状态基准日固定为 2026-12-31，与 Python check 口径一致 */
+var CFG = {days:14, renewDays:7, maxRenew:1, dueSoon:3, longOverdue:14};
+var BOOKS = [
+  {id:"B-001", title:"猜猜我有多爱你", author:"山姆·麦克布雷尼", category:"绘本", age_band:"0-3岁", copies:2},
+  {id:"B-002", title:"好饿的毛毛虫", author:"艾瑞·卡尔", category:"绘本", age_band:"0-3岁", copies:1},
+  {id:"B-003", title:"我爸爸", author:"安东尼·布朗", category:"绘本", age_band:"4-6岁", copies:1},
+  {id:"B-004", title:"大卫，不可以", author:"大卫·香农", category:"绘本", age_band:"4-6岁", copies:2},
+  {id:"B-005", title:"爷爷一定有办法", author:"菲比·吉尔曼", category:"绘本", age_band:"4-6岁", copies:1},
+  {id:"B-006", title:"夏洛的网", author:"E.B.怀特", category:"童话", age_band:"7-12岁", copies:2},
+  {id:"B-007", title:"稻草人", author:"叶圣陶", category:"童话", age_band:"7-12岁", copies:1},
+  {id:"B-008", title:"十万个为什么", author:"米·伊林", category:"科普", age_band:"全龄", copies:1},
+  {id:"B-009", title:"昆虫记", author:"法布尔", category:"科普", age_band:"7-12岁", copies:1},
+  {id:"B-010", title:"城南旧事", author:"林海音", category:"文学", age_band:"7-12岁", copies:2},
+  {id:"B-011", title:"朝花夕拾", author:"鲁迅", category:"文学", age_band:"全龄", copies:1},
+  {id:"B-012", title:"中国历史故事集", author:"林汉达", category:"历史", age_band:"7-12岁", copies:1}
+];
+var READERS = [
+  {id:"r1", name:"小雨妈妈", code:"A102"},
+  {id:"r2", name:"阿哲", code:"A207"},
+  {id:"r3", name:"圆圆奶奶", code:"B011"},
+  {id:"r4", name:"乐乐爸爸", code:"C105"},
+  {id:"r5", name:"小满", code:"D023"},
+  {id:"r6", name:"陈叔", code:"E310"}
+];
+var LOANS = [
+  {id:"L-001", book_id:"B-001", reader_id:"r1", borrowed:"2026-12-12", returned:"", renewed:0},
+  {id:"L-002", book_id:"B-004", reader_id:"r2", borrowed:"2026-12-18", returned:"", renewed:0},
+  {id:"L-003", book_id:"B-006", reader_id:"r5", borrowed:"2026-12-17", returned:"", renewed:0},
+  {id:"L-004", book_id:"B-001", reader_id:"r3", borrowed:"2026-12-28", returned:"", renewed:1},
+  {id:"L-005", book_id:"B-010", reader_id:"r4", borrowed:"2026-11-20", returned:"", renewed:0},
+  {id:"L-006", book_id:"B-003", reader_id:"r6", borrowed:"2026-12-20", returned:"", renewed:0},
+  {id:"L-007", book_id:"B-008", reader_id:"r2", borrowed:"2026-12-10", returned:"2026-12-22", renewed:0},
+  {id:"L-008", book_id:"B-009", reader_id:"r5", borrowed:"2026-12-05", returned:"2026-12-26", renewed:0},
+  {id:"L-009", book_id:"B-005", reader_id:"r1", borrowed:"2026-12-22", returned:"", renewed:0},
+  {id:"L-010", book_id:"B-012", reader_id:"r4", borrowed:"2026-12-27", returned:"", renewed:0},
+  {id:"L-011", book_id:"B-006", reader_id:"r6", borrowed:"2026-12-29", returned:"", renewed:0},
+  {id:"L-012", book_id:"B-002", reader_id:"r3", borrowed:"2026-12-28", returned:"2026-12-30", renewed:0}
+];
+var DONATIONS = [
+  {donor:"李阿姨", date:"2026-12-03", items:"绘本 6 册（八成新）", qty:6, status:"已上架"},
+  {donor:"周爷爷", date:"2026-12-08", items:"《十万个为什么》《昆虫记》", qty:2, status:"已上架"},
+  {donor:"社区幼儿园", date:"2026-12-14", items:"童书 20 册", qty:20, status:"整理中"},
+  {donor:"匿名居民", date:"2026-12-20", items:"已作答的教辅 5 册", qty:5, status:"未收"},
+  {donor:"果果妈妈", date:"2026-12-26", items:"绘本 4 册", qty:4, status:"已上架"}
+];
+var AGE_ORDER = ["0-3岁","4-6岁","7-12岁","全龄"];
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function mkDate(y,m,d){return new Date(y,m-1,d)}
+function toDate(s){var p=s.split("-");return mkDate(+p[0],+p[1],+p[2])}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+var T = mkDate(TODAY.y,TODAY.m,TODAY.d);
+
+/* 与 calc.py 逐条对齐：应还日、状态分桶、可续借、提醒话术 */
+function stateOf(loan){
+  var book=null, reader=null;
+  BOOKS.forEach(function(b){if(b.id===loan.book_id)book=b});
+  READERS.forEach(function(r){if(r.id===loan.reader_id)reader=r});
+  var due = toDate(loan.borrowed);
+  due.setDate(due.getDate() + CFG.days + loan.renewed*CFG.renewDays);
+  if((loan.returned||"").trim()){
+    return {book:book, reader:reader, due:due, status:"returned", daysLeft:null, overdue:0, renewable:false, renewUntil:null};
+  }
+  var left = Math.round((due - T)/864e5);
+  var status, overdue=0;
+  if(left<0){ overdue=-left; status = overdue>=CFG.longOverdue ? "long" : "overdue"; }
+  else if(left===0){ status="today"; }
+  else if(left<=CFG.dueSoon){ status="soon"; }
+  else { status="normal"; }
+  var renewable = (status==="normal"||status==="soon"||status==="today") && loan.renewed<CFG.maxRenew;
+  var renewUntil=null;
+  if(renewable){ var ru=new Date(due.getTime()); ru.setDate(ru.getDate()+CFG.renewDays); renewUntil=ru; }
+  return {book:book, reader:reader, due:due, status:status, daysLeft:left, overdue:overdue, renewable:renewable, renewUntil:renewUntil};
+}
+function reminderText(st){
+  var title = st.book.title;
+  if(st.status==="long") return "《"+title+"》已过应还日 "+st.overdue+" 天。不罚款，请志愿者当面问一句是不是需要帮忙，不要在群里点名。";
+  if(st.status==="overdue") return "《"+title+"》已过应还日 "+st.overdue+" 天，不罚款；见到本人说一句“有空带来就行”。";
+  if(st.status==="today") return "《"+title+"》今天到期。还想看可以续借 1 次、每次 7 天；不续的话带回图书角。";
+  if(st.status==="soon"){
+    var can = st.renewable ? "也可以续借一次，延到 "+iso(st.renewUntil)+"。" : "这本已经续借过，到期带来就行。";
+    return "《"+title+"》还有 "+st.daysLeft+" 天到期（"+iso(st.due)+"）。读完了记得带回，"+can;
+  }
+  if(st.status==="normal") return "《"+title+"》还有 "+st.daysLeft+" 天到期，先不用提醒。";
+  return "";
+}
+var ST_LABEL = {long:"长期逾期", overdue:"逾期", today:"今天到期", soon:"快到期", normal:"正常", returned:"已归还"};
+var ST_BADGE = {long:"bad", overdue:"bad", today:"warn", soon:"warn", normal:"ok", returned:"none"};
+var ST_ALL = ST_ALL = {long:[],overdue:[],today:[],soon:[],normal:[]};
+LOANS.forEach(function(l){
+  var st = stateOf(l);
+  st.id=l.id; st.borrowed=l.borrowed; st.renewed=l.renewed; st.reminder=reminderText(st);
+  if(ST_ALL[st.status]) ST_ALL[st.status].push(st);
+});
+var ACTIVE = ST_ALL.long.concat(ST_ALL.overdue, ST_ALL.today, ST_ALL.soon, ST_ALL.normal)
+  .sort(function(a,b){ return (a.due-b.due)||(a.id<b.id?-1:1); });
+
+/* ① 书架看板 */
+(function(){
+  var activeByBook={}, timesByBook={};
+  ACTIVE.forEach(function(s){ activeByBook[s.book.id]=(activeByBook[s.book.id]||0)+1; });
+  LOANS.forEach(function(l){ timesByBook[l.book_id]=(timesByBook[l.book_id]||0)+1; });
+  var rows = BOOKS.map(function(b){
+    var on=activeByBook[b.id]||0;
+    var avail=b.copies-on;
+    var r={}; for(var k in b) r[k]=b[k];
+    r.onLoan=on; r.available=avail; r.state=avail>0?"可借":"借完"; r.times=timesByBook[b.id]||0;
+    return r;
+  });
+  var copiesTotal=0, availTotal=0; rows.forEach(function(r){copiesTotal+=r.copies; availTotal+=r.available;});
+  var okN=0, outN=0; rows.forEach(function(r){ if(r.available>0)okN++; else outN++; });
+  document.getElementById("shelf-strip").innerHTML =
+    '<span>馆藏 <b>'+copiesTotal+'</b> 册（'+rows.length+' 种）</span>'
+    +'<span>在借 <b>'+(copiesTotal-availTotal)+'</b> 册 · 可借 <b>'+availTotal+'</b> 册</span>'
+    +'<span>可借 <b>'+okN+'</b> 种 · 借完 <b>'+outN+'</b> 种</span>'
+    +'<span>本月捐赠：收下 <b>32</b> 册 · 已上架 <b>12</b> · 整理中 <b>20</b> · 婉拒 <b>5</b>（已作答教辅）</span>';
+  var h="";
+  AGE_ORDER.forEach(function(band){
+    var g = rows.filter(function(r){return r.age_band===band;});
+    if(!g.length) return;
+    h+='<div class="group-title">'+band+'</div><div class="scroll"><table><thead><tr><th>书名</th><th>作者</th><th>类目</th><th>馆藏</th><th>在借</th><th>状态</th></tr></thead><tbody>';
+    g.forEach(function(r){
+      var badge = r.available>0 ? '<span class="badge ok">可借 '+r.available+' 册</span>' : '<span class="badge none">借完</span>';
+      h+='<tr><td class="cat">'+esc(r.title)+'</td><td>'+esc(r.author)+'</td><td>'+esc(r.category)+'</td>'
+        +'<td class="q">'+r.copies+'</td><td class="q">'+r.onLoan+'</td><td>'+badge+'</td></tr>';
+    });
+    h+='</tbody></table></div>';
+  });
+  document.getElementById("shelf-groups").innerHTML=h;
+})();
+
+/* ② 借期计算器 */
+function renderCalc(){
+  var b = document.getElementById("borrowed").value || "2026-12-18";
+  var rn = +document.getElementById("renewed").value;
+  var st = stateOf({id:"CALC", book_id:"B-004", reader_id:"r2", borrowed:b, returned:"", renewed:rn});
+  document.getElementById("calc-due").textContent = iso(st.due);
+  document.getElementById("calc-formula").textContent =
+    "= "+b+" + 14 天"+(rn?" + "+rn+" × 7 天续借":"")+" · 基准日 2026-12-31";
+  var badge = '<span class="badge '+ST_BADGE[st.status]+'">'+ST_LABEL[st.status]+'</span>';
+  var line = badge+" ";
+  if(st.status==="overdue"||st.status==="long") line += "已过应还日 <b>"+st.overdue+"</b> 天（逾期 14 天及以上算长期逾期）。";
+  else if(st.status==="today") line += "今天就是应还日。";
+  else line += "还剩 <b>"+st.daysLeft+"</b> 天（1–3 天内算快到期）。";
+  if(st.renewable) line += ' 还可续借 1 次，延到 <b>'+iso(st.renewUntil)+'</b>。';
+  else if(st.status!=="overdue"&&st.status!=="long"&&st.status!=="returned") line += " 已续借过或不可续借，到期带回即可。";
+  document.getElementById("calc-state").innerHTML = line;
+  document.getElementById("calc-reminder").innerHTML = "志愿者话术："+esc(reminderText(st));
+}
+document.getElementById("borrowed").addEventListener("change",renderCalc);
+document.getElementById("renewed").addEventListener("change",renderCalc);
+renderCalc();
+
+/* ③ 前台跟进单 */
+(function(){
+  var remindCount = ACTIVE.filter(function(s){return s.status!=="normal";}).length;
+  var overdueCount = ST_ALL.overdue.length + ST_ALL.long.length;
+  var readers = {};
+  ACTIVE.forEach(function(s){readers[s.reader.id]=1;});
+  document.getElementById("follow-strip").innerHTML =
+    '<span>在借 <b>'+ACTIVE.length+'</b> 册 · 借书邻居 <b>'+Object.keys(readers).length+'</b> 人</span>'
+    +'<span>逾期 <b class="warn">'+overdueCount+'</b> 册（占 '+Math.round(overdueCount/ACTIVE.length*1000)/10+'%）</span>'
+    +'<span>需要提醒 <b>'+remindCount+'</b> 条 · 正常 <b>'+ST_ALL.normal.length+'</b> 条先不打扰</span>';
+  var GROUPS = [
+    {key:"long", cls:"overdue", title:"一、长期逾期（14 天以上）", note:"当面问一句是不是需要帮忙，不在群里点名。"},
+    {key:"overdue", cls:"overdue", title:"二、逾期（14 天内）", note:"见到本人说一句就好。"},
+    {key:"today", cls:"today", title:"三、今天到期", note:"提醒一次，可续借。"},
+    {key:"soon", cls:"", title:"四、快到期（1–3 天）", note:"顺口提一句即可。"},
+    {key:"normal", cls:"", title:"五、正常（先不打扰）", note:"不用提醒，列在这里备查。"}
+  ];
+  var h="";
+  GROUPS.forEach(function(g){
+    var items = ST_ALL[g.key];
+    if(!items.length) return;
+    h+='<div class="group-title">'+g.title+'</div><p class="sub">'+g.note+'</p>';
+    items.forEach(function(s){
+      h+='<div class="follow-item '+g.cls+'"><div><span class="tick">□</span><strong>《'+esc(s.book.title)+'》</strong>'
+        +'｜'+esc(s.reader.name)+'（短码 <span class="num-font">'+esc(s.reader.code)+'</span>）'
+        +'｜借出 <span class="num-font">'+s.borrowed+'</span>'+(s.renewed?'｜已续借 '+s.renewed+' 次':'')
+        +'｜应还 <span class="num-font">'+iso(s.due)+'</span>｜<span class="badge '+ST_BADGE[s.status]+'">'+ST_LABEL[s.status]+'</span></div>'
+        +'<small>话术：'+esc(s.reminder)+'</small></div>';
+    });
+  });
+  document.getElementById("follow-list").innerHTML=h;
+  var top = BOOKS.map(function(b){
+    var r={}; for(var k in b) r[k]=b[k];
+    r.times = LOANS.filter(function(l){return l.book_id===b.id;}).length;
+    return r;
+  }).filter(function(r){return r.times>0;})
+    .sort(function(a,b){ return (b.times-a.times)||(a.id<b.id?-1:1); })
+    .slice(0,3);
+  document.getElementById("top-books").innerHTML =
+    top.map(function(r){return '《'+esc(r.title)+'》×'+r.times;}).join("、");
+})();
+
+/* ④ 捐赠公示并入 ① 统计条，此处不再单列 */
+
+
+</script>
+</body>
+</html>

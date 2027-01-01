@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>家庭用药清单 · 网页版（本地使用）</title>
+<style>
+:root{
+  --paper:#F7F4EC; --card:#FFFDF8;
+  --ink:#1F2937; --ink-strong:#111827; --ink-2:#4B5563;
+  --green:#0F5C55; --red:#9B1C1C;
+  --warn-bg:#FFF1C2; --warn-ink:#5C3B00; --warn-line:#9A6700;
+  --line:#C9C2B0; --line-strong:#374151;
+}
+*{ box-sizing:border-box; }
+html{ -webkit-text-size-adjust:100%; }
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
+  font-size:18px; line-height:1.7;
+}
+.page{ max-width:1100px; margin:0 auto; padding:22px 20px 40px; }
+h1{ font-size:34px; line-height:1.3; color:var(--ink-strong); margin:0 0 4px; letter-spacing:0.02em; }
+h2{ font-size:22px; color:var(--ink-strong); margin:0; padding-left:12px; border-left:8px solid var(--green); }
+h3{ font-size:20px; margin:0 0 6px; }
+.sec{ margin:30px 0 0; }
+.sec-head{ border-bottom:2px solid var(--line); padding-bottom:8px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; }
+.sec-head .who{ font-size:18px; color:var(--ink-2); }
+.sub{ color:var(--ink-2); font-size:18px; margin:0 0 14px; }
+a{ color:var(--green); }
+
+/* 顶部 */
+.topline{ border-bottom:4px solid var(--green); padding-bottom:14px; }
+.topline .sub{ margin:4px 0 0; }
+.toolbar{ display:flex; gap:12px; flex-wrap:wrap; margin:16px 0 0; }
+
+/* 按钮 */
+button, .btn{
+  font:inherit; font-size:20px; font-weight:700; color:#fff;
+  background:var(--green); border:2px solid var(--green);
+  padding:9px 22px; min-height:48px; cursor:pointer; border-radius:2px;
+}
+button:hover, .btn:hover{ background:#0B4742; border-color:#0B4742; }
+button.ghost{ background:transparent; color:var(--green); }
+button.ghost:hover{ background:#E4EEEC; }
+button.danger{ background:transparent; color:var(--red); border-color:var(--red); }
+button.danger:hover{ background:#F6E7E7; }
+button.small{ font-size:17px; min-height:38px; padding:4px 14px; }
+:focus-visible{ outline:3px solid var(--green); outline-offset:2px; }
+
+/* 样例横幅与免责 */
+.banner{
+  background:var(--warn-bg); color:var(--warn-ink);
+  border:3px solid var(--warn-line); font-weight:800; font-size:19px;
+  padding:12px 16px; margin:18px 0 0;
+}
+.disclaimer{
+  border:3px solid var(--red); background:#FFF5F5; color:#5F1414;
+  font-weight:700; padding:12px 16px; margin:34px 0 0;
+}
+.fineprint{ color:var(--ink-2); font-size:16px; margin:10px 0 0; }
+
+/* 分区导航 */
+.tabs{ display:flex; gap:10px; flex-wrap:wrap; margin:20px 0 0; }
+.tabs button{ background:var(--card); color:var(--ink); border:2px solid var(--line-strong); }
+.tabs button[aria-current="true"]{ background:var(--green); color:#fff; border-color:var(--green); }
+
+/* 四时段速查 */
+.slots{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+.slot{ background:var(--card); border:2px solid var(--green); border-radius:2px; padding:10px 14px 12px; }
+.slot h3{ background:var(--green); color:#fff; display:inline-block; padding:3px 14px; margin:0 0 10px; font-size:20px; }
+.slot ul{ list-style:none; margin:0; padding:0; }
+.slot li{ padding:8px 0; border-top:1px solid var(--line); }
+.slot li:first-child{ border-top:0; padding-top:0; }
+.mname{ display:block; font-weight:800; font-size:26px; line-height:1.35; color:var(--ink-strong); }
+.dose{ display:block; font-weight:700; font-size:19px; }
+.look{ display:block; font-size:17px; color:var(--ink-2); }
+.empty{ color:var(--ink-2); font-size:19px; }
+
+/* 表格 */
+.table-scroll{ overflow-x:auto; }
+table{ width:100%; border-collapse:collapse; background:var(--card); }
+th,td{ border:1px solid var(--line-strong); padding:8px 10px; text-align:left; vertical-align:top; font-size:18px; }
+th{ background:#E4EEEC; font-weight:800; white-space:nowrap; }
+td .name{ font-weight:800; font-size:22px; color:var(--ink-strong); }
+td .sub{ display:block; font-size:17px; color:var(--ink-2); margin:0; }
+
+/* 打卡表 */
+.chk-med{ font-weight:800; font-size:20px; color:var(--ink-strong); }
+.chk-days{ display:flex; gap:6px; flex-wrap:wrap; }
+.chk{
+  min-width:52px; min-height:52px; padding:4px 6px; font-size:18px;
+  background:var(--card); color:var(--ink); border:2px solid var(--line-strong);
+  display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:0;
+  line-height:1.2; margin:0 6px 6px 0;
+}
+.chk .box{ font-size:22px; font-weight:800; }
+.chk[aria-pressed="true"]{ background:var(--green); color:#fff; border-color:var(--green); }
+.day-head{ display:flex; flex-wrap:wrap; gap:0; margin:0 0 8px; }
+.day-head span{ width:58px; margin-right:6px; text-align:center; font-size:15px; color:var(--ink-2); }
+.slot-tag{ display:block; font-size:17px; color:var(--ink-2); margin-top:8px; font-weight:700; }
+.chk-line{ display:flex; flex-wrap:wrap; }
+.chk-row{ padding:12px 0; border-top:1px solid var(--line); }
+
+/* 复诊卡 */
+.visit{ background:var(--card); border:3px solid var(--line-strong); border-radius:2px; padding:14px 18px 16px; margin:14px 0 0; break-inside:avoid; }
+.visit.overdue{ border-color:var(--red); }
+.visit.today{ border-color:var(--green); border-width:5px; }
+.visit-top{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; }
+.visit-date{ font-size:30px; font-weight:900; color:var(--ink-strong); line-height:1.25; }
+.count{ font-size:30px; font-weight:900; color:var(--green); white-space:nowrap; }
+.overdue .count{ color:var(--red); }
+.visit h3{ font-size:22px; margin:8px 0 4px; }
+.visit .place{ margin:0 0 8px; font-weight:700; }
+.vcols{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.vcols h4{ font-size:19px; border-bottom:2px solid var(--line-strong); margin:0 0 6px; padding-bottom:3px; }
+.vcols ul{ list-style:none; margin:0; padding:0; }
+.pick{ display:flex; gap:10px; align-items:flex-start; padding:5px 0; cursor:pointer; }
+.pick .box{ font-size:22px; font-weight:800; min-width:26px; text-align:center; color:var(--green); }
+.pick.off .box{ color:var(--ink); }
+.vnote{ margin:10px 0 0; padding:8px 12px; background:#EFEBDF; font-size:17px; }
+.pills{ display:flex; gap:10px; flex-wrap:wrap; margin:0 0 10px; }
+.pill{ border:2px solid var(--green); color:var(--green); font-weight:800; padding:2px 16px; font-size:18px; border-radius:2px; }
+
+/* 管理区 */
+.form{ background:var(--card); border:2px solid var(--line); padding:16px; margin:14px 0 0; max-width:760px; }
+.form label{ display:block; font-weight:700; margin:12px 0 4px; font-size:18px; }
+.form input, .form select, .form textarea{
+  font:inherit; font-size:18px; padding:8px 10px; width:100%;
+  border:2px solid var(--line-strong); background:#fff; color:var(--ink); border-radius:2px;
+}
+.form .times{ display:flex; gap:16px; flex-wrap:wrap; }
+.form .times label{ display:flex; gap:6px; align-items:center; font-weight:700; margin:0; }
+.form .times input{ width:22px; height:22px; accent-color:var(--green); }
+.form .row{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.form .actions{ display:flex; gap:12px; margin-top:16px; flex-wrap:wrap; }
+.item-row{ display:flex; gap:12px; align-items:center; padding:10px 0; border-top:1px solid var(--line); flex-wrap:wrap; }
+.item-row:first-of-type{ border-top:0; }
+.item-row .t{ flex:1 1 260px; font-weight:800; font-size:20px; color:var(--ink-strong); }
+.item-row .meta{ flex:1 1 220px; color:var(--ink-2); font-size:17px; }
+.hidden{ display:none !important; }
+.msg{ min-height:30px; font-weight:700; font-size:18px; margin:12px 0 0; }
+.msg.ok{ color:var(--green); }
+.msg.err{ color:var(--red); }
+hr.soft{ border:0; border-top:1px solid var(--line); margin:26px 0 0; }
+
+/* 打印 */
+@media print{
+  body{ background:#fff; }
+  .page{ max-width:none; padding:0; }
+  .no-print{ display:none !important; }
+  .tabs{ display:none; }
+  section{ display:block !important; }
+  .chk, button{ border-color:var(--line-strong) !important; }
+  *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
+@page{ size:A4; margin:12mm; }
+
+/* 移动端 */
+@media (max-width:720px){
+  .page{ padding:16px 12px 32px; }
+  .slots{ grid-template-columns:repeat(2,1fr); }
+  .vcols{ grid-template-columns:1fr; }
+  .form .row{ grid-template-columns:1fr; }
+  .toolbar button, .toolbar .btn{ flex:1 1 auto; }
+  .visit-date{ font-size:26px; }
+  .count{ font-size:26px; }
+}
+@media (max-width:480px){
+  .slots{ grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="topline">
+    <h1>家庭用药清单</h1>
+    <p class="sub">大字版 · 数据只存在这台电脑的浏览器里，不联网、不上传、无账号。改完点右上角“打印”。<span class="no-print"> （命令行版见 README）</span></p>
+    <div class="toolbar no-print">
+      <button type="button" id="btnPrint">打 印</button>
+      <button type="button" class="ghost" id="btnGoManage">填写我家的药</button>
+    </div>
+  </header>
+
+  <div id="banner" class="banner hidden" role="note">样例演示 · 人物与用药均为虚构，仅展示排版，不构成任何用药指导。请勿照此用药；换成自己家的数据后此条会消失。</div>
+
+  <nav class="tabs no-print" aria-label="分区导航">
+    <button type="button" data-tab="quick" aria-current="true">每天怎么吃</button>
+    <button type="button" data-tab="detail">药一目了然</button>
+    <button type="button" data-tab="check">7 天打卡</button>
+    <button type="button" data-tab="visit">复诊提醒</button>
+    <button type="button" data-tab="manage">填写 / 导出</button>
+  </nav>
+
+  <!-- 四时段速查 -->
+  <section id="sec-quick" class="sec">
+    <div class="sec-head">
+      <h2>每天怎么吃</h2>
+      <span class="who" id="quick-who"></span>
+    </div>
+    <p class="sub">每个时段该吃的药都列在这里，照着吃。药名后面写了每次吃多少、饭前饭后、药盒长什么样。</p>
+    <div class="slots" id="slots"></div>
+  </section>
+
+  <!-- 明细表 -->
+  <section id="sec-detail" class="sec hidden">
+    <div class="sec-head">
+      <h2>药一目了然</h2>
+      <span class="who" id="detail-who"></span>
+    </div>
+    <p class="sub">所有在吃的药和医生交代的原文，都写在这张表里。</p>
+    <div class="table-scroll"><table id="detail-table"></table></div>
+    <div id="inactive-box"></div>
+  </section>
+
+  <!-- 7 天打卡 -->
+  <section id="sec-check" class="sec hidden">
+    <div class="sec-head">
+      <h2>7 天打卡</h2>
+      <span class="who">从今天起 7 天 · 吃一次点一下，打印后也可以用手打勾</span>
+    </div>
+    <div class="day-head" id="day-head"></div>
+    <div id="chk-list"></div>
+  </section>
+
+  <!-- 复诊提醒 -->
+  <section id="sec-visit" class="sec hidden">
+    <div class="sec-head">
+      <h2>复诊提醒</h2>
+      <span class="who" id="visit-pills" class="pills"></span>
+    </div>
+    <p class="sub">过期的排在最上面。时间、地点、要带的东西，照抄医院预约单。</p>
+    <div id="visit-list"></div>
+  </section>
+
+  <!-- 管理 -->
+  <section id="sec-manage" class="sec hidden no-print">
+    <div class="sec-head">
+      <h2>填写 / 导出</h2>
+      <span class="who">在这里录入自己家的药；导出的 JSON 也可以给命令行版用</span>
+    </div>
+
+    <p class="msg" id="msg" role="status"></p>
+
+    <h3>患者信息</h3>
+    <div class="form">
+      <div class="row">
+        <div><label for="p-name">称呼（如：王大爷）</label><input id="p-name" type="text" maxlength="30"></div>
+        <div><label for="p-note">说明（可选）</label><input id="p-note" type="text" maxlength="80"></div>
+      </div>
+      <label style="display:flex; gap:8px; align-items:center;"><input id="p-sample" type="checkbox" style="width:22px;height:22px;accent-color:var(--green);"> 这是演示数据（页面顶部显示黄条提醒）</label>
+      <div class="actions"><button type="button" id="btnSavePatient">保存患者信息</button></div>
+    </div>
+
+    <h3 style="margin-top:22px;">用药（最多 30 条）</h3>
+    <div id="med-items"></div>
+    <div class="actions" style="margin-top:10px;">
+      <button type="button" id="btnAddMed">＋ 加一条药</button>
+    </div>
+
+    <h3 style="margin-top:22px;">复诊（最多 40 条）</h3>
+    <div id="visit-items"></div>
+    <div class="actions" style="margin-top:10px;">
+      <button type="button" id="btnAddVisit">＋ 加一条复诊</button>
+    </div>
+
+    <hr class="soft">
+    <h3>数据操作</h3>
+    <div class="actions" style="margin-top:10px;">
+      <button type="button" class="ghost" id="btnExport">导出 JSON 文件</button>
+      <button type="button" class="ghost" id="btnImport">导入 JSON 文件</button>
+      <button type="button" class="ghost" id="btnSample">载入示例</button>
+      <button type="button" class="danger" id="btnClear">清空全部</button>
+      <input type="file" id="fileIn" accept=".json,application/json" class="hidden">
+    </div>
+    <p class="fineprint">导入会覆盖当前数据；导出的文件含用药信息，请只存在自己电脑里，不要发到公开群或网盘。</p>
+  </section>
+
+  <!-- 药 / 复诊 编辑表单（弹层式，同页切换） -->
+  <div id="med-form-wrap" class="sec hidden no-print">
+    <div class="sec-head"><h2 id="med-form-title">填写一种药</h2><span class="who">照抄药盒和医嘱原文</span></div>
+    <div class="form">
+      <div class="row">
+        <div><label for="m-name">药名（照抄药盒）</label><input id="m-name" type="text" maxlength="60"></div>
+        <div><label for="m-appearance">药盒外观（颜色、瓶盖、标记）</label><input id="m-appearance" type="text" maxlength="60"></div>
+      </div>
+      <div class="row">
+        <div><label for="m-dose">每次吃多少（如 1 片）</label><input id="m-dose" type="text" maxlength="20"></div>
+        <div><label for="m-relation">饭前饭后</label>
+          <select id="m-relation">
+            <option>饭后</option><option>饭前</option><option>随餐</option><option>空腹</option><option>不限</option>
+          </select>
+        </div>
+      </div>
+      <label>什么时间吃（至少选一个）</label>
+      <div class="times">
+        <label><input type="checkbox" value="早上"> 早上</label>
+        <label><input type="checkbox" value="中午"> 中午</label>
+        <label><input type="checkbox" value="晚上"> 晚上</label>
+        <label><input type="checkbox" value="睡前"> 睡前</label>
+      </div>
+      <div class="row">
+        <div><label for="m-start">开始日期</label><input id="m-start" type="date"></div>
+        <div><label for="m-end">结束日期（可空）</label><input id="m-end" type="date"></div>
+      </div>
+      <div class="row">
+        <div><label for="m-purpose">用处（可选，医生说的）</label><input id="m-purpose" type="text" maxlength="40"></div>
+        <div><label for="m-prescriber">开药医生 / 科室（可选）</label><input id="m-prescriber" type="text" maxlength="40"></div>
+      </div>
+      <label for="m-note">医生交代原文（可选）</label>
+      <textarea id="m-note" rows="2" maxlength="120"></textarea>
+      <div class="actions">
+        <button type="button" id="btnSaveMed">保存这条药</button>
+        <button type="button" class="ghost" id="btnCancelMed">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="visit-form-wrap" class="sec hidden no-print">
+    <div class="sec-head"><h2 id="visit-form-title">填写一次复诊</h2><span class="who">照抄医院预约单</span></div>
+    <div class="form">
+      <div class="row">
+        <div><label for="v-date">复诊日期</label><input id="v-date" type="date"></div>
+        <div><label for="v-time">时间（如 上午 09:30）</label><input id="v-time" type="text" maxlength="20"></div>
+      </div>
+      <div class="row">
+        <div><label for="v-dept">科室</label><input id="v-dept" type="text" maxlength="30"></div>
+        <div><label for="v-doctor">医生（可选）</label><input id="v-doctor" type="text" maxlength="30"></div>
+      </div>
+      <label for="v-place">地点（可选）</label>
+      <input id="v-place" type="text" maxlength="80">
+      <label for="v-bring">要带上（每行一条，可空）</label>
+      <textarea id="v-bring" rows="3"></textarea>
+      <label for="v-questions">要问医生（每行一条，可空）</label>
+      <textarea id="v-questions" rows="3"></textarea>
+      <label for="v-note">备注（可选）</label>
+      <textarea id="v-note" rows="2" maxlength="120"></textarea>
+      <div class="actions">
+        <button type="button" id="btnSaveVisit">保存这条复诊</button>
+        <button type="button" class="ghost" id="btnCancelVisit">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="disclaimer">重要：本页只整理你自己填进去的医嘱信息，不构成医疗建议，不能替代医生或药师的指导。请勿自行停药、换药或加量；漏服、不适或不确定时，先咨询医生或药师。</div>
+  <p class="fineprint no-print">打印设置：A4 纵向 · 勾选“背景图形”。数据保存在本机浏览器（localStorage），换电脑或换浏览器需要先导出再导入。</p>
+
+</div>
+<script>
+"use strict";
+/* ---------- 常量与工具 ---------- */
+var SLOT_NAMES = ["早上","中午","晚上","睡前"];
+var RELATIONS  = ["饭前","饭后","随餐","空腹","不限"];
+var DATA_KEY   = "medlist-data-v1";
+var CHECK_KEY  = "medlist-checks-v1";
+var MAX_MEDS   = 30, MAX_VISITS = 40;
+
+var SAMPLE = {
+  patient:{ name:"张阿姨（样例）", sample:true, note:"样例人物，68 岁，独居。人物与下列药名、用法、复诊均为虚构演示，不构成任何用药指导，请勿照此用药。" },
+  meds:[
+    { id:"m1", name:"苯磺酸氨氯地平片（示例·降压）", appearance:"白色小圆片 · 独立铝塑板", purpose:"示例：降血压（请照抄自己的药盒）", dose:"1 片", relation:"饭后", times:["早上"], start_date:"2026-12-01", end_date:"", prescriber:"心内科 李医生", note:"示例：量完早血压、吃完早饭再吃；不要掰开（照抄医嘱）" },
+    { id:"m2", name:"阿托伐他汀钙片（示例·降脂）", appearance:"白色纸盒 · 蓝绿色块", purpose:"示例：调血脂（请照抄自己的药盒）", dose:"1 片", relation:"饭后", times:["晚上"], start_date:"2026-12-01", end_date:"", prescriber:"心内科 李医生", note:"示例：晚饭后服用（照抄医嘱）" },
+    { id:"m3", name:"碳酸钙D3片（示例·补钙）", appearance:"白色大瓶 · 淡绿色瓶盖", purpose:"示例：补钙（请照抄自己的药盒）", dose:"1 片", relation:"随餐", times:["中午"], start_date:"2026-12-05", end_date:"", prescriber:"", note:"示例：午餐时随餐一起吃（照抄医嘱）" },
+    { id:"m4", name:"布地奈德福莫特罗吸入剂（示例·呼吸）", appearance:"暗红色吸入器 · 有计数窗", purpose:"示例：呼吸科用药（请照抄自己的药盒）", dose:"1 吸", relation:"不限", times:["早上","晚上"], start_date:"2026-12-10", end_date:"", prescriber:"呼吸科 王医生", note:"示例：吸完后漱口；计数窗归零前提前复诊（照抄医嘱）" },
+    { id:"m5", name:"莫匹罗星软膏（示例·外用）", appearance:"白色软膏管 · 绿色盖子", purpose:"示例：皮肤外用（请照抄自己的药盒）", dose:"薄涂一层", relation:"不限", times:["睡前"], start_date:"2026-12-20", end_date:"", prescriber:"皮肤科 赵医生", note:"示例：睡前涂在患处，避开破损皮肤（照抄医嘱）" },
+    { id:"m6", name:"阿莫西林胶囊（示例·已吃完的疗程）", appearance:"铝箔板 · 白绿双色胶囊", purpose:"示例：旧疗程已结束", dose:"1 粒", relation:"饭后", times:["早上","中午","晚上"], start_date:"2026-12-13", end_date:"2026-12-20", prescriber:"社区医院 周医生", note:"示例：医生开的疗程已吃完；过了结束日期，自动退出时间表和打卡表" }
+  ],
+  visits:[
+    { id:"v1", date:"2026-12-29", time:"上午 09:00", department:"心内科", doctor:"李医生", place:"市第一人民医院 门诊楼 3 层 302 诊室", bring:["医保卡","正在吃的全部药盒","上周的血压记录本"], questions:["早上的降压药要不要调","降压药吃完这盒怎么续"], note:"样例：已过期，页面会用红框标出" },
+    { id:"v2", date:"2026-12-31", time:"下午 15:00", department:"内分泌科", doctor:"陈医生", place:"市第一人民医院 门诊楼 2 层 210 诊室", bring:["医保卡","正在吃的全部药盒","最近一次空腹血糖化验单"], questions:["这几个月的血糖记录","下次复查大概什么时候"], note:"样例：就是今天" },
+    { id:"v3", date:"2027-01-08", time:"上午 09:30", department:"心内科", doctor:"李医生", place:"市第一人民医院 门诊楼 3 层 302 诊室", bring:["医保卡","用药清单（本页）","正在吃的全部药盒","上次心电图报告"], questions:["血压最近稳不稳","晚上的降脂药还要吃多久"], note:"样例：前一晚把药盒装进布袋，放门口" },
+    { id:"v4", date:"2027-02-05", time:"上午 10:00", department:"眼科", doctor:"", place:"市第一人民医院 门诊楼 4 层 眼科", bring:["医保卡","上次验光单"], questions:[], note:"样例：14 天以后，单独列在后面" }
+  ]
+};
+
+function esc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+}
+function pad(n){ return (n < 10 ? "0" : "") + n; }
+function parseDay(s){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s || "")) return null;
+  var d = new Date(s + "T00:00:00");
+  return isNaN(d.getTime()) ? null : d;
+}
+function addDays(d, n){ var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+function dayLabel(d){
+  var dow = ["周日","周一","周二","周三","周四","周五","周六"][d.getDay()];
+  return pad(d.getMonth()+1) + "-" + pad(d.getDate()) + " " + dow;
+}
+function storageAvailable(){
+  try{ localStorage.setItem("medlist-probe","1"); localStorage.removeItem("medlist-probe"); return true; }
+  catch(e){ return false; }
+}
+
+/* ---------- 状态 ---------- */
+var store = { ok:storageAvailable() };
+var state = { patient:{ name:"", sample:false, note:"" }, meds:[], visits:[] };
+var checks = {};
+var editingMed = null;   // null=新增, 否则 id
+var editingVisit = null;
+
+function loadData(){
+  if(!store.ok) return;
+  try{
+    var raw = localStorage.getItem(DATA_KEY);
+    if(raw){ state = JSON.parse(raw); }
+  }catch(e){ state = { patient:{ name:"", sample:false, note:"" }, meds:[], visits:[] }; }
+  try{
+    checks = JSON.parse(localStorage.getItem(CHECK_KEY) || "{}");
+  }catch(e){ checks = {}; }
+}
+function saveData(){
+  if(!store.ok) return;
+  try{ localStorage.setItem(DATA_KEY, JSON.stringify(state)); }catch(e){}
+}
+function saveChecks(){
+  if(!store.ok) return;
+  try{ localStorage.setItem(CHECK_KEY, JSON.stringify(checks)); }catch(e){}
+}
+
+/* ---------- 计算 ---------- */
+function medStatus(m, today){
+  var start = parseDay(m.start_date);
+  if(start && today < start) return "upcoming";
+  if(m.end_date){
+    var end = parseDay(m.end_date);
+    if(end && today > end) return "ended";
+  }
+  return "active";
+}
+function activeMeds(){ var t = parseDay(todayStr()); return state.meds.filter(function(m){ return medStatus(m, t) === "active"; }); }
+function medsBySlot(){
+  var out = { "早上":[], "中午":[], "晚上":[], "睡前":[] };
+  activeMeds().forEach(function(m){
+    m.times.forEach(function(t){ if(out[t]) out[t].push(m); });
+  });
+  return out;
+}
+function visitLabel(days){
+  if(days === 0) return "就是今天";
+  if(days > 0) return "还有 " + days + " 天";
+  return "已过 " + (-days) + " 天";
+}
+function groupVisits(){
+  var t = parseDay(todayStr());
+  var g = { overdue:[], today:[], soon:[], later:[] };
+  state.visits.map(function(v){
+    var d = parseDay(v.date);
+    var days = d ? Math.round((d - t) / 86400000) : 0;
+    return { v:v, days:days, d:d };
+  }).filter(function(x){ return x.d; })
+    .sort(function(a,b){ return a.d - b.d || String(a.v.time).localeCompare(b.v.time) || String(a.v.id).localeCompare(b.v.id); })
+    .forEach(function(x){
+      if(x.days < 0) g.overdue.push(x);
+      else if(x.days === 0) g.today.push(x);
+      else if(x.days <= 14) g.soon.push(x);
+      else g.later.push(x);
+    });
+  return g;
+}
+
+/* ---------- 渲染 ---------- */
+var $ = function(id){ return document.getElementById(id); };
+
+function renderAll(){
+  renderBanner();
+  renderQuick();
+  renderDetail();
+  renderCheck();
+  renderVisits();
+  renderManage();
+}
+
+function renderBanner(){
+  var on = !!(state.patient && state.patient.sample);
+  $("banner").classList.toggle("hidden", !on);
+}
+
+function medSlotLi(m){
+  var html = '<li><span class="mname">' + esc(m.name) + '</span>'
+    + '<span class="dose">每次 ' + esc(m.dose) + ' · ' + esc(m.relation) + '</span>'
+    + '<span class="look">药盒：' + esc(m.appearance) + '</span>';
+  if(m.note) html += '<span class="look">' + esc(m.note) + '</span>';
+  return html + '</li>';
+}
+function renderQuick(){
+  var by = medsBySlot();
+  var n = activeMeds().length;
+  $("quick-who").textContent = state.patient.name ? (state.patient.name + " · 共 " + n + " 种在用药") : ("共 " + n + " 种在用药");
+  var html = "";
+  SLOT_NAMES.forEach(function(s){
+    var list = by[s];
+    html += '<div class="slot"><h3>' + s + '</h3>';
+    if(!list.length){ html += '<p class="empty">这个时段没有药</p>'; }
+    else html += "<ul>" + list.map(medSlotLi).join("") + "</ul>";
+    html += "</div>";
+  });
+  $("slots").innerHTML = html;
+}
+
+function renderDetail(){
+  var act = activeMeds();
+  var inact = state.meds.filter(function(m){ return medStatus(m, parseDay(todayStr())) !== "active"; });
+  $("detail-who").textContent = state.patient.name ? state.patient.name : "";
+  var html = '<thead><tr><th style="width:24%">药名</th><th>怎么吃</th><th style="width:18%">药盒外观</th><th style="width:26%">医生交代</th></tr></thead><tbody>';
+  if(!act.length){
+    html += '<tr><td colspan="4">今天没有在用药期的药。去“填写 / 导出”里加一条，或检查开始日期。</td></tr>';
+  }
+  act.forEach(function(m){
+    var times = m.times.join("、");
+    var period = esc(m.start_date) + (m.end_date ? " 至 " + esc(m.end_date) : " 起");
+    html += '<tr><td><span class="name">' + esc(m.name) + '</span>'
+      + (m.purpose ? '<span class="sub">' + esc(m.purpose) + '</span>' : "")
+      + (m.prescriber ? '<span class="sub">' + esc(m.prescriber) + '</span>' : "")
+      + '</td><td>每次 ' + esc(m.dose) + ' · ' + esc(m.relation) + '<br>' + esc(times) + '</td>'
+      + '<td>' + esc(m.appearance) + '</td>'
+      + '<td>' + (m.note ? esc(m.note) : "—") + '<span class="sub">用药期：' + period + '</span></td></tr>';
+  });
+  html += "</tbody>";
+  $("detail-table").innerHTML = html;
+  var box = "";
+  if(inact.length){
+    box += '<div class="banner" style="margin-top:14px;">不在当前用药期（未开始或已结束，不进上面的表）：'
+      + inact.map(function(m){ return esc(m.name); }).join("、")
+      + "。核对后可以从“填写 / 导出”里删除。</div>";
+  }
+  $("inactive-box").innerHTML = box;
+}
+
+function renderCheck(){
+  var t = parseDay(todayStr());
+  var days = [];
+  for(var i = 0; i < 7; i++) days.push(addDays(t, i));
+  var head = days.map(function(d){
+    return '<span>' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + '</span>';
+  }).join("");
+  $("day-head").innerHTML = head;
+  var act = activeMeds();
+  var html = "";
+  if(!act.length){
+    html = '<p class="empty">今天没有在用药期的药，没有可打卡的项目。</p>';
+  }
+  act.forEach(function(m){
+    html += '<div class="chk-row"><div class="chk-med">' + esc(m.name) + ' <span style="font-weight:500;color:var(--ink-2);font-size:17px;">每次 ' + esc(m.dose) + '</span></div>';
+    m.times.slice().sort(function(a,b){ return SLOT_NAMES.indexOf(a) - SLOT_NAMES.indexOf(b); })
+      .forEach(function(time){
+        html += '<span class="slot-tag">' + time + '</span><div class="chk-line">';
+        days.forEach(function(d, i){
+          var key = d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()) + "|" + m.id + "|" + time;
+          var on = !!checks[key];
+          html += '<button type="button" class="chk" data-key="' + esc(key) + '" aria-pressed="' + (on ? "true" : "false") + '"><span class="box">' + (on ? "✓" : "□") + '</span></button>';
+        });
+        html += "</div>";
+      });
+    html += "</div>";
+  });
+  $("chk-list").innerHTML = html;
+  Array.prototype.forEach.call(document.querySelectorAll(".chk[data-key]"), function(btn){
+    btn.addEventListener("click", function(){
+      var k = btn.getAttribute("data-key");
+      checks[k] = !checks[k];
+      if(!checks[k]) delete checks[k];
+      saveChecks();
+      renderCheck();
+    });
+  });
+}
+
+function pickList(items, vid, kind){
+  if(!items || !items.length){
+    return '<div class="lines"><div style="border-bottom:1px solid var(--line-strong);height:1.9em;"></div><div style="border-bottom:1px solid var(--line-strong);height:1.9em;"></div></div>';
+  }
+  return "<ul>" + items.map(function(it, i){
+    var key = vid + "|" + kind + i;
+    var on = !!checks[key];
+    return '<li class="pick' + (on ? "" : " off") + '" data-key="' + esc(key) + '" role="checkbox" tabindex="0" aria-checked="' + (on ? "true" : "false") + '"><span class="box">' + (on ? "✓" : "□") + '</span><span>' + esc(it) + '</span></li>';
+  }).join("") + "</ul>";
+}
+function wirePicks(scope){
+  Array.prototype.forEach.call(scope.querySelectorAll(".pick[data-key]"), function(el){
+    function flip(){
+      var k = el.getAttribute("data-key");
+      checks[k] = !checks[k];
+      if(!checks[k]) delete checks[k];
+      saveChecks();
+      renderVisits();
+    }
+    el.addEventListener("click", flip);
+    el.addEventListener("keydown", function(e){ if(e.key === " " || e.key === "Enter"){ e.preventDefault(); flip(); } });
+  });
+}
+function visitCard(x){
+  var v = x.v;
+  var cls = x.days < 0 ? "overdue" : (x.days === 0 ? "today" : "");
+  var html = '<article class="visit ' + cls + '">'
+    + '<div class="visit-top"><div class="visit-date">' + esc(v.date) + '</div><div class="count">' + visitLabel(x.days) + '</div></div>'
+    + '<h3>' + esc(v.department) + (v.time ? '<span style="font-weight:500;font-size:18px;"> · ' + esc(v.time) + (v.doctor ? " · " + esc(v.doctor) : "") + '</span>' : "") + '</h3>'
+    + (v.place ? '<p class="place">地点：' + esc(v.place) + '</p>' : "")
+    + '<div class="vcols"><div><h4>要带上</h4>' + pickList(v.bring, v.id, "b") + '</div>'
+    + '<div><h4>要问医生</h4>' + pickList(v.questions, v.id, "q") + '</div></div>'
+    + (v.note ? '<p class="vnote">备注：' + esc(v.note) + '</p>' : "")
+    + '</article>';
+  return html;
+}
+function renderVisits(){
+  var g = groupVisits();
+  var pills = [];
+  pills.push('<span class="pill">今天 ' + todayStr() + '</span>');
+  if(g.today.length) pills.push('<span class="pill">今天 ' + g.today.length + ' 件</span>');
+  if(g.soon.length) pills.push('<span class="pill">接下来 14 天 ' + g.soon.length + ' 件</span>');
+  if(g.overdue.length) pills.push('<span class="pill" style="border-color:var(--red);color:var(--red);">已过期 ' + g.overdue.length + ' 件</span>');
+  $("visit-pills").innerHTML = pills.join("");
+  var html = "";
+  if(g.overdue.length) html += '<h3 style="color:var(--red);margin-top:10px;">已过期（请尽快联系医院改约）</h3>' + g.overdue.map(visitCard).join("");
+  if(g.today.length) html += '<h3 style="margin-top:14px;">就是今天</h3>' + g.today.map(visitCard).join("");
+  if(g.soon.length) html += '<h3 style="margin-top:14px;">接下来 14 天</h3>' + g.soon.map(visitCard).join("");
+  if(g.later.length) html += '<h3 style="margin-top:14px;">14 天以后</h3>' + g.later.map(visitCard).join("");
+  if(!html) html = '<p class="empty">还没有登记复诊安排。去“填写 / 导出”里加一条。</p>';
+  $("visit-list").innerHTML = html;
+  wirePicks($("visit-list"));
+}
+
+/* ---------- 管理区 ---------- */
+function say(ok, text){
+  var el = $("msg");
+  el.textContent = text;
+  el.className = "msg " + (ok ? "ok" : "err");
+}
+function renderManage(){
+  $("p-name").value = state.patient.name || "";
+  $("p-note").value = state.patient.note || "";
+  $("p-sample").checked = !!(state.patient && state.patient.sample);
+  var html = "";
+  state.meds.forEach(function(m){
+    html += '<div class="item-row"><span class="t">' + esc(m.name) + '</span>'
+      + '<span class="meta">' + esc(m.dose) + " · " + esc(m.relation) + " · " + m.times.join("/") + (m.end_date ? " · 至 " + esc(m.end_date) : "") + '</span>'
+      + '<button type="button" class="ghost small" data-edit="' + esc(m.id) + '">改</button>'
+      + '<button type="button" class="danger small" data-del="' + esc(m.id) + '">删</button></div>';
+  });
+  if(!state.meds.length) html = '<p class="empty">还没有药。点下面的“＋ 加一条药”。</p>';
+  $("med-items").innerHTML = html;
+  Array.prototype.forEach.call($("med-items").querySelectorAll("[data-edit]"), function(b){
+    b.addEventListener("click", function(){ openMedForm(b.getAttribute("data-edit")); });
+  });
+  Array.prototype.forEach.call($("med-items").querySelectorAll("[data-del]"), function(b){
+    b.addEventListener("click", function(){
+      if(confirm("确定删除这条药？删除后打印页里也不会再有。")){
+        state.meds = state.meds.filter(function(m){ return m.id !== b.getAttribute("data-del"); });
+        saveData(); renderAll(); say(true, "已删除。");
+      }
+    });
+  });
+  var vhtml = "";
+  state.visits.forEach(function(v){
+    vhtml += '<div class="item-row"><span class="t">' + esc(v.date) + " " + esc(v.department) + '</span>'
+      + '<span class="meta">' + esc(v.time || "") + (v.doctor ? " · " + esc(v.doctor) : "") + (v.place ? " · " + esc(v.place) : "") + '</span>'
+      + '<button type="button" class="ghost small" data-vedit="' + esc(v.id) + '">改</button>'
+      + '<button type="button" class="danger small" data-vdel="' + esc(v.id) + '">删</button></div>';
+  });
+  if(!state.visits.length) vhtml = '<p class="empty">还没有复诊安排。可以不加。</p>';
+  $("visit-items").innerHTML = vhtml;
+  Array.prototype.forEach.call($("visit-items").querySelectorAll("[data-vedit]"), function(b){
+    b.addEventListener("click", function(){ openVisitForm(b.getAttribute("data-vedit")); });
+  });
+  Array.prototype.forEach.call($("visit-items").querySelectorAll("[data-vdel]"), function(b){
+    b.addEventListener("click", function(){
+      if(confirm("确定删除这条复诊？")){
+        state.visits = state.visits.filter(function(v){ return v.id !== b.getAttribute("data-vdel"); });
+        saveData(); renderAll(); say(true, "已删除。");
+      }
+    });
+  });
+}
+
+/* ---------- 药表单 ---------- */
+function nextId(prefix, list){
+  var n = list.length + 1;
+  var id;
+  do{ id = prefix + n; n++; }while(list.some(function(x){ return x.id === id; }));
+  return id;
+}
+function openMedForm(id){
+  editingMed = id || null;
+  $("med-form-title").textContent = id ? "改一种药" : "加一种药";
+  var m = id ? state.meds.find(function(x){ return x.id === id; }) : null;
+  $("m-name").value = m ? m.name : "";
+  $("m-appearance").value = m ? m.appearance : "";
+  $("m-dose").value = m ? m.dose : "1 片";
+  $("m-relation").value = m ? m.relation : "饭后";
+  Array.prototype.forEach.call(document.querySelectorAll(".times input"), function(cb){
+    cb.checked = m ? m.times.indexOf(cb.value) >= 0 : false;
+  });
+  $("m-start").value = m ? m.start_date : todayStr();
+  $("m-end").value = m ? (m.end_date || "") : "";
+  $("m-purpose").value = m ? (m.purpose || "") : "";
+  $("m-prescriber").value = m ? (m.prescriber || "") : "";
+  $("m-note").value = m ? (m.note || "") : "";
+  hideSections();
+  $("med-form-wrap").classList.remove("hidden");
+  $("m-name").focus();
+}
+function readMedForm(){
+  var times = [];
+  Array.prototype.forEach.call(document.querySelectorAll(".times input"), function(cb){
+    if(cb.checked) times.push(cb.value);
+  });
+  var problems = [];
+  if(!$("m-name").value.trim()) problems.push("药名不能为空");
+  if(!$("m-appearance").value.trim()) problems.push("药盒外观不能为空");
+  if(!$("m-dose").value.trim()) problems.push("每次吃多少不能为空");
+  if(!times.length) problems.push("至少选一个时间");
+  if(!$("m-start").value) problems.push("开始日期必填");
+  if($("m-end").value && $("m-start").value && $("m-end").value < $("m-start").value) problems.push("结束日期不能早于开始日期");
+  if(problems.length) return { err:problems.join("；") };
+  return { med:{
+    id: editingMed || nextId("m", state.meds),
+    name: $("m-name").value.trim(),
+    appearance: $("m-appearance").value.trim(),
+    purpose: $("m-purpose").value.trim(),
+    dose: $("m-dose").value.trim(),
+    relation: $("m-relation").value,
+    times: times.slice().sort(function(a,b){ return SLOT_NAMES.indexOf(a) - SLOT_NAMES.indexOf(b); }),
+    start_date: $("m-start").value,
+    end_date: $("m-end").value || "",
+    prescriber: $("m-prescriber").value.trim(),
+    note: $("m-note").value.trim()
+  }};
+}
+function saveMed(){
+  var r = readMedForm();
+  if(r.err){ say(false, r.err); return; }
+  if(editingMed){
+    var i = state.meds.findIndex(function(x){ return x.id === editingMed; });
+    state.meds[i] = r.med;
+  }else{
+    if(state.meds.length >= MAX_MEDS){ say(false, "最多 " + MAX_MEDS + " 条药"); return; }
+    state.meds.push(r.med);
+  }
+  saveData(); backFromForm(); renderAll(); say(true, "已保存。");
+}
+
+/* ---------- 复诊表单 ---------- */
+function openVisitForm(id){
+  editingVisit = id || null;
+  $("visit-form-title").textContent = id ? "改一次复诊" : "加一次复诊";
+  var v = id ? state.visits.find(function(x){ return x.id === id; }) : null;
+  $("v-date").value = v ? v.date : todayStr();
+  $("v-time").value = v ? (v.time || "") : "上午 09:00";
+  $("v-dept").value = v ? v.department : "";
+  $("v-doctor").value = v ? (v.doctor || "") : "";
+  $("v-place").value = v ? (v.place || "") : "";
+  $("v-bring").value = v && v.bring ? v.bring.join("\n") : "";
+  $("v-questions").value = v && v.questions ? v.questions.join("\n") : "";
+  $("v-note").value = v ? (v.note || "") : "";
+  hideSections();
+  $("visit-form-wrap").classList.remove("hidden");
+  $("v-date").focus();
+}
+function saveVisit(){
+  var problems = [];
+  if(!$("v-date").value) problems.push("复诊日期必填");
+  if(!$("v-dept").value.trim()) problems.push("科室必填");
+  if(problems.length){ say(false, problems.join("；")); return; }
+  var lines = function(s){ return s.split("\n").map(function(x){ return x.trim(); }).filter(Boolean); };
+  var v = {
+    id: editingVisit || nextId("v", state.visits),
+    date: $("v-date").value,
+    time: $("v-time").value.trim(),
+    department: $("v-dept").value.trim(),
+    doctor: $("v-doctor").value.trim(),
+    place: $("v-place").value.trim(),
+    bring: lines($("v-bring").value),
+    questions: lines($("v-questions").value),
+    note: $("v-note").value.trim()
+  };
+  if(editingVisit){
+    var i = state.visits.findIndex(function(x){ return x.id === editingVisit; });
+    state.visits[i] = v;
+  }else{
+    if(state.visits.length >= MAX_VISITS){ say(false, "最多 " + MAX_VISITS + " 条复诊"); return; }
+    state.visits.push(v);
+  }
+  saveData(); backFromForm(); renderAll(); say(true, "已保存。");
+}
+function backFromForm(){
+  $("med-form-wrap").classList.add("hidden");
+  $("visit-form-wrap").classList.add("hidden");
+  showSection("manage");
+}
+
+/* ---------- 导入导出 ---------- */
+function exportJSON(){
+  var blob = new Blob([JSON.stringify(state, null, 2)], { type:"application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "med-list-" + todayStr() + ".json";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+  say(true, "已导出 JSON 文件（在浏览器下载里）。");
+}
+function importJSON(file){
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var d = JSON.parse(reader.result);
+      if(!d || !Array.isArray(d.meds)) throw new Error("格式不对");
+      state = {
+        patient: d.patient && typeof d.patient === "object" ? d.patient : { name:"", sample:false, note:"" },
+        meds: d.meds,
+        visits: Array.isArray(d.visits) ? d.visits : []
+      };
+      saveData(); renderAll(); say(true, "导入成功：共 " + state.meds.length + " 条药、" + state.visits.length + " 条复诊。");
+    }catch(e){ say(false, "导入失败：" + e.message); }
+  };
+  reader.readAsText(file, "utf-8");
+}
+
+/* ---------- 分区切换 ---------- */
+var SECTIONS = ["quick","detail","check","visit","manage"];
+var FORMS = ["med-form-wrap","visit-form-wrap"];
+function hideSections(){ SECTIONS.forEach(function(s){ $("sec-" + s).classList.add("hidden"); }); }
+function showSection(name){
+  FORMS.forEach(function(f){ $(f).classList.add("hidden"); });
+  hideSections();
+  $("sec-" + name).classList.remove("hidden");
+  Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function(b){
+    b.setAttribute("aria-current", b.getAttribute("data-tab") === name ? "true" : "false");
+  });
+  window.scrollTo(0, 0);
+}
+
+/* ---------- 启动 ---------- */
+function boot(){
+  loadData();
+  if(!state.meds.length){
+    state = JSON.parse(JSON.stringify(SAMPLE));
+    saveData();
+  }
+  renderAll();
+  var h = (location.hash || "").replace("#", "");
+  if(SECTIONS.indexOf(h) >= 0) showSection(h);
+  Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function(b){
+    b.addEventListener("click", function(){ showSection(b.getAttribute("data-tab")); });
+  });
+  $("btnPrint").addEventListener("click", function(){ window.print(); });
+  $("btnGoManage").addEventListener("click", function(){ showSection("manage"); });
+  $("btnSavePatient").addEventListener("click", function(){
+    state.patient = {
+      name: $("p-name").value.trim() || "我家",
+      sample: $("p-sample").checked,
+      note: $("p-note").value.trim()
+    };
+    saveData(); renderAll(); say(true, "患者信息已保存。");
+  });
+  $("btnAddMed").addEventListener("click", function(){ openMedForm(null); });
+  $("btnSaveMed").addEventListener("click", saveMed);
+  $("btnCancelMed").addEventListener("click", backFromForm);
+  $("btnAddVisit").addEventListener("click", function(){ openVisitForm(null); });
+  $("btnSaveVisit").addEventListener("click", saveVisit);
+  $("btnCancelVisit").addEventListener("click", backFromForm);
+  $("btnExport").addEventListener("click", exportJSON);
+  $("btnImport").addEventListener("click", function(){ $("fileIn").click(); });
+  $("fileIn").addEventListener("change", function(){
+    if(this.files && this.files[0]) importJSON(this.files[0]);
+    this.value = "";
+  });
+  $("btnSample").addEventListener("click", function(){
+    if(confirm("载入示例会覆盖当前所有数据，确定？")){
+      state = JSON.parse(JSON.stringify(SAMPLE));
+      saveData(); renderAll(); say(true, "已载入示例（虚构演示数据）。");
+    }
+  });
+  $("btnClear").addEventListener("click", function(){
+    if(confirm("清空全部用药和复诊数据？此操作不可撤销，建议先导出 JSON。")){
+      state = { patient:{ name:"", sample:false, note:"" }, meds:[], visits:[] };
+      saveData(); renderAll(); say(true, "已清空。");
+    }
+  });
+  if(!store.ok){
+    say(false, "注意：这台浏览器的本地存储不可用，数据只保存在当前页面里，请尽快导出 JSON 备份。");
+  }
+}
+boot();
+</script>
+</body>
+</html>

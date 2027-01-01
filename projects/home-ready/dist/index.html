@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>家庭应急物资与轮换 · home-ready 网页版总览</title>
+<style>
+  :root{
+    --paper:#F3F1EA; --card:#FCFBF7; --ink:#33302A; --ink-strong:#191512;
+    --ink-2:#6B6355; --red:#A03028; --amber:#9A6700; --amber-bg:#FFF3C4;
+    --green:#2F6B46; --line:#D8D2C2; --line-strong:#3C382F;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
+    background:var(--paper); color:var(--ink);
+    font-size:17px; line-height:1.7;
+    padding:32px 20px 60px;
+  }
+  .wrap{max-width:960px;margin:0 auto}
+  h1{font-size:32px;font-weight:900;color:var(--ink-strong);line-height:1.3}
+  h1 small{display:block;font-size:15px;font-weight:400;color:var(--ink-2);margin-top:4px}
+  h2{font-size:24px;font-weight:900;color:var(--ink-strong);line-height:1.4}
+  .h-bar{width:44px;height:4px;background:var(--red);margin:8px 0 14px}
+  section{margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}
+  p{margin:8px 0}
+  .sub{color:var(--ink-2)}
+  strong{color:var(--ink-strong)}
+  .num-font{font-family:Consolas,"Courier New",monospace}
+  .banner{
+    margin-top:18px;padding:12px 16px;background:var(--amber-bg);
+    border:1px solid var(--amber);color:var(--amber);font-weight:700;border-radius:8px;
+  }
+  .meta{margin-top:10px;color:var(--ink-2);font-size:15px}
+  /* 应急卡 */
+  .magnet{border:2px solid var(--line-strong);background:var(--card);padding:22px 24px;margin-top:14px;border-radius:8px}
+  .magnet-head{border-bottom:3px solid var(--red);padding-bottom:10px;margin-bottom:12px}
+  .eyebrow{color:var(--red);font-weight:900;letter-spacing:.08em;font-size:15px}
+  .magnet-head .who{font-weight:700;color:var(--ink-strong);margin-top:2px}
+  .magnet-head .who .date{font-weight:400;color:var(--ink-2);margin-left:10px}
+  .magnet h3{font-size:19px;color:var(--ink-strong);margin-bottom:4px}
+  .big-meeting{border:3px solid var(--red);border-radius:8px;padding:12px 16px;margin:10px 0}
+  .big-meeting .k{font-size:17px;font-weight:800;color:var(--red)}
+  .big-meeting .v{font-size:34px;font-weight:900;color:var(--ink-strong);line-height:1.25;margin-top:2px}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+  .box{border:2px solid var(--line-strong);border-radius:8px;padding:10px 14px;margin:10px 0;background:var(--card)}
+  .box.soft{background:var(--paper)}
+  .write-line{border-bottom:2px solid var(--ink-strong);min-height:1.9em;margin:10px 0 2px}
+  .phones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 2px}
+  .phones div{border:2px solid var(--line-strong);border-radius:8px;text-align:center;padding:6px 4px}
+  .phones .n{display:block;font-family:Consolas,"Courier New",monospace;font-size:30px;font-weight:700;color:var(--ink-strong);letter-spacing:.04em}
+  .phones .l{display:block;font-size:15px;color:var(--ink-2)}
+  /* 计算器 */
+  .calc{border:1px solid var(--line);background:var(--card);padding:20px 22px;margin-top:14px;border-radius:8px}
+  .opt-row{display:flex;flex-wrap:wrap;gap:14px 26px}
+  .opt{display:flex;align-items:center;gap:8px;min-height:46px}
+  .opt input[type=radio]{width:20px;height:20px;accent-color:var(--red)}
+  .opt select{
+    min-height:46px;font-size:17px;font-family:inherit;padding:6px 10px;
+    border:2px solid var(--line-strong);border-radius:4px;background:#fff;color:var(--ink-strong);
+  }
+  .opt label{font-weight:700;color:var(--ink-strong);white-space:nowrap}
+  .opt .why{font-size:15px;color:var(--ink-2)}
+  .opt input:focus-visible,.opt select:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+  .stat{margin-top:18px;padding:14px 18px;border:2px solid var(--red);border-radius:8px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .stat .num{font-family:Consolas,"Courier New",monospace;font-size:40px;font-weight:700;color:var(--red);line-height:1.1}
+  .stat .lab{font-size:17px;font-weight:700;color:var(--ink-strong)}
+  .stat .formula{font-size:15px;color:var(--ink-2)}
+  .stat-line{margin-top:12px;font-size:17px}
+  .stat-line b{color:var(--ink-strong)}
+  table{border-collapse:collapse;width:100%;margin-top:12px;background:var(--card);border:1px solid var(--line)}
+  th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;font-size:16px}
+  th{background:var(--line-strong);color:#fff;font-weight:700;white-space:nowrap}
+  td.cat{white-space:nowrap;font-weight:700;color:var(--ink-strong)}
+  td.q,td.exp{font-family:Consolas,"Courier New",monospace;white-space:nowrap;color:var(--ink-strong)}
+  .scroll{overflow-x:auto}
+  .badge{display:inline-block;padding:0 8px;border-radius:4px;border:2px solid;font-weight:800;white-space:nowrap;font-size:15px}
+  .badge.expired{border-color:var(--red);color:var(--red);background:#FBF1EF}
+  .badge.due{border-color:var(--amber);color:var(--amber);background:var(--amber-bg)}
+  .badge.ok{border-color:var(--green);color:var(--green);background:#EFF5F0}
+  .badge.none{border-color:var(--ink-2);color:var(--ink);background:var(--paper)}
+  .statstrip{margin-top:12px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;font-size:16px;display:flex;flex-wrap:wrap;gap:4px 24px}
+  .statstrip b{font-family:Consolas,"Courier New",monospace;color:var(--ink-strong)}
+  .statstrip .warn{color:var(--red);font-weight:800}
+  /* 补货单 */
+  .restock-item{border:2px solid var(--line-strong);border-radius:8px;padding:10px 14px;margin:10px 0;background:var(--card)}
+  .restock-item .tick{font-size:22px;font-weight:900;margin-right:6px}
+  .restock-item.expired{border-color:var(--red);background:#FBF1EF}
+  .restock-item.due{border-color:var(--amber);background:var(--amber-bg)}
+  .restock-item small{display:block;color:var(--ink-2);font-size:15px}
+  .group-title{margin-top:20px;font-size:20px;font-weight:900;color:var(--ink-strong)}
+  .group-title:first-of-type{margin-top:12px}
+  /* 三步 */
+  ol.steps{margin:10px 0 0 22px}
+  ol.steps li{margin:10px 0}
+  code{
+    font-family:Consolas,"Courier New",monospace;font-size:15px;
+    background:var(--card);border:1px solid var(--line);padding:1px 6px;color:var(--ink-strong);
+  }
+  .rules{margin:10px 0 0 22px}
+  .rules li{margin:8px 0}
+  .disclaim{margin-top:14px;padding:12px 16px;border:1px solid var(--red);color:var(--red);background:var(--card);border-radius:8px;font-size:16px}
+  footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--ink-2);font-size:15px}
+  @media (max-width:720px){
+    body{padding:20px 14px 40px}
+    h1{font-size:26px}
+    h2{font-size:21px}
+    .big-meeting .v{font-size:26px}
+    .two-col{grid-template-columns:1fr}
+    .phones{grid-template-columns:repeat(2,1fr)}
+    .stat .num{font-size:32px}
+    .magnet{padding:16px 14px}
+    .calc{padding:16px 14px}
+    .opt{min-height:44px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>家庭应急物资与轮换<small>home-ready · 网页版总览（离线单文件，双击即开）</small></h1>
+    <div class="banner">本页全部为虚构样例：「林建国家」一家三口、「青云小区」「青云小学」「桂花道」等地名与地址均为虚构，物资与日期仅用于演示排版与计算；未存储任何真实个人信息。</div>
+    <div class="meta">54 个测试全过 · 零依赖 · 不联网 · 不上传 · 打印页无脚本无外链 · 口径与 Python 版一致</div>
+  </header>
+
+  <section id="s1">
+    <h2>① 冰箱贴应急卡（示例）</h2>
+    <div class="h-bar"></div>
+    <p class="sub">贴冰箱门或玄关的那张卡的网页预览。一家人先约好三件事：<strong>去哪碰头、包在哪、走哪条路</strong>；联络人故意留空，打印后手写，不存电脑。</p>
+    <div class="magnet">
+      <div class="magnet-head">
+        <div class="eyebrow">家庭应急 · 冰箱贴</div>
+        <div class="who">林建国家（样例）<span class="date num-font">2026-12-31 周四</span></div>
+      </div>
+      <div class="big-meeting">
+        <div class="k">我们家先到这里碰头</div>
+        <div class="v">青云小区东门保安亭旁（虚构地名）</div>
+      </div>
+      <div class="two-col">
+        <div class="box"><h3>应急包放在哪</h3><p>玄关鞋柜上层 · 红色应急包</p></div>
+        <div class="box"><h3>最近避难场所</h3><p>青云小学操场（社区指定避难场所；虚构地名）</p></div>
+      </div>
+      <div class="box"><h3>怎么走</h3><p>出户门左转，走东侧楼梯到一楼；出单元门右转，沿桂花道直行约 80 米，到东门保安亭旁集合。</p></div>
+      <div class="box soft"><h3>紧急电话</h3>
+        <div class="phones">
+          <div><span class="n">110</span><span class="l">报警</span></div>
+          <div><span class="n">119</span><span class="l">火警</span></div>
+          <div><span class="n">120</span><span class="l">急救</span></div>
+          <div><span class="n">122</span><span class="l">交通事故</span></div>
+        </div>
+      </div>
+      <div class="box"><h3>外地联络人（手写，不存电脑）</h3>
+        <p class="sub">约定一位外地亲友：家里人分散时，都先给他/她报平安。这两行故意留空。</p>
+        <p class="sub">称呼</p><div class="write-line"></div>
+        <p class="sub">电话</p><div class="write-line"></div>
+      </div>
+      <div class="box"><h3>我们家还要记住</h3><p>每半年全家核对一次；朵朵也要能自己指出应急包在哪、集合点在哪。</p></div>
+      <p class="sub">家庭成员：2 位成人 · 1 个孩子 · 0 位老人 · 0 只宠物（示例：林建国、周敏、林朵朵，全为虚构人物）。</p>
+    </div>
+  </section>
+
+  <section id="s2">
+    <h2>② 饮水计算器（口径可选）</h2>
+    <div class="h-bar"></div>
+    <p class="sub">水备多少，取决于口径：两档都是正规出处，选一档页面就按哪一档算，并写明当前乘的哪一档。默认按示例家庭 3 口人（宠物不计入人的饮水量）、500ml/瓶、24 瓶一箱。</p>
+    <div class="calc">
+      <div class="opt-row">
+        <div class="opt">
+          <input type="radio" id="rate3" name="rate" value="3" checked>
+          <label for="rate3">3 升/人·天</label>
+          <span class="why">应急管理部《家庭应急物资储备指导目录（基础版）》，3 天</span>
+        </div>
+        <div class="opt">
+          <input type="radio" id="rate4" name="rate" value="4">
+          <label for="rate4">4 升/人·天</label>
+          <span class="why">GB/T 36750—2025《家庭应急物资储备指南》，3–7 天（更保守）</span>
+        </div>
+        <div class="opt">
+          <label for="days">备几天</label>
+          <select id="days"><option value="3">3 天</option><option value="7">7 天</option></select>
+        </div>
+      </div>
+      <div class="stat">
+        <span class="num" id="calc-req">0</span>
+        <span class="lab">建议备足（瓶）</span>
+        <span class="formula" id="calc-formula"></span>
+      </div>
+      <p class="stat-line" id="calc-gap"></p>
+      <p class="sub">口径：只统计「未过期且单位是瓶」的饮用水；过期的不算可用；单位不是瓶的（桶装水等）会提示人工折算。</p>
+    </div>
+  </section>
+
+  <section id="s3">
+    <h2>③ 物资盘点表（13 条示例）</h2>
+    <div class="h-bar"></div>
+    <p class="sub">每条物资写清「在哪、多少、什么时候过期」。状态按检查日 <span class="num-font">2026-12-31</span> 实时计算：过期不算可用物资，类别覆盖只数未过期的条目。</p>
+    <div class="statstrip" id="inv-strip"></div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>类别</th><th>物资</th><th>数量</th><th>存放位置</th><th>效期至</th><th>状态</th></tr></thead>
+        <tbody id="inv-rows"></tbody>
+      </table>
+    </div>
+    <p class="sub">下次检查日 = 上次核对 <span class="num-font">2026-12-20</span> + 180 天 = <span class="num-font" id="next-check"></span>（每 6 个月全家一起核对一次）。</p>
+  </section>
+
+  <section id="s4">
+    <h2>④ 补货单（示例）</h2>
+    <div class="h-bar"></div>
+    <p class="sub">去超市前带上这张纸，只买缺的。水缺口按上面计算器当前所选口径实时联动；临期「先买新、旧的先用」，过期「先换掉、别再吃/用」。</p>
+    <div id="restock"></div>
+  </section>
+
+  <section id="s5">
+    <h2>⑤ 改成你家的三步</h2>
+    <div class="h-bar"></div>
+    <ol class="steps">
+      <li>看本页示例，然后改 <code>data/home-ready.json</code>：人数、集合点、包位置、13 条物资换自家的（把 <code>household.sample</code> 改成 <code>false</code>，样例横幅消失）；</li>
+      <li>命令行跑 <code>python home_ready.py check --today 2026-12-31</code> 校验，再跑 <code>python home_ready.py build --today 2026-12-31</code>，在 <code>out/</code> 生成三张可打印页；</li>
+      <li>双击 <code>out/emergency_card.html</code> → <code>Ctrl+P</code> → A4 纵向、默认边距、勾选"背景图形"，贴冰箱；盘点表和补货单收在固定位置，下次检查日全家一起过一遍。</li>
+    </ol>
+    <ul class="rules">
+      <li><strong>隐私硬规则</strong>：不收集手机号、证件号、血型、过敏史；联络人在打印卡上手写，不进 JSON——数据里出现 7 位以上连续数字或 <code>@</code> 直接拒绝生成。</li>
+      <li><strong>边界</strong>：不替代当地应急管理部门、消防或医疗机构的指引；过期食品/水不要吃/喝，过期药品交当地回收点，这是通用安全处理，不是医疗建议。</li>
+      <li><strong>饮水口径</strong>：默认 3 升/人·天 × 3 天；按国标 4 升档备更保守，改 <code>config/settings.json</code> 即可，页面会写明当前档位。</li>
+      <li><strong>应急卡只写家庭约定</strong>：集合点、包位置、路线、避难场所；不写病史、不写病情。</li>
+    </ul>
+    <div class="disclaim">本页及生成的三张打印页均为工具排版演示，人物、小区、地址全部虚构；真实使用前请按自家情况核对，并以当地应急管理部门最新口径为准。</div>
+  </section>
+
+  <footer>
+    home-ready · 家庭应急物资与轮换 · 网页版（虚构样例） · 2026-12-31 第 7 轮改进<br>
+    项目：home-ready · 测试 54 个全过 · 断网可用，页面不含任何外部请求。
+  </footer>
+</div>
+
+<script>
+"use strict";
+var TODAY = {y:2026, m:12, d:31}; /* 检查日固定为 2026-12-31，与 Python check 口径一致 */
+var SAMPLE = {
+  household:{label:"林建国家（样例）",adults:2,children:1,elders:0,pets:0},
+  plan:{last_checked:"2026-12-20"},
+  cfg:{days:3,rate:3,bottleMl:500,caseBottles:24,checkEvery:180,warnDays:60},
+  items:[
+    {id:"i1", category:"饮用水", name:"瓶装水", quantity:48, unit:"瓶", location:"玄关应急柜 · 下层", expires_on:"2027-06-30", note:"按 500ml/瓶计；临期前先日常喝掉再补新"},
+    {id:"i2", category:"食品", name:"压缩饼干", quantity:6, unit:"袋", location:"玄关应急柜 · 上层", expires_on:"2027-03-15", note:"不用开火"},
+    {id:"i3", category:"食品", name:"午餐肉罐头", quantity:8, unit:"罐", location:"玄关应急柜 · 上层", expires_on:"2027-08-01", note:"不用开火"},
+    {id:"i4", category:"食品", name:"自热米饭", quantity:2, unit:"盒", location:"玄关应急柜 · 上层", expires_on:"2026-12-15", note:"样例：已过期，应更换"},
+    {id:"i5", category:"照明通信", name:"手摇收音手电", quantity:1, unit:"台", location:"玄关应急柜 · 上层", expires_on:"", note:"每月试亮一次；可收音、可给手机充电"},
+    {id:"i6", category:"照明通信", name:"5 号电池", quantity:8, unit:"节", location:"玄关应急柜 · 上层", expires_on:"2027-10-01", note:"手电/收音机备用"},
+    {id:"i7", category:"照明通信", name:"充电宝", quantity:1, unit:"个", location:"玄关抽屉", expires_on:"", note:"保持满电，每月检查"},
+    {id:"i8", category:"急救药具", name:"急救包（创可贴/纱布/碘伏棉签）", quantity:1, unit:"包", location:"玄关应急柜 · 下层", expires_on:"2027-01-20", note:"样例：临期，先补新再替换"},
+    {id:"i9", category:"急救药具", name:"家庭常用药（按医嘱）", quantity:1, unit:"盒", location:"卧室药箱", expires_on:"2027-02-10", note:"样例：仅作占位；按医生处方与医嘱准备，本工具不提供用药建议"},
+    {id:"i10", category:"工具", name:"灭火毯", quantity:1, unit:"条", location:"厨房门后", expires_on:"2028-05-01", note:"家里每个人都应知道位置"},
+    {id:"i11", category:"工具", name:"救生哨", quantity:2, unit:"个", location:"玄关应急包", expires_on:"", note:"背包和应急柜各放一个"},
+    {id:"i12", category:"重要资料", name:"证件复印件（防水袋）", quantity:1, unit:"袋", location:"玄关应急柜 · 上层", expires_on:"", note:"证件信息变更时记得更新"},
+    {id:"i13", category:"重要资料", name:"现金（小额）", quantity:600, unit:"元", location:"玄关应急柜 · 上层", expires_on:"", note:"500–1000 元，分散放置"}
+  ]
+};
+var CATEGORIES = ["饮用水","食品","照明通信","急救药具","工具","重要资料","特殊人群"];
+var REQUIRED = CATEGORIES.slice(0,6);
+var HELP = {"饮用水":"瓶装水（按 500ml/瓶计；补到建议瓶数）","食品":"压缩饼干、罐头、自热食品等无需开火的食物","照明通信":"手摇手电/收音机、备用电池、满电充电宝","急救药具":"创可贴、纱布、碘伏棉签、口罩、手套、常用药（按医嘱）","工具":"救生哨、灭火毯/灭火器、多功能小刀","重要资料":"证件复印件（防水袋）、少量现金、保单复印件","特殊人群":"儿童、老人、宠物等特殊需求用品"};
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function mkDate(y,m,d){return new Date(y,m-1,d)}
+function toDate(s){var p=s.split("-");return mkDate(+p[0],+p[1],+p[2])}
+function dayDiff(a,b){return Math.round((b-a)/864e5)}
+var T = mkDate(TODAY.y,TODAY.m,TODAY.d);
+function fmtQty(v){return (v%1===0)?String(v):String(v).replace(/\.?0+$/,"")}
+
+/* 与 plan.py 逐条对齐：状态、排序、饮水缺口、检查日 */
+function statusOf(exp){
+  if(!exp) return {st:"none", label:"无保质期/定期检查", days:null};
+  var days = dayDiff(T, toDate(exp));
+  if(days<0) return {st:"expired", label:"已过期 "+(-days)+" 天", days:days};
+  if(days===0) return {st:"due", label:"临期（今天到期）", days:0};
+  if(days<=SAMPLE.cfg.warnDays) return {st:"due", label:"临期（还有 "+days+" 天）", days:days};
+  return {st:"ok", label:"还有 "+days+" 天", days:days};
+}
+var ROWS = SAMPLE.items.map(function(it){
+  var r={}; for(var k in it) r[k]=it[k];
+  var s=statusOf(it.expires_on); r.status=s.st; r.status_label=s.label; r.days_left=s.days;
+  return r;
+}).sort(function(a,b){
+  var ka=CATEGORIES.indexOf(a.category), kb=CATEGORIES.indexOf(b.category);
+  var ea=a.expires_on||"9999-99-99", eb=b.expires_on||"9999-99-99";
+  return (ka-kb)||(ea<eb?-1:ea>eb?1:0)||(a.name<b.name?-1:a.name>b.name?1:0)||(a.id<b.id?-1:1);
+});
+var PERSONS = SAMPLE.household.adults+SAMPLE.household.children+SAMPLE.household.elders;
+
+function calcWater(rate, days){
+  var liters = PERSONS*days*rate;
+  var req = Math.ceil(liters*1000/SAMPLE.cfg.bottleMl - 1e-9);
+  var stock = 0;
+  ROWS.forEach(function(r){ if(r.category==="饮用水" && r.status!=="expired" && r.unit==="瓶") stock+=r.quantity; });
+  var shortfall = Math.max(0, Math.ceil(req-stock-1e-9));
+  var cases = shortfall>0 ? Math.ceil(shortfall/SAMPLE.cfg.caseBottles) : 0;
+  return {liters:liters, req:req, stock:stock, shortfall:shortfall, cases:cases, suggest:cases*SAMPLE.cfg.caseBottles};
+}
+
+/* ③ 盘点表 */
+(function(){
+  var expired=0,due=0,none=0,ok=0;
+  ROWS.forEach(function(r){
+    if(r.status==="expired")expired++;
+    else if(r.status==="due")due++;
+    else if(r.status==="none")none++;
+    else ok++;
+  });
+  var last=toDate(SAMPLE.plan.last_checked);
+  var next=new Date(last.getTime()); next.setDate(next.getDate()+SAMPLE.cfg.checkEvery);
+  var toCheck=dayDiff(T,next);
+  var checkLabel = toCheck<0 ? "已过 "+(-toCheck)+" 天，该检查了"
+                 : toCheck===0 ? "就是今天，该检查了"
+                 : "还有 "+toCheck+" 天";
+  var iso=next.getFullYear()+"-"+String(next.getMonth()+1).padStart(2,"0")+"-"+String(next.getDate()).padStart(2,"0");
+  document.getElementById("next-check").textContent=iso+"（"+checkLabel+"）";
+  var miss=REQUIRED.filter(function(c){
+    var n=0; ROWS.forEach(function(r){ if(r.category===c&&r.status!=="expired")n++; }); return n===0;
+  });
+  document.getElementById("inv-strip").innerHTML=
+    '<span>过期 <b class="warn">'+expired+'</b> 条</span>'
+    +'<span>临期 <b>'+due+'</b> 条</span>'
+    +'<span>无保质期 <b>'+none+'</b> 条</span>'
+    +'<span>正常 <b>'+ok+'</b> 条</span>'
+    +'<span>基础六类缺 '+(miss.length?'<b class="warn">'+miss.length+'</b> 类':'<b>0</b> 类')+'，全部有可用物资</span>'
+    +(SAMPLE.household.children>0?'<span>特别核对：有儿童 → 儿童食品/安抚玩具/备用衣物</span>':'');
+  var h="";
+  ROWS.forEach(function(r){
+    h+='<tr><td class="cat">'+esc(r.category)+'</td><td>'+esc(r.name)+'</td>'
+      +'<td class="q">'+fmtQty(r.quantity)+' '+esc(r.unit)+'</td>'
+      +'<td>'+esc(r.location)+'</td>'
+      +'<td class="exp">'+esc(r.expires_on||"—")+'</td>'
+      +'<td><span class="badge '+r.status+'">'+esc(r.status_label)+'</span></td></tr>';
+  });
+  document.getElementById("inv-rows").innerHTML=h;
+})();
+
+/* ② 计算器 + ④ 补货单水缺口联动 */
+function renderCalc(){
+  var rate=+document.querySelector('input[name=rate]:checked').value;
+  var days=+document.getElementById("days").value;
+  var c=calcWater(rate,days);
+  document.getElementById("calc-req").textContent=c.req;
+  document.getElementById("calc-formula").textContent=
+    "= "+PERSONS+" 人 × "+days+" 天 × "+rate+" 升/人·天 = "+c.liters+" 升 ÷ "
+    +SAMPLE.cfg.bottleMl+"ml/瓶 → "+c.req+" 瓶（向上取整）· 当前口径："+rate+" 升档";
+  document.getElementById("calc-gap").innerHTML=
+    (c.shortfall>0
+      ? '现有可用 <b>'+c.stock+'</b> 瓶 → <b>缺口 '+c.shortfall+' 瓶</b> → 建议整箱买 <b>'+c.cases+'</b> 箱（'+SAMPLE.cfg.caseBottles+' 瓶/箱，共 <b>'+c.suggest+'</b> 瓶）'
+      : '现有可用 <b>'+c.stock+'</b> 瓶，按当前口径已够，不用补。')
+    +'<span class="sub">（库存按 ③ 盘点表：只有未过期、单位为"瓶"的饮用水计入）</span>';
+  renderRestock(rate,days,c);
+}
+function renderRestock(rate,days,c){
+  var h='<div class="group-title">一、必须补</div>';
+  if(c.shortfall>0){
+    h+='<div class="restock-item"><div><span class="tick">□</span><strong>饮用水：还差 '+c.shortfall+' 瓶</strong></div>'
+      +'<small>现有可用 '+c.stock+' 瓶，建议需要 '+c.req+' 瓶（'+PERSONS+' 人 × '+days+' 天 × '+rate+' 升档）；'
+      +'直接买 '+c.cases+' 箱（'+SAMPLE.cfg.caseBottles+' 瓶/箱，共 '+c.suggest+' 瓶）。买回后先看生产日期，按"先到期先喝"轮换。</small></div>';
+  }else{
+    h+='<div class="restock-item"><div><span class="tick">□</span><strong>饮用水已够（'+rate+' 升档 × '+days+' 天）</strong></div><small>现有可用 '+c.stock+' 瓶，不用补。</small></div>';
+  }
+  h+='<p class="sub">六类基础类别都有可用物资，没有整类缺失。</p>';
+  h+='<div class="group-title">二、临期：先买新的，旧的优先用掉</div>';
+  var due=ROWS.filter(function(r){return r.status==="due";});
+  var expired=ROWS.filter(function(r){return r.status==="expired";});
+  due.forEach(function(r){
+    h+='<div class="restock-item due"><div><span class="tick">□</span><strong>'+esc(r.name)+'</strong>（'+fmtQty(r.quantity)+' '+esc(r.unit)+'，'+esc(r.status_label)+'）</div>'
+      +'<small>存放：'+esc(r.location)+' ｜ 到期：'+esc(r.expires_on)+' ｜ 处理：买一份新的补回原位；旧的这周先用掉。</small></div>';
+  });
+  h+='<div class="group-title">三、已过期：先换掉，别再吃/用</div>';
+  expired.forEach(function(r){
+    h+='<div class="restock-item expired"><div><span class="tick">□</span><strong>'+esc(r.name)+'</strong>（'+fmtQty(r.quantity)+' '+esc(r.unit)+'，'+esc(r.status_label)+'）</div>'
+      +'<small>存放：'+esc(r.location)+' ｜ 到期：'+esc(r.expires_on||"—")+' ｜ 处理：买新的补上；旧的食品/水不要吃/喝，药品交当地回收点。</small></div>';
+  });
+  h+='<div class="group-title">四、按家庭情况顺手带</div><div class="restock-item"><div><span class="tick">□</span><strong>有儿童：核对儿童食品/奶粉、纸尿裤、安抚玩具、备用衣物</strong></div><small>按月龄和医嘱准备；示例家庭 1 个孩子（虚构）。</small></div>';
+  h+='<div class="group-title">五、其他要补 / 要换</div>'
+    +'<div class="write-line"></div><div class="write-line"></div><div class="write-line"></div>'
+    +'<p class="sub">买回后：把新日期写进 data/home-ready.json，再运行一次 build。</p>';
+  document.getElementById("restock").innerHTML=h;
+}
+(function(){
+  var r3=document.getElementById("rate3"),r4=document.getElementById("rate4"),ds=document.getElementById("days");
+  r3.addEventListener("change",renderCalc);
+  r4.addEventListener("change",renderCalc);
+  ds.addEventListener("change",renderCalc);
+  renderCalc();
+})();
+</script>
+</body>
+</html>

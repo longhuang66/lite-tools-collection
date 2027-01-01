@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>封面大字台 · cover-text-lite（离线本地工具）</title>
+<style>
+/* ============================================================
+   DESIGN TOKEN —— 气质：排版工作台（纸 + 黑墨 + 大字报黄）。
+   方角、细线、左对齐；黄只给动作和选中态，画布区让内容自己说话。
+   禁：渐变、毛玻璃、胶囊、emoji 图标、悬浮位移、阴影堆叠。
+   ============================================================ */
+:root{
+  --bg:#f1ede2;         /* 台面纸色 */
+  --card:#fbf9f2;
+  --ink:#17150f;
+  --ink-2:#3c3a32;
+  --muted:#6b685c;
+  --faint:#8a8678;
+  --line:#d8d2c0;
+  --line-strong:#a8a08a;
+  --accent:#e8b400;     /* 大字报黄（动作/选中专用） */
+  --accent-press:#c79a00;
+  --ok:#2e6e46;
+  --warn:#a34d1c;
+  --bad:#a8322a;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);line-height:1.6;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Roboto,sans-serif;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:30px 20px 64px}
+a{color:inherit}
+
+/* ---------- 头部 ---------- */
+.eyebrow{font-size:12px;letter-spacing:.18em;color:var(--muted);font-weight:700;font-family:var(--mono)}
+h1{font-size:24px;line-height:1.3;margin:8px 0 6px;font-weight:800;letter-spacing:.01em}
+.lead{margin:0;color:var(--ink-2);font-size:14px;max-width:760px}
+.lead b{color:var(--ink)}
+.notice{
+  margin:16px 0 0;padding:12px 16px;background:var(--accent);color:var(--ink);
+  border-left:6px solid var(--ink);font-size:13.5px;font-weight:600;line-height:1.65;
+}
+.notice b{font-weight:800}
+
+/* ---------- 工作区两栏 ---------- */
+.workspace{display:flex;gap:22px;margin-top:22px;align-items:flex-start}
+.controls{width:332px;flex:none;background:var(--card);border:1px solid var(--line-strong);padding:18px 18px 20px}
+.stage{flex:1;min-width:0}
+
+.fld{margin-bottom:16px}
+.fld:last-child{margin-bottom:0}
+.fld > label,.fld > .lbl{display:block;font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:6px;letter-spacing:.02em}
+.fld .hint{font-size:12px;color:var(--faint);margin-top:5px}
+input[type=text],textarea{
+  width:100%;font:inherit;font-size:15px;padding:8px 10px;color:var(--ink);
+  background:#fff;border:1px solid var(--line-strong);border-radius:0;outline:none;resize:vertical;
+}
+textarea{line-height:1.5}
+input[type=text]:focus,textarea:focus{border-color:var(--ink);outline:2px solid var(--accent);outline-offset:1px}
+
+/* 分段按钮：尺寸 */
+.seg{display:flex;gap:0;border:1px solid var(--line-strong);width:max-content;max-width:100%}
+.seg button{
+  font:inherit;font-size:13px;font-weight:600;padding:7px 13px;cursor:pointer;
+  background:#fff;border:none;border-right:1px solid var(--line-strong);color:var(--ink-2);
+}
+.seg button:last-child{border-right:none}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:700}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+
+/* 配色四宫格 */
+.swatches{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.swatch{
+  font:inherit;text-align:left;cursor:pointer;padding:9px 10px;background:#fff;
+  border:1px solid var(--line-strong);
+}
+.swatch .chipline{display:flex;align-items:center;gap:8px}
+.swatch .dot{width:26px;height:18px;flex:none;border:1px solid rgba(0,0,0,.28)}
+.swatch .nm{font-size:13px;font-weight:700;color:var(--ink)}
+.swatch .note{font-size:11.5px;color:var(--faint);margin-top:4px;line-height:1.45;display:block}
+.swatch[aria-pressed="true"]{border:2px solid var(--ink);padding:8px 9px;background:var(--card)}
+.swatch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* 滑杆 */
+.slider-row{display:flex;align-items:center;gap:10px}
+input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:4px;background:var(--line-strong);outline:none}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:18px;height:18px;background:var(--ink);
+  border:3px solid var(--accent);cursor:pointer;border-radius:0;
+}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;background:var(--ink);border:3px solid var(--accent);cursor:pointer;border-radius:0}
+input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+#fsVal{font-family:var(--mono);font-size:13px;font-weight:700;min-width:64px;text-align:right;color:var(--ink)}
+
+/* 开关 */
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.toggle .lbl{margin:0}
+.toggle button{
+  font:inherit;font-size:13px;font-weight:700;padding:6px 14px;cursor:pointer;
+  border:1px solid var(--line-strong);background:#fff;color:var(--ink-2);
+}
+.toggle button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--accent)}
+.toggle button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* 动作区 */
+.actions{display:flex;gap:8px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.actions button{font:inherit;cursor:pointer;border-radius:0}
+#btnExport{
+  flex:1;font-size:15px;font-weight:800;padding:11px 14px;
+  background:var(--accent);border:2px solid var(--ink);color:var(--ink);letter-spacing:.04em;
+}
+#btnExport:hover{background:var(--accent-press)}
+#btnReset{font-size:13px;font-weight:600;padding:11px 14px;background:#fff;border:1px solid var(--line-strong);color:var(--ink-2)}
+#btnReset:hover{border-color:var(--ink);color:var(--ink)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* ---------- 舞台：主预览 + 缩略检查 ---------- */
+.meta{
+  font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:8px;
+  display:flex;flex-wrap:wrap;gap:4px 16px;
+}
+.meta b{color:var(--ink);font-weight:700}
+#mainCanvas{
+  display:block;width:100%;height:auto;background:#fff;
+  border:1px solid var(--line-strong);
+}
+.thumbzone{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+.thumbzone h2{font-size:15px;font-weight:800;margin:0 0 4px}
+.thumbzone .why{font-size:12.5px;color:var(--muted);margin:0 0 12px;max-width:640px}
+.thumbs{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.thumb{width:360px;max-width:100%}
+.thumb.small{width:180px}
+.thumb canvas{display:block;width:100%;height:auto;border:1px solid var(--line-strong);background:#fff}
+.thumb .cap{font-size:11.5px;color:var(--faint);margin-top:5px;font-family:var(--mono)}
+.thumb .verdict{font-size:12.5px;font-weight:700;margin-top:3px}
+.verdict.ok{color:var(--ok)}
+.verdict.warn{color:var(--warn)}
+.verdict.bad{color:var(--bad)}
+
+/* ---------- 页尾 ---------- */
+.foot{margin-top:30px;border-top:2px solid var(--line-strong);padding-top:14px;font-size:12.5px;color:var(--muted)}
+.foot code{font-family:var(--mono);font-size:12px;background:#e9e4d6;padding:1px 5px}
+
+/* ---------- 移动端 ---------- */
+@media (max-width:860px){
+  .wrap{padding:20px 14px 48px}
+  h1{font-size:20px}
+  .workspace{display:block}
+  .controls{width:auto;margin-bottom:18px}
+  .thumb{width:100%}
+  .thumb.small{width:180px}
+  .actions{position:static}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">COVER TEXT LITE · 本地离线工具</div>
+    <h1>封面大字台：主标题 + 副标题，出一张能发的大字封面</h1>
+    <p class="lead">填两个字，选尺寸和配色，调字号，看手机小图上还认不认得清，然后导出 PNG。和钩子台是一对：<b>钩子台给你文案，这里把文案变成封面</b>。全程在你电脑里画，不联网、不上传。</p>
+    <div class="notice">
+      <b>先看这行：本页预填的标题和副标题是虚构样例</b>，只用来演示排版效果，不是任何真实文章或观点。换成你自己的标题之后再导出使用；导出的 PNG 在你电脑本地生成，不经任何服务器。
+    </div>
+  </header>
+
+  <div class="workspace">
+
+    <!-- ============ 左栏：控制 ============ -->
+    <section class="controls" aria-label="封面参数">
+      <div class="fld">
+        <label for="mainTitle">主标题（大字，建议 ≤ 12 字）</label>
+        <textarea id="mainTitle" rows="2" maxlength="60">熊市保命手册</textarea>
+        <div class="hint">太长会自动换行并压缩字号，两行以内最醒目。</div>
+      </div>
+
+      <div class="fld">
+        <label for="subTitle">副标题（小字，落款 / 补充）</label>
+        <input type="text" id="subTitle" maxlength="40" value="样例文案（虚构）· 演示排版用">
+      </div>
+
+      <div class="fld">
+        <span class="lbl">尺寸</span>
+        <div class="seg" id="sizeSeg" role="group" aria-label="画布尺寸">
+          <button type="button" data-size="0" aria-pressed="true">横版 1400×933</button>
+          <button type="button" data-size="1" aria-pressed="false">竖版 1080×1440</button>
+        </div>
+      </div>
+
+      <div class="fld">
+        <span class="lbl">配色（4 套）</span>
+        <div class="swatches" id="swatches" role="group" aria-label="配色方案"></div>
+      </div>
+
+      <div class="fld">
+        <label for="fsRange">主标题字号</label>
+        <div class="slider-row">
+          <input type="range" id="fsRange" min="0" max="100" step="1" value="40" aria-label="主标题字号比例">
+          <span id="fsVal">—</span>
+        </div>
+        <div class="hint">数字是画布上的实际像素，滑杆只是比例。</div>
+      </div>
+
+      <div class="fld">
+        <div class="toggle">
+          <span class="lbl">主字描边（浅底更醒目）</span>
+          <button type="button" id="outlineBtn" aria-pressed="true">开</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="btnExport">导出 PNG</button>
+        <button type="button" id="btnReset">回到样例</button>
+      </div>
+    </section>
+
+    <!-- ============ 右栏：预览 ============ -->
+    <section class="stage" aria-label="预览">
+      <div class="meta">
+        <span>画布 <b id="metaSize">—</b></span>
+        <span>配色 <b id="metaPalette">—</b></span>
+        <span>主字 <b id="metaFs">—</b></span>
+        <span>描边 <b id="metaOutline">—</b></span>
+      </div>
+      <canvas id="mainCanvas" width="1400" height="933">你的浏览器不支持 canvas，请换 Edge 或 Chrome。</canvas>
+
+      <div class="thumbzone">
+        <h2>手机小图可读性检查</h2>
+        <p class="why">下面两张就是把上面这张图缩到信息流里的样子：右为头条三图小卡位宽（180px），左为单列大图位宽（360px）。判定看的是<b>主标题在缩图后的实际像素高度</b>——小于 10px 基本看不清。</p>
+        <div class="thumbs">
+          <div class="thumb">
+            <canvas id="thumb360" width="360" height="240"></canvas>
+            <div class="cap">360px 宽 · 单列大图位 · 主字 <span id="px360">—</span></div>
+            <div class="verdict" id="v360">—</div>
+          </div>
+          <div class="thumb small">
+            <canvas id="thumb180" width="180" height="120"></canvas>
+            <div class="cap">180px 宽 · 三图小卡位 · 主字 <span id="px180">—</span></div>
+            <div class="verdict" id="v180">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="foot">
+    <p style="margin:0 0 6px">导出文件名格式：<code>cover-配色-宽x高.png</code>，落到浏览器默认下载目录。想改配色或字号档位，记事本打开本文件搜 <code>PALETTES</code> / <code>fontSizeFor</code>，保存刷新即生效。</p>
+    <p style="margin:0">cover-text-lite · 零依赖 · 零外链 · 零 API · 断网可用 · 本文件不收集任何数据</p>
+  </div>
+</div>
+
+<script id="cover-core">
+/* ============ 纯逻辑层：测试直接跑这一段（无 DOM 依赖） ============ */
+(function () {
+  'use strict';
+
+  /* 4 套配色：大字报思维——底色一层、主字一层、描边管分离度 */
+  var PALETTES = [
+    { id:'poster',  name:'黄黑大字报', bg:'#F2C200', ink:'#141414', sub:'#1B1B1B', rule:'#141414', outline:'#FFFFFF',
+      note:'信息流里最扎眼，适合强观点' },
+    { id:'finance', name:'白底红字财经', bg:'#FAF6EE', ink:'#BE2B2B', sub:'#4A443A', rule:'#BE2B2B', outline:'#FFFFFF',
+      note:'头版标题感，适合数据与结论' },
+    { id:'night',   name:'深夜行情屏', bg:'#10141F', ink:'#F0C34E', sub:'#8C93A3', rule:'#2B3348', outline:'#05070C',
+      note:'深底金字，行情夜报味' },
+    { id:'board',   name:'墨绿板报',   bg:'#1E3A2C', ink:'#F3EDE0', sub:'#AFC0AE', rule:'#F3EDE0', outline:'#0F241A',
+      note:'板报粉笔感，适合慢讲道理' }
+  ];
+
+  /* 2 档尺寸：横版对头条/公众号封面，竖版对抖音/视频号 */
+  var SIZES = [
+    { id:'land', name:'横版 1400×933',  W:1400, H:933,  note:'头条文章 / 公众号封面' },
+    { id:'port', name:'竖版 1080×1440', W:1080, H:1440, note:'抖音 / 视频号竖图' }
+  ];
+
+  /* 字号滑杆 0~100 → 画布短边的 8%~23%（短边基准保证横竖观感一致） */
+  function fontSizeFor(v, base) {
+    var t = Math.min(100, Math.max(0, Number(v) || 0)) / 100;
+    return Math.round(base * (0.08 + t * 0.15));
+  }
+
+  /* 中文逐字、英文成词的自动换行；measure 注入以便脱离 canvas 测试。
+     空格只记断点：下一个词放得下就接在同一行，放不下才断行。 */
+  function wrapText(text, maxW, measure) {
+    var out = [];
+    var paras = String(text == null ? '' : text).split(/\n+/);
+    for (var p = 0; p < paras.length; p++) {
+      var t = paras[p].replace(/\s+/g, ' ').trim();
+      if (!t) continue;
+      var tokens = t.match(/[\u2E80-\u9FFF\uF900-\uFAFF\u3000-\u303F\uFF00-\uFFEF\u2014\u2018\u2019\u201C\u201D]|[A-Za-z0-9$%.,:+\-]+|\s/g) || [];
+      var line = '', pendingBreak = false;
+      for (var i = 0; i < tokens.length; i++) {
+        var tk = tokens[i];
+        if (tk === ' ') { if (line) pendingBreak = true; continue; }
+        if (line && pendingBreak) {
+          if (measure(line + ' ' + tk) <= maxW) { line += ' ' + tk; pendingBreak = false; continue; }
+          out.push(line); line = tk; pendingBreak = false;
+          if (measure(line) > maxW) line = hardSplit(line, maxW, measure, out);
+          continue;
+        }
+        var cand = line + tk;
+        if (measure(cand) <= maxW) { line = cand; continue; }
+        if (!line) { line = hardSplit(tk, maxW, measure, out); }
+        else { out.push(line); line = hardSplit(tk, maxW, measure, out); }
+      }
+      if (line) out.push(line);
+    }
+    return out;
+  }
+  /* 单 token 超宽时的逐字硬切；返回残留行 */
+  function hardSplit(tk, maxW, measure, out) {
+    var unit = '';
+    for (var c = 0; c < tk.length; c++) {
+      if (!unit || measure(unit + tk[c]) <= maxW) { unit += tk[c]; }
+      else { out.push(unit); unit = tk[c]; }
+    }
+    return unit;
+  }
+
+  /* 排版收敛：内容块超高时按 0.92 逐轮缩字号，直到放得下或到最小字号。
+     measureAt(fs) 返回该字号下的测宽函数——字号变了，宽度必须重测。 */
+  function fitLayout(opts) {
+    var main = opts.main, sub = opts.sub, fs = opts.fs;
+    var maxW = opts.maxW, H = opts.H, measureAt = opts.measureAt;
+    var MIN_FS = Math.max(28, Math.round(opts.base * 0.075));
+    var SUB_RATIO = 0.30, LH = 1.16, SUB_LH = 1.5, RULE = 0.05;
+    var result = null;
+    for (var guard = 0; guard < 40; guard++) {
+      var measure = measureAt(fs);
+      var mainLines = wrapText(main, maxW, measure);
+      if (!mainLines.length) mainLines = [''];
+      var subLines = sub ? wrapText(sub, Math.round(maxW * 0.86), measureAt(Math.round(fs * SUB_RATIO))) : [];
+      var mainH = mainLines.length * fs * LH;
+      var ruleH = fs * RULE;
+      var subFs = Math.max(20, Math.round(fs * SUB_RATIO));
+      var subH = subLines.length * subFs * SUB_LH;
+      var gap1 = fs * 0.42, gap2 = fs * 0.46;
+      var total = mainH + gap1 + ruleH + gap2 + subH;
+      result = { fs: fs, mainLines: mainLines, subLines: subLines,
+                 mainH: mainH, subH: subH, subFs: subFs, ruleH: ruleH,
+                 gap1: gap1, gap2: gap2, total: total,
+                 top: Math.round((H - total) / 2), fits: total <= H * 0.94, overflow: total > H };
+      if (total <= H * 0.94) break;
+      if (fs <= MIN_FS) break;
+      fs = Math.max(MIN_FS, Math.floor(fs * 0.92));
+    }
+    return result;
+  }
+
+  /* 小图判定口径：头条三图小卡位宽 180px，主字缩后高度 */
+  function verdictFor(px) {
+    if (px >= 14) return { level:'ok',   text:'信息流小图上能看清' };
+    if (px >= 10) return { level:'warn', text:'偏小：加大字号或删几个字' };
+    return { level:'bad', text:'刷到基本看不清，必须加大字号' };
+  }
+  function thumbPx(fs, W, thumbW) { return Math.round(fs * thumbW / W * 10) / 10; }
+
+  /* 导出文件名清洗 */
+  function sanitizeFilename(name) {
+    return String(name || 'cover').replace(/[\\/:*?"<>|\s]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || 'cover';
+  }
+  function exportName(paletteId, W, H) {
+    return sanitizeFilename('cover-' + paletteId + '-' + W + 'x' + H) + '.png';
+  }
+
+  /* 默认样例（虚构明示条已在页首声明） */
+  var DEFAULTS = { main: '熊市保命手册', sub: '样例文案（虚构）· 演示排版用' };
+
+  var __COVER_API__ = { PALETTES: PALETTES, SIZES: SIZES, DEFAULTS: DEFAULTS,
+    fontSizeFor: fontSizeFor, wrapText: wrapText, fitLayout: fitLayout,
+    verdictFor: verdictFor, thumbPx: thumbPx, sanitizeFilename: sanitizeFilename, exportName: exportName };
+  if (typeof globalThis !== 'undefined') globalThis.__COVER_API__ = __COVER_API__;
+  if (typeof window !== 'undefined') window.__COVER_API__ = __COVER_API__;
+})();
+</script>
+
+<script>
+/* ============ UI 层：canvas 绘制与交互（测试不跑这段） ============ */
+(function () {
+  'use strict';
+  var A = window.__COVER_API__;
+  if (!A || typeof document === 'undefined') return;
+
+  var PA = A.PALETTES, SZ = A.SIZES;
+  var state = { palette: 0, size: 0, fsV: 40, outline: true };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var mainCv = $('mainCanvas'), ctx = mainCv.getContext('2d');
+  var FONT = '"PingFang SC","Microsoft YaHei","Source Han Sans SC","Noto Sans SC",sans-serif';
+  function measureFactory(fs, weight) {
+    ctx.font = weight + ' ' + fs + 'px ' + FONT;
+    return function (s) { return ctx.measureText(s).width; };
+  }
+
+  function renderSwatches() {
+    var box = $('swatches'); box.innerHTML = '';
+    PA.forEach(function (p, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'swatch';
+      b.setAttribute('aria-pressed', i === state.palette ? 'true' : 'false');
+      b.innerHTML = '<span class="chipline"><span class="dot" style="background:' + p.bg + '"></span>' +
+        '<span class="nm">' + p.name + '</span></span>' +
+        '<span class="note">' + p.note + '</span>';
+      b.addEventListener('click', function () { state.palette = i; render(); });
+      box.appendChild(b);
+    });
+  }
+
+  function drawMain() {
+    var size = SZ[state.size], p = PA[state.palette];
+    mainCv.width = size.W; mainCv.height = size.H;
+    var W = size.W, H = size.H;
+    ctx.fillStyle = p.bg; ctx.fillRect(0, 0, W, H);
+
+    var base = Math.min(W, H);
+    var fs = A.fontSizeFor(state.fsV, base);
+    var pad = Math.round(W * 0.08);
+    var lay = A.fitLayout({
+      main: $('mainTitle').value, sub: $('subTitle').value,
+      fs: fs, base: base, maxW: W - pad * 2, H: H,
+      measureAt: function (size) { return measureFactory(size, '900'); }
+    });
+
+    /* 主标题 */
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.font = '900 ' + lay.fs + 'px ' + FONT;
+    var y = lay.top + lay.fs * 0.9;
+    lay.mainLines.forEach(function (line) {
+      if (state.outline) {
+        ctx.lineJoin = 'round'; ctx.miterLimit = 2;
+        ctx.strokeStyle = p.outline;
+        ctx.lineWidth = Math.max(2, lay.fs * 0.055);
+        ctx.strokeText(line, W / 2, y);
+      }
+      ctx.fillStyle = p.ink;
+      ctx.fillText(line, W / 2, y);
+      y += lay.fs * 1.16;
+    });
+
+    /* 分隔短线 */
+    var ruleY = lay.top + lay.mainH + lay.gap1 + lay.ruleH / 2;
+    ctx.fillStyle = p.rule;
+    ctx.fillRect(W / 2 - base * 0.075, ruleY, base * 0.15, Math.max(3, lay.fs * 0.045));
+
+    /* 副标题 */
+    if (lay.subLines.length) {
+      ctx.font = '600 ' + lay.subFs + 'px ' + FONT;
+      var sy = ruleY + lay.ruleH / 2 + lay.gap2 + lay.subFs * 0.9;
+      ctx.fillStyle = p.sub;
+      lay.subLines.forEach(function (line) {
+        ctx.fillText(line, W / 2, sy);
+        sy += lay.subFs * 1.5;
+      });
+    }
+
+    $('metaSize').textContent = W + '×' + H;
+    $('metaPalette').textContent = p.name;
+    $('metaFs').textContent = lay.fs + 'px';
+    $('metaOutline').textContent = state.outline ? '开' : '关';
+  }
+
+  function drawThumbs() {
+    var size = SZ[state.size], p = PA[state.palette];
+    var base = Math.min(size.W, size.H);
+    var fs = A.fontSizeFor(state.fsV, base);
+    [['thumb360', 360, 'px360', 'v360'], ['thumb180', 180, 'px180', 'v180']].forEach(function (cfg) {
+      var cv = $(cfg[0]), tctx = cv.getContext('2d');
+      var tw = cfg[1], th = Math.round(tw * size.H / size.W);
+      cv.width = tw; cv.height = th;
+      tctx.imageSmoothingEnabled = true; tctx.imageSmoothingQuality = 'high';
+      tctx.drawImage(mainCv, 0, 0, tw, th);
+      $(cfg[2]).textContent = A.thumbPx(fs, size.W, tw) + 'px';
+      var v = A.verdictFor(A.thumbPx(fs, size.W, tw));
+      var el = $(cfg[3]);
+      el.textContent = v.text; el.className = 'verdict ' + v.level;
+    });
+  }
+
+  function render() {
+    document.querySelectorAll('#sizeSeg button').forEach(function (b, i) {
+      b.setAttribute('aria-pressed', i === state.size ? 'true' : 'false');
+    });
+    document.querySelectorAll('.swatch').forEach(function (b, i) {
+      b.setAttribute('aria-pressed', i === state.palette ? 'true' : 'false');
+    });
+    var base = Math.min(SZ[state.size].W, SZ[state.size].H);
+    $('fsVal').textContent = A.fontSizeFor(state.fsV, base) + ' px';
+    $('outlineBtn').textContent = state.outline ? '开' : '关';
+    drawMain(); drawThumbs();
+  }
+
+  /* 事件 */
+  $('mainTitle').addEventListener('input', render);
+  $('subTitle').addEventListener('input', render);
+  $('fsRange').addEventListener('input', function () { state.fsV = Number(this.value); render(); });
+  $('outlineBtn').addEventListener('click', function () { state.outline = !state.outline; render(); });
+  document.querySelectorAll('#sizeSeg button').forEach(function (b, i) {
+    b.addEventListener('click', function () { state.size = i; render(); });
+  });
+  $('btnReset').addEventListener('click', function () {
+    $('mainTitle').value = A.DEFAULTS.main;
+    $('subTitle').value = A.DEFAULTS.sub;
+    state = { palette: 0, size: 0, fsV: 40, outline: true };
+    $('fsRange').value = 40;
+    renderSwatches(); render();
+  });
+  $('btnExport').addEventListener('click', function () {
+    mainCv.toBlob(function (blob) {
+      if (!blob) return;
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = A.exportName(PA[state.palette].id, SZ[state.size].W, SZ[state.size].H);
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    }, 'image/png');
+  });
+
+  renderSwatches(); render();
+})();
+</script>
+</body>
+</html>

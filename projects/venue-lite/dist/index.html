@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta name="referrer" content="no-referrer">
+<title>社区活动室预约与排期 · 网页版总览（虚构样例）</title>
+<style>
+:root{
+  --paper:#F1EEE4; --card:#FFFDF8;
+  --ink-strong:#1C2733; --ink:#3B4652; --ink-2:#55606E;
+  --green:#1F5B47; --green-deep:#14503C; --green-bg:#E3F0E9;
+  --red:#B3261E; --red-deep:#7F1D1D; --red-bg:#FBEAE8;
+  --amber:#8A4A07; --amber-bg:#FDF3E3;
+  --line:#C9BFA8; --line-strong:#44505D;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{margin:0;background:var(--paper);color:var(--ink-strong);
+  font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;
+  font-size:17px;line-height:1.7;overflow-wrap:anywhere;}
+.wrap{max-width:1040px;margin:0 auto;padding:22px 18px 34px;}
+.banner{background:var(--amber-bg);color:var(--amber);border:3px solid var(--amber);
+  padding:10px 14px;font-weight:800;margin:0 0 16px;}
+.eyebrow{margin:0 0 4px;color:var(--green);font-weight:800;letter-spacing:.08em;font-size:15px;}
+h1{margin:0 0 6px;font-size:31px;line-height:1.25;}
+h1 small{font-size:16px;font-weight:700;color:var(--ink-2);margin-left:8px;}
+.who{margin:0 0 2px;font-weight:700;}
+.who .date{font-weight:500;margin-left:12px;}
+.lede{margin:6px 0 0;color:var(--ink);}
+h2{font-size:21px;line-height:1.3;margin:26px 0 10px;padding-left:10px;
+  border-left:7px solid var(--green);break-after:avoid;}
+h3{font-size:17px;margin:14px 0 6px;}
+.note-s{font-size:14px;color:var(--ink-2);margin:2px 0 8px;}
+/* 统计卡 */
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:14px 0 4px;}
+.stat{background:var(--card);border:1px solid var(--line-strong);border-radius:8px;padding:10px 12px;}
+.stat .n{font-family:Consolas,"Courier New",monospace;font-size:26px;font-weight:900;line-height:1.2;}
+.stat .t{font-size:13px;color:var(--ink-2);font-weight:700;}
+/* 表格 */
+.scroll{overflow-x:auto;margin:8px 0 4px;}
+table{width:100%;border-collapse:collapse;background:var(--card);min-width:640px;}
+th,td{border:1px solid var(--line-strong);padding:7px 10px;text-align:left;vertical-align:top;}
+th{background:var(--green-bg);font-weight:800;white-space:nowrap;}
+td.mono{font-family:Consolas,"Courier New",monospace;white-space:nowrap;}
+td.strong{font-weight:800;}
+/* 算法三步 */
+.algo{background:var(--card);border:1px solid var(--line-strong);border-radius:8px;padding:12px 16px;margin:10px 0;}
+.algo ol{margin:4px 0 0;padding-left:1.5em;}
+.algo li{padding:3px 0;}
+.algo code{font-family:Consolas,"Courier New",monospace;background:var(--green-bg);padding:0 4px;border-radius:3px;}
+.fig{background:var(--card);border:2px solid var(--line-strong);border-radius:8px;padding:12px 14px;margin:10px 0;}
+.fig svg{display:block;width:100%;height:auto;}
+.fig-cap{margin:8px 0 0;font-size:14px;color:var(--ink-2);}
+/* 冲突案例 */
+.clash{border:3px solid var(--red);border-radius:8px;background:var(--card);padding:12px 16px;margin:10px 0;}
+.clash h3{margin:0 0 6px;color:var(--red-deep);}
+.clash-code{background:#1C2733;color:#F4EFE2;font-family:Consolas,"Courier New",monospace;
+  font-size:14px;padding:10px 12px;border-radius:6px;white-space:pre-wrap;overflow-x:auto;}
+.clash p{margin:8px 0 0;}
+.ok-tag{color:var(--green-deep);font-weight:800;}
+.no-tag{color:var(--red-deep);font-weight:800;}
+/* 三张产出 */
+.pages{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0;}
+.page{background:var(--card);border:2px solid var(--green);border-radius:8px;padding:12px 14px;}
+.page h3{margin:0 0 4px;}
+.page .to{font-size:13px;color:var(--green);font-weight:800;margin:0 0 6px;}
+.page p{margin:0;font-size:14.5px;color:var(--ink);}
+.page a{color:var(--green-deep);font-weight:800;}
+/* 步骤与框 */
+.steps{background:var(--card);border:1px solid var(--line-strong);border-radius:8px;padding:10px 14px;margin:10px 0;}
+.steps ol{margin:4px 0 0;padding-left:1.5em;}
+.steps code{font-family:Consolas,"Courier New",monospace;background:var(--green-bg);padding:0 4px;border-radius:3px;}
+.privacy-box{border:2px solid var(--line-strong);background:var(--card);border-radius:8px;padding:10px 14px;margin:10px 0;}
+.footer{margin-top:24px;border-top:4px solid var(--green);padding-top:10px;}
+.disclaimer{border:2px solid var(--line-strong);background:var(--card);padding:8px 11px;font-size:14px;color:#1F2937;}
+.footnote{margin:7px 0 0;font-size:13px;color:var(--ink);}
+a{color:var(--green-deep);}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px;}
+@media (max-width:720px){
+  .wrap{padding:16px 12px 24px;}
+  h1{font-size:24px;}
+  .stats{grid-template-columns:repeat(3,1fr);}
+  .pages{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="banner" role="note">虚构样例 · 「梧桐里社区活动室」、3 间房、8 场预约、全部申请人与用途均为编造，仅演示规则与排版；装自己的事请改 data/venue.json。</div>
+
+<header>
+  <p class="eyebrow">社区活动室 · 网页版总览</p>
+  <h1>社区活动室预约与排期<small>venue-lite</small></h1>
+  <p class="who">梧桐里社区活动室（虚构）<span class="date">基准日：2026-12-31 周四</span></p>
+  <p class="lede">给社区值班台的一套离线预约底稿：公开排期牌、预约确认单、内部排期表，三张 A4 打印即用。它管三件事——同一间房同一个时段不许排两场、申请人说得清自己约没约上、换班的值班人一眼看到今天谁用。本页断网可开，无脚本、无外链，数据不上传。</p>
+</header>
+
+<h2>一、今天的账（样例口径）</h2>
+<div class="stats">
+  <div class="stat"><div class="n">3</div><div class="t">房间</div></div>
+  <div class="stat"><div class="n">8</div><div class="t">全部场次</div></div>
+  <div class="stat"><div class="n">4</div><div class="t">今天场次</div></div>
+  <div class="stat"><div class="n">450</div><div class="t">今天已约分钟</div></div>
+  <div class="stat"><div class="n">19.2%</div><div class="t">今天占用率</div></div>
+  <div class="stat"><div class="n">1890</div><div class="t">今天空档分钟</div></div>
+</div>
+<p class="note-s">占用率 = 已约分钟 ÷ (3 间房 × 13 小时 × 60) × 100。本周 7 场，覆盖 12-30 至 1-04。</p>
+
+<h2>二、冲突检测怎么算的（三步，就这么点）</h2>
+<div class="algo">
+  <ol>
+    <li><b>分组</b>：把预约按 <code>(房间, 日期)</code> 分堆——不同房间、不同日期天生不冲突，各查各的。</li>
+    <li><b>排序</b>：每堆里按开始时间从早到晚排。</li>
+    <li><b>扫一遍</b>：后一场的 <code>start</code> 早于前一场的 <code>end</code> → 撞了，报出两张单号和时段；<b>正好相等不算撞</b>（前一场 11:00 结束、后一场 11:00 开始，钥匙交得上来）。</li>
+  </ol>
+</div>
+<p class="note-s">一条扫描线从左到右走完就出结果，n 场比 n−1 次，不用两层循环；超过 5000 场也是一遍过。</p>
+
+<div class="fig" role="img" aria-label="时间轴示意图：上午两场重叠判定为冲突，下午两场首尾相接不算冲突">
+<svg viewBox="0 0 720 190" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, sans-serif">
+  <!-- 场景A：冲突 -->
+  <text x="18" y="26" font-size="15" font-weight="bold" fill="#7F1D1D">上午 · 撞了</text>
+  <line x1="140" y1="58" x2="700" y2="58" stroke="#44505D" stroke-width="1.5"/>
+  <text x="140" y="76" font-size="11" fill="#55606E">09:00</text>
+  <text x="416" y="76" font-size="11" fill="#55606E">12:00</text>
+  <text x="672" y="76" font-size="11" fill="#55606E">15:00</text>
+  <rect x="180" y="40" width="120" height="16" fill="#E3F0E9" stroke="#1F5B47" stroke-width="1.5"/>
+  <text x="184" y="53" font-size="11" fill="#14503C" font-weight="bold">K-009 09:30–11:30</text>
+  <rect x="240" y="60" width="120" height="16" fill="#FBEAE8" stroke="#B3261E" stroke-width="1.5"/>
+  <text x="244" y="73" font-size="11" fill="#7F1D1D" font-weight="bold">K-010 10:00–12:00</text>
+  <rect x="240" y="40" width="60" height="36" fill="#B3261E" opacity="0.28"/>
+  <text x="308" y="42" font-size="12" fill="#B3261E" font-weight="bold">↑ 重叠 90 分钟 → 拒收</text>
+  <!-- 场景B：不冲突 -->
+  <text x="18" y="122" font-size="15" font-weight="bold" fill="#14503C">下午 · 没撞</text>
+  <line x1="140" y1="154" x2="700" y2="154" stroke="#44505D" stroke-width="1.5"/>
+  <text x="140" y="172" font-size="11" fill="#55606E">12:00</text>
+  <text x="420" y="172" font-size="11" fill="#55606E">17:00</text>
+  <text x="672" y="172" font-size="11" fill="#55606E">21:00</text>
+  <rect x="180" y="136" width="120" height="16" fill="#E3F0E9" stroke="#1F5B47" stroke-width="1.5"/>
+  <text x="184" y="149" font-size="11" fill="#14503C" font-weight="bold">K-011 12:30–14:30</text>
+  <rect x="300" y="136" width="120" height="16" fill="#E3F0E9" stroke="#1F5B47" stroke-width="1.5"/>
+  <text x="304" y="149" font-size="11" fill="#14503C" font-weight="bold">K-012 14:30–16:30</text>
+  <line x1="300" y1="128" x2="300" y2="160" stroke="#14503C" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="428" y="138" font-size="12" fill="#14503C" font-weight="bold">14:30 对齐 → 首尾相接，放行</text>
+</svg>
+<p class="fig-cap">判据只有一条：<b>后一场的开始 &lt; 前一场的结束</b>。虚线处两端相等，不算冲突。</p>
+</div>
+
+<h2>三、抢场地会怎样：登记时就被拦下</h2>
+<div class="clash">
+  <h3>案例（虚构）：周六上午多功能厅，两队先后登记</h3>
+  <p>舞蹈队先交单 K-009（09:30–11:30），队列队后交单 K-010（10:00–12:00）。值班人登记 K-010 后跑一次 <code>check</code>，工具直接退码 2，报错原文如下——<b>三张页一张都不写</b>，错数据进不了墙上的排期牌：</p>
+  <div class="clash-code">校验失败，共 1 个问题：
+  - 时间冲突：K-009 与 K-010 在 2027-01-03 的 多功能厅 重叠（09:30–11:30 与 10:00–12:00）</div>
+  <p><span class="no-tag">没有这套底稿</span>：两张单都收了，周六上午两队到场，钥匙只有一把。<span class="ok-tag">有了这套底稿</span>：值班人在登记那一刻就知道"这段被舞蹈队占了"，让队列队改约 13:00 起——争的是纸上解决，不是现场解决。</p>
+  <p class="note-s">想自己跑一遍这个案例：项目里备了一份故意写坏的 <code>data/venue_conflict_demo.json</code>，执行 <code>python venue_lite.py check --data data/venue_conflict_demo.json --today 2026-12-31</code>，看到的报错就是上面这样。</p>
+</div>
+
+<h2>四、三张产出（build 一次全出）</h2>
+<div class="pages">
+  <div class="page">
+    <h3>公开排期牌</h3>
+    <p class="to">贴活动室门口</p>
+    <p>房间表、今天已约时段与用途、接下来 6 天一览、预约办法与 7 条公约。<b>不出现申请人姓名与短码</b>。</p>
+    <p><a href="../out/public_board.html">打开 out/public_board.html</a></p>
+  </div>
+  <div class="page">
+    <h3>预约确认单</h3>
+    <p class="to">拿钥匙时出示</p>
+    <p>每场一张：房间、日期星期、时段、申请人短码、用途、提前 10 分钟拿钥匙、离开前四查、签字栏；末尾 2 张空白单。</p>
+    <p><a href="../out/booking_slips.html">打开 out/booking_slips.html</a></p>
+  </div>
+  <div class="page">
+    <h3>内部排期表</h3>
+    <p class="to">压值班台玻璃下</p>
+    <p>今天要做的事、今日排期（含申请人）、各房间空档、本周 7 天、手写临时登记表。</p>
+    <p><a href="../out/front_desk.html">打开 out/front_desk.html</a></p>
+  </div>
+</div>
+
+<h2>五、本周一览（样例 8 场）</h2>
+<div class="scroll">
+<table>
+  <tr><th>日期</th><th>星期</th><th>房间</th><th>时段</th><th>申请（短码）</th><th>用途</th></tr>
+  <tr><td class="mono">12-30</td><td>周二</td><td>多功能厅</td><td class="mono">09:00–10:30</td><td>合唱队（T01）</td><td>周练习</td></tr>
+  <tr><td class="mono strong">12-31</td><td><b>周四 · 今天</b></td><td>多功能厅</td><td class="mono">09:00–11:00</td><td>合唱队（T01）</td><td>周练习</td></tr>
+  <tr><td class="mono strong">12-31</td><td><b>周四</b></td><td>小会议室</td><td class="mono">14:00–16:00</td><td>议事会（T02）</td><td>月度议事</td></tr>
+  <tr><td class="mono strong">12-31</td><td><b>周四</b></td><td>亲子活动室</td><td class="mono">16:30–18:00</td><td>绘本馆（T03）</td><td>亲子阅读</td></tr>
+  <tr><td class="mono strong">12-31</td><td><b>周四</b></td><td>多功能厅</td><td class="mono">19:00–21:00</td><td>乒乓队（T07）</td><td>晚间训练</td></tr>
+  <tr><td class="mono">01-01</td><td>周五</td><td>多功能厅</td><td class="mono">10:00–12:00</td><td>书法班（T04）</td><td>迎春写春联</td></tr>
+  <tr><td class="mono">01-02</td><td>周六</td><td>小会议室</td><td class="mono">14:00–15:00</td><td>业委会（T05）</td><td>碰头会</td></tr>
+  <tr><td class="mono">01-04</td><td>周一</td><td>亲子活动室</td><td class="mono">09:30–11:30</td><td>早教班（T06）</td><td>亲子律动</td></tr>
+</table>
+</div>
+<p class="note-s">公开排期牌里这张表会把"申请（短码）"一列整列去掉——居民只看时段和用途。</p>
+
+<h2>六、小白三步：换成你家的活动室</h2>
+<div class="steps">
+  <ol>
+    <li>打开 <code>data/venue.json</code>，照着已有行改：房间名写实际的三间，场次一行一条（单号、房间、日期、起止、称呼、短码、用途）。</li>
+    <li>项目目录下跑 <code>python venue_lite.py build --today 2026-12-31</code>——报错就照提示改，不报错就出三张页。</li>
+    <li>双击 <code>out/public_board.html</code> 打印贴门口；确认单打印裁开，内部表压玻璃下。明天换日子？把 <code>--today</code> 改成当天再跑一遍。</li>
+  </ol>
+</div>
+
+<h2>七、隐私与边界</h2>
+<div class="privacy-box">
+  <p>只收申请人称呼 + 字母开头短码，<b>不收手机号、邮箱、7 位以上数字</b>——写了直接报错且不回显原文。公开排期牌不含任何申请人信息（测试逐名逐码断言）。确认单与内部表含短码，页眉有"内部资料"红条。</p>
+  <p>明确不做：收费押金、线上抢号、短信微信通知、跨周固定场次。它是一张排期底稿，不是预约系统。</p>
+</div>
+
+<div class="footer">
+  <div class="disclaimer"><b>免责声明</b>：本页与三张打印页均为虚构样例，演示排版与校验规则；实际使用请以本地数据自行生成，并核对本地管理口径。详见项目内 DISCLAIMER.md。</div>
+  <p class="footnote">venue-lite · MIT License · Python 标准库，不联网不上传 · 校验规则与测试见 README.md / SPEC.md</p>
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>社区旧物交换市集 · 网页版总览（虚构样例）</title>
+<style>
+:root{
+  --ink:#1c2733; --deep:#123c30; --main:#1f5b47; --paper:#fffdf8;
+  --line:#d9d0bd; --head:#f4efe2; --muted:#5b6672;
+  --ok-bg:#e3f0e9; --ok-tx:#14503c; --warn-bg:#fbeed8; --warn-tx:#8a4a07;
+  --mut-bg:#ece8dd; --banner-bg:#fdf3e3; --banner-bd:#a4550a; --banner-tx:#7c3f06;
+  --red-bg:#fbeae8; --red-bd:#b3261e; --red-tx:#7f1d1d;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC","Hiragino Sans GB",sans-serif;
+  font-size:17px;line-height:1.65;color:var(--ink);background:var(--paper);padding:18px 16px 34px;}
+.sheet{max-width:980px;margin:0 auto;}
+h1{font-size:30px;line-height:1.25;margin:4px 0 6px;color:var(--deep);letter-spacing:.5px;}
+h1 small{font-size:14px;font-weight:400;color:var(--muted);letter-spacing:1px;margin-left:10px;}
+h2{font-size:22px;margin:30px 0 10px;padding-left:11px;border-left:6px solid var(--main);line-height:1.35;color:var(--deep);}
+h3{font-size:18px;margin:14px 0 6px;color:var(--main);}
+p{margin:6px 0;}
+ul,ol{margin:6px 0;padding-left:1.4em;}
+li{margin:3px 0;}
+.muted{color:var(--muted);} .small{font-size:14px;}
+.eyebrow{letter-spacing:2px;color:var(--main);font-weight:700;margin:0;font-size:14px;}
+.banner{background:var(--banner-bg);border:2px dashed var(--banner-bd);color:var(--banner-tx);
+  padding:9px 13px;font-weight:700;border-radius:6px;margin-bottom:14px;}
+.banner p{margin:4px 0;}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0 4px;}
+.count{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;}
+.count b{display:block;font-size:24px;color:var(--main);line-height:1.2;}
+.count span{font-size:13px;color:var(--muted);}
+.tblwrap{overflow-x:auto;margin:8px 0 4px;}
+table{width:100%;border-collapse:collapse;}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top;}
+th{background:var(--head);font-weight:700;white-space:nowrap;}
+.num{text-align:right;white-space:nowrap;}
+.badge{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;}
+.badge.ok{background:var(--ok-bg);color:var(--ok-tx);}
+.badge.warn{background:var(--warn-bg);color:var(--warn-tx);}
+.badge.mut{background:var(--mut-bg);color:var(--muted);}
+.notice{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin-top:8px;}
+.notice h3{margin-top:0;}
+.rules li{margin:5px 0;}
+.box{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin-top:12px;}
+.box h3{margin-top:0;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px;}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 3px;font-weight:700;}
+select,input[type=text]{width:100%;padding:7px 9px;font-size:15px;border:1px solid var(--line);
+  border-radius:6px;background:#fff;color:var(--ink);font-family:inherit;}
+button{background:var(--main);color:#fff;border:none;border-radius:6px;padding:9px 18px;
+  font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:12px;}
+button.ghost{background:#fff;color:var(--main);border:1.5px solid var(--main);margin-left:8px;}
+.verdict{margin-top:12px;border-radius:8px;padding:10px 14px;background:var(--ok-bg);
+  color:var(--ok-tx);font-weight:700;}
+.verdict.bad{background:var(--warn-bg);color:var(--warn-tx);}
+.detail{margin-top:6px;font-size:14px;color:var(--ink);}
+.catbar{display:flex;align-items:center;gap:10px;margin:7px 0;}
+.catbar .cat{width:6.5em;font-weight:700;flex:none;}
+.catbar .track{flex:1;background:#fff;border:1px solid var(--line);border-radius:999px;height:20px;overflow:hidden;}
+.catbar .fill{display:block;height:100%;background:var(--main);min-width:2px;}
+.catbar .n{width:5.5em;flex:none;font-size:14px;color:var(--muted);}
+.steps li{margin:8px 0;}
+code{background:var(--head);border:1px solid var(--line);border-radius:4px;padding:1px 6px;
+  font-size:14px;font-family:Consolas,"Courier New",monospace;}
+.footer{margin-top:30px;border-top:2px solid var(--main);padding-top:9px;color:var(--muted);font-size:14px;}
+.footer p{margin:3px 0;}
+@media (max-width:640px){
+  body{font-size:16px;padding:12px 10px 26px;}
+  h1{font-size:24px;} h2{font-size:19px;}
+  .grid2{grid-template-columns:1fr;}
+  th,td{padding:5px 6px;font-size:14px;}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<p class="eyebrow">SWAP-LITE · 网页版总览</p>
+<h1>社区旧物交换市集<small>swap-lite · 第 14 轮新增</small></h1>
+<div class="banner">
+  <p>样例数据 · 虚构明示：「梧桐里社区旧物交换市集」及其 7 个摊位、6 笔交换记录全部为编造的演示数据，不是真实社区，人名均为化名，数字仅用于演示口径。</p>
+  <p>本页为单文件离线页，无任何外部链接、外部字体、外部脚本；断网可开。口径与本目录 Python 源码（calc.py / schema.py）一致。</p>
+</div>
+
+<h2>一、市集总账（样例计数）</h2>
+<div class="counts" id="counts"></div>
+<p class="small muted" id="busiest-line"></p>
+
+<h2>二、公开告示（贴在广场入口的那张）</h2>
+<div class="notice">
+  <p class="small muted">公开告示只写摊位号与品类，不出现摊主称呼与短码——公开口径见第七节。</p>
+  <h3 id="site-name"></h3>
+  <p class="small muted" id="site-meta"></p>
+  <p id="site-notice"></p>
+  <p><b>交换公约</b></p>
+  <ol class="rules" id="site-rules"></ol>
+</div>
+
+<h2>三、摊位与交换台账（值班台内部那张）</h2>
+<p class="small muted">「换出 / 换进」只计已成交；取消的笔数只进总账，不进摊位小计。公开场合请只发第二节那张。</p>
+<div class="tblwrap"><table id="stall-tbl">
+  <thead><tr><th>摊位</th><th>摊主（内部）</th><th>短码</th><th>品类</th><th class="num">带来件数</th><th>签到</th><th class="num">换出</th><th class="num">换进</th><th class="num">合计</th></tr></thead>
+  <tbody></tbody>
+</table></div>
+
+<h2>四、交换登记模拟器：记一笔之前先试一遍</h2>
+<div class="box">
+  <div class="grid2">
+    <div>
+      <label for="sim-from">换出摊位</label>
+      <select id="sim-from"></select>
+      <label for="sim-give">换出物品</label>
+      <input type="text" id="sim-give" value="绘本 1 本">
+      <label for="sim-status">登记状态</label>
+      <select id="sim-status">
+        <option value="已成交">已成交（计入换出/换进）</option>
+        <option value="已取消">已取消（只进总账）</option>
+      </select>
+    </div>
+    <div>
+      <label for="sim-to">换进摊位</label>
+      <select id="sim-to"></select>
+      <label for="sim-get">换进物品</label>
+      <input type="text" id="sim-get" value="多肉 1 盆">
+    </div>
+  </div>
+  <button id="sim-add">记一笔（试算）</button>
+  <button class="ghost" id="sim-reset">撤销试算，回到样例</button>
+  <div class="verdict" id="sim-verdict"></div>
+  <div class="detail" id="sim-detail"></div>
+  <p class="small muted" style="margin-top:8px">判定顺序与本目录 Python 口径一致：① 两端摊位必须存在且不相同；② 只有「已成交」才计入摊位的换出 / 换进；③ 最活跃摊位按合计降序、摊位号升序取第一个有交换的。</p>
+</div>
+
+<h2>五、隐私门禁检查器：能写进 swap.json 吗</h2>
+<div class="box">
+  <p class="small muted">市集只认摊位号、称呼和字母开头的短码。往 <code>data/swap.json</code> 里写任何字段前，先在这里过一遍——口径与本目录 schema.py 的隐私门禁一致。</p>
+  <label for="pv-input">粘贴要写进数据文件的内容</label>
+  <input type="text" id="pv-input" placeholder="例如：摊主备注、交换物品说明……">
+  <button id="pv-check">检查</button>
+  <div class="verdict" id="pv-verdict"></div>
+  <p class="small muted">规则：邮箱格式、1 开头的 11 位手机号、7 位以上连续数字，一律不允许写入。</p>
+</div>
+
+<h2>六、品类分布（固定顺序，只列有摊位的品类）</h2>
+<div id="cat-box"></div>
+<p class="small muted" id="cat-total"></p>
+
+<h2>七、口径与边界</h2>
+<ul>
+  <li><b>只认「已成交」</b>：换出 / 换进 / 最活跃摊位只统计已成交记录；「已取消」只进总账的取消计数，不影响任何摊位数字。</li>
+  <li><b>一件换一件</b>：一笔交换记一个方向（谁给谁、给什么、换什么），换完还能再换，换几次记几笔。</li>
+  <li><b>隐私最小化</b>：公开告示只写摊位号与品类；摊主称呼与短码（如 A102）只进值班台内部表。邮箱、手机号、7 位以上连续数字按门禁规则禁止写入数据文件。</li>
+  <li><b>清场 2 小时</b>：散场后 2 小时内桌椅归位、垃圾分类带走、摊位牌回收；这是公约约定，不是法规时限。</li>
+  <li><b>设摊合规</b>：部分地区（如上海黄浦）要求设摊公示牌写明经营者姓名地址，与本项目"只记短码"的隐私口径有张力——真办市集先问属地规定，本项目的默认口径是社区内部互助、不经营。</li>
+  <li><b>不是交易平台</b>：本工具是组织者的登记底稿，不产生任何交易关系、不收钱、不开发票、不担保物品质量。</li>
+</ul>
+
+<h2>八、三步换成你的市集</h2>
+<ol class="steps">
+  <li>改 <code>data/swap.json</code>：把 site（名称 / 时间 / 地点 / 公约）、stalls（摊位号、称呼、短码、品类、件数、签到）、swaps（谁换给谁、换什么、状态）换成你的真实数据；写之前过第五节的隐私门禁。</li>
+  <li>跑 <code>python swap_lite.py build --today 2026-12-31</code>（日期换成当天）；先跑 <code>check</code> 能在生成前发现数据错误。</li>
+  <li>双击 <code>out\public_board.html</code>（公开告示）、<code>out\stall_signs.html</code>（摊位牌）、<code>out\front_desk.html</code>（值班台），Ctrl+P 直接打印。</li>
+</ol>
+
+<div class="footer">
+  <p>隐私说明：本页及配套 Python 工具只记摊位号、摊主称呼和字母开头的短码，不收手机号、住址、照片；公开告示只写摊位号与品类。</p>
+  <p>免责：本表是社区市集组织者自己用的登记底稿，不是经营许可或交易合同；涉及现金买卖、设摊备案的，以属地规定为准。</p>
+  <p>基准日：2026-12-31 · 样例全部虚构 · swap-lite 网页版总览（第 14 轮）</p>
+</div>
+
+</div>
+<script>
+'use strict';
+var CATEGORIES = ["童书玩具","衣物鞋帽","小家电","厨具日用","绿植花器","其他"];
+var WEEKDAYS = ["周日","周一","周二","周三","周四","周五","周六"];
+var stalls = [
+  {code:"S01",owner:"小雨妈妈",oc:"A102",cat:"童书玩具",items:8,ck:true,note:"绘本、拼图"},
+  {code:"S02",owner:"阿哲",oc:"A207",cat:"小家电",items:3,ck:true,note:"台灯、小风扇，能亮能用"},
+  {code:"S03",owner:"圆圆奶奶",oc:"B011",cat:"衣物鞋帽",items:10,ck:true,note:"孩子穿小的外套、鞋"},
+  {code:"S04",owner:"乐乐爸爸",oc:"C105",cat:"厨具日用",items:5,ck:false,note:"锅具、碗筷，晚点到"},
+  {code:"S05",owner:"小满",oc:"D023",cat:"绿植花器",items:4,ck:true,note:"多肉、空花盆"},
+  {code:"S06",owner:"陈叔",oc:"E310",cat:"其他",items:6,ck:false,note:"旧书、杂物"},
+  {code:"S07",owner:"果果妈妈",oc:"E320",cat:"童书玩具",items:6,ck:true,note:"童书、文具"}
+];
+var baseSwaps = [
+  {id:"W-001",from:"S01",to:"S03",give:"绘本 3 本",get:"外套 1 件",st:"已成交"},
+  {id:"W-002",from:"S03",to:"S05",give:"童鞋 1 双",get:"多肉 2 盆",st:"已成交"},
+  {id:"W-003",from:"S02",to:"S01",give:"小台灯 1 个",get:"拼图 2 盒",st:"已成交"},
+  {id:"W-004",from:"S05",to:"S02",give:"绿萝 1 盆",get:"小风扇 1 个",st:"已成交"},
+  {id:"W-005",from:"S01",to:"S04",give:"绘本 2 本",get:"汤锅 1 口",st:"已取消"},
+  {id:"W-006",from:"S07",to:"S05",give:"童话书 2 本",get:"小盆栽 1 盆",st:"已成交"}
+];
+var swaps = baseSwaps.slice();
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+
+/* 统计口径与 calc.py 一致 */
+function recalc(list){
+  var gave={},got={};
+  list.forEach(function(w){
+    if(w.st!=="已成交")return;
+    gave[w.from]=(gave[w.from]||0)+1;
+    got[w.to]=(got[w.to]||0)+1;
+  });
+  var rows=stalls.map(function(s){
+    var g=gave[s.code]||0,r=got[s.code]||0;
+    return {code:s.code,owner:s.owner,oc:s.oc,cat:s.cat,items:s.items,ck:s.ck,gave:g,got:r,total:g+r};
+  });
+  var done=list.filter(function(w){return w.st==="已成交";});
+  var cancelled=list.filter(function(w){return w.st==="已取消";});
+  var busiest=null;
+  rows.slice().sort(function(a,b){return b.total-a.total||a.code.localeCompare(b.code);}).some(function(s){
+    if(s.total>0){busiest=s;return true;}return false;
+  });
+  var cats=CATEGORIES.map(function(cat){
+    var rs=rows.filter(function(s){return s.cat===cat;});
+    return rs.length?{cat:cat,count:rs.length,items:rs.reduce(function(a,s){return a+s.items;},0)}:null;
+  }).filter(Boolean);
+  return {rows:rows,
+    stats:{stalls:rows.length,ck:rows.filter(function(s){return s.ck;}).length,
+      items:rows.reduce(function(a,s){return a+s.items;},0),
+      total:list.length,done:done.length,cancel:cancelled.length,
+      swapped:rows.filter(function(s){return s.total>0;}).length},
+    cats:cats,busiest:busiest};
+}
+
+function render(r){
+  var st=r.stats;
+  $("counts").innerHTML=[
+    ["摊位总数",st.stalls],["已签到",st.ck],["未签到",st.stalls-st.ck],
+    ["带来物品",st.items+" 件"],["交换登记",st.total+" 笔"],["已成交",st.done+" 笔"],
+    ["已取消",st.cancel+" 笔"],["有交换的摊位",st.swapped+" 个"]
+  ].map(function(c){return '<div class="count"><b>'+c[1]+'</b><span>'+c[0]+'</span></div>';}).join("");
+  $("busiest-line").textContent = r.busiest
+    ? "最活跃摊位："+r.busiest.code+"（"+r.busiest.owner+"），成交合计 "+r.busiest.total+" 笔。"
+    : "还没有已成交的交换记录。";
+  var tb=$("stall-tbl").getElementsByTagName("tbody")[0];
+  tb.innerHTML=r.rows.map(function(s){
+    return "<tr><td><b>"+s.code+"</b></td><td>"+esc(s.owner)+"</td><td>"+s.oc+"</td><td>"+esc(s.cat)+
+      "</td><td class=\"num\">"+s.items+"</td><td>"+(s.ck?'<span class="badge ok">已签到</span>':'<span class="badge warn">未签到</span>')+
+      "</td><td class=\"num\">"+s.gave+"</td><td class=\"num\">"+s.got+"</td><td class=\"num\"><b>"+s.total+"</b></td></tr>";
+  }).join("");
+  var maxc=Math.max.apply(null,r.cats.map(function(c){return c.count;}));
+  $("cat-box").innerHTML=r.cats.map(function(c){
+    var pct=maxc?Math.round(c.count*100/maxc):0;
+    return '<div class="catbar"><span class="cat">'+esc(c.cat)+'</span><span class="track"><span class="fill" style="width:'+pct+'%"></span></span><span class="n">'+c.count+' 摊 · '+c.items+' 件</span></div>';
+  }).join("");
+  $("cat-total").textContent="共 "+r.cats.length+" 个品类有摊位（固定顺序：童书玩具 → 其他）；合计带来 "+st.items+" 件。";
+}
+
+/* 公开告示 */
+var site={name:"梧桐里社区旧物交换市集",when:"2026-12-31（周四）9:00–12:00",where:"社区中心广场（1 号楼西侧）",
+  organizer:"社区新时代文明实践站 + 物业",
+  notice:"家里用不上的东西，拿来换点用得上的。今天不收钱、不扫码，只以物易物；带娃来练摊也可以。",
+  rules:["只换不卖、不收现金、不挂收款码；觉得值就换，不强求。","一件换一件，双方都点头再交；换完还能再换。",
+  "带来的东西要干净完好、能正常用；食品、药品、化妆品、尖锐物、电池、贴身衣物、破损脏污、贵重物品不要带。",
+  "先到值班台签到领摊位号，对号摆摊；没签到的不留位，开场 30 分钟后让给候补。",
+  "摊位不转租、不扩音叫卖、不占消防通道；儿童摊主要家长全程陪同。",
+  "换不成的东西自己带回家，或放进捐赠箱（统一送给有需要的邻居），别留在广场上。",
+  "散场后 2 小时内清场：桌椅归位、垃圾分类带走、摊位牌回收。"]};
+$("site-name").textContent=site.name;
+$("site-meta").textContent="时间："+site.when+" ｜ 地点："+site.where+" ｜ 主办："+site.organizer;
+$("site-notice").textContent=site.notice;
+$("site-rules").innerHTML=site.rules.map(function(r){return "<li>"+esc(r)+"</li>";}).join("");
+
+/* 模拟器 */
+function fillStall(sel){
+  $(sel).innerHTML=stalls.map(function(s){return '<option value="'+s.code+'">'+s.code+" · "+esc(s.owner)+"（"+esc(s.cat)+"）</option>";}).join("");
+}
+fillStall("sim-from");fillStall("sim-to");
+$("sim-to").selectedIndex=2;
+function verdict(cls,text,detail){
+  var v=$("sim-verdict");v.className="verdict"+(cls?" bad":"");v.textContent=text;
+  $("sim-detail").innerHTML=detail||"";
+}
+verdict(false,"先试再记：选摊位、填物品、点「记一笔（试算）」。","试算只改本页表格，不动 data/swap.json；不满意点「撤销」还原。");
+$("sim-add").addEventListener("click",function(){
+  var f=$("sim-from").value,t=$("sim-to").value;
+  var give=$("sim-give").value.trim(),get=$("sim-get").value.trim();
+  var stv=$("sim-status").value;
+  var fm=stalls.filter(function(s){return s.code===f;})[0];
+  var tm=stalls.filter(function(s){return s.code===t;})[0];
+  if(f===t){verdict(true,"不能记：换出和换进是同一个摊位（"+f+"）。","自己换给自己不算交换；要记同一摊位拿多件东西，分成不同物品写在同一行即可。");return;}
+  if(!give||!get){verdict(true,"不能记：换出 / 换进物品没填。","写成「绘本 2 本」「多肉 1 盆」这样能数清的写法。");return;}
+  swaps.push({id:"W-试算",from:f,to:t,give:give,get:get,st:stv});
+  var r=recalc(swaps);
+  var row=r.rows.filter(function(s){return s.code===f;})[0];
+  var rowT=r.rows.filter(function(s){return s.code===t;})[0];
+  render(r);
+  if(stv==="已成交"){
+    verdict(false,"已记一笔成交："+f+"（"+fm.owner+"）→ "+t+"（"+tm.owner+"）",
+      esc(give)+" ↔ "+esc(get)+"。"+f+" 合计变为 "+row.total+" 笔，"+t+" 合计变为 "+rowT.total+" 笔；总账成交 "+r.stats.done+" 笔。上表已按此试算刷新，点「撤销」还原。");
+  }else{
+    verdict(true,"已记一笔取消：只进总账，不进摊位小计。","总账取消 "+r.stats.cancel+" 笔、成交仍为 "+r.stats.done+" 笔；"+f+" / "+t+" 的换出换进不变——这是与 Python 口径一致的关键边界。");
+  }
+});
+$("sim-reset").addEventListener("click",function(){
+  swaps=baseSwaps.slice();
+  render(recalc(swaps));
+  verdict(false,"已撤销试算，回到 6 笔样例。","总账恢复：成交 5、取消 1，最活跃 S05（小满）3 笔。");
+});
+
+/* 隐私门禁：正则与 schema.py 一致 */
+(function(){
+  var v=$("pv-verdict");
+  v.className="verdict";v.textContent="等你粘贴：把要写进 swap.json 的内容贴到上面，点「检查」。";
+})();
+$("pv-check").addEventListener("click",function(){
+  var s=$("pv-input").value;
+  var v=$("pv-verdict");
+  var email=/[\w.+-]+@[\w-]+\.[A-Za-z]{2,}/.exec(s);
+  var phone=/(^|[^\d])1[3-9]\d{9}($|[^\d])/.test(s);
+  var digits=/\d{7,}/.test(s);
+  if(email){v.className="verdict bad";v.textContent="不能写入：检测到邮箱格式（"+email[0]+"）。按隐私规则换成称呼或字母短码。";return;}
+  if(phone||digits){v.className="verdict bad";v.textContent="不能写入：检测到"+(phone?"疑似手机号":"7 位以上连续数字")+"。按隐私规则一律不收。";return;}
+  if(!s.trim()){v.className="verdict bad";v.textContent="先粘贴内容再检查。";return;}
+  v.className="verdict";v.textContent="可以写入：没踩到邮箱、手机号、长数字三条红线。记得公开告示只写摊位号与品类。";
+});
+
+render(recalc(swaps));
+</script>
+</body>
+</html>

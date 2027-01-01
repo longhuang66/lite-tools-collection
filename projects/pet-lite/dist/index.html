@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>pet-lite 网页版 · 社区宠物走失寻回与临时寄养（示例）</title>
+<style>
+:root{
+  --paper:#F3EDE0; --card:#FBF8F1;
+  --ink:#2B2520; --ink-strong:#171310; --ink-2:#57503F;
+  --brown:#7A4E22; --red:#9B1C1C;
+  --warn-bg:#FFF1C2; --warn-ink:#9A6700;
+  --line:#C6BBA4; --line-strong:#4A4033;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
+  font-size:17px; line-height:1.7;
+}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 24px 64px}
+h1{font-size:32px;font-weight:800;color:var(--ink-strong);margin:0 0 4px}
+.sub{color:var(--ink-2);font-size:15px;margin:0 0 18px}
+h2{font-size:24px;font-weight:800;color:var(--ink-strong);margin:44px 0 6px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h2::after{content:"";display:block;width:44px;height:4px;background:var(--brown);margin-top:8px;border-bottom:none}
+h3{font-size:19px;font-weight:700;color:var(--ink-strong);margin:20px 0 8px}
+p{margin:8px 0}
+a{color:var(--brown)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--brown);outline-offset:2px}
+.banner{
+  background:var(--warn-bg); border:2px solid var(--red);
+  padding:12px 16px; margin:0 0 20px; font-size:16px; color:var(--ink-strong);
+}
+.banner b{color:var(--red)}
+nav.jump{margin:0 0 8px;padding:0 0 12px;border-bottom:1px solid var(--line)}
+nav.jump a{margin-right:18px;font-size:15px;text-decoration:none}
+nav.jump a:hover{text-decoration:underline}
+.card{background:var(--card);border:1px solid var(--line);padding:18px 20px;margin:14px 0}
+button{
+  font-family:inherit;font-size:17px;min-height:46px;padding:8px 22px;cursor:pointer;
+  background:var(--brown);color:#fff;border:none;border-radius:2px;
+}
+button:hover{background:#5E3B18}
+button.ghost{background:transparent;color:var(--brown);border:1px solid var(--brown)}
+button.ghost:hover{background:#EFE7D6}
+input[type="date"],select{
+  font-family:inherit;font-size:17px;padding:9px 12px;min-height:46px;
+  background:#fff;color:var(--ink-strong);border:1px solid var(--line-strong);border-radius:2px;
+}
+label.field{display:block;margin:12px 0 6px;font-weight:700;color:var(--ink-strong)}
+.stage-name{font-size:26px;font-weight:900;color:var(--ink-strong);margin:14px 0 2px}
+.stage-tag{display:inline-block;font-weight:700;font-size:15px;color:var(--brown);border:1px solid var(--brown);padding:1px 8px;border-radius:2px;margin-left:10px;vertical-align:2px}
+#calcOut{margin-top:16px}
+table{border-collapse:collapse;width:100%;margin:12px 0;background:var(--card);font-size:16px}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#EFE7D6;color:var(--ink-strong);font-weight:700}
+tr.warnrow td{background:#FFF7E0}
+.badge{font-weight:700}
+.badge.gold{color:#8A5A00}
+.badge.mid{color:var(--brown)}
+.badge.long{color:var(--red)}
+.poster{
+  background:var(--card); border:2px solid var(--line-strong);
+  max-width:520px; padding:26px 28px; margin:16px 0;
+}
+.poster .ptitle{font-size:34px;font-weight:900;letter-spacing:6px;color:var(--ink-strong);margin:0 0 4px}
+.poster .pname{font-size:24px;font-weight:800;color:var(--ink-strong);margin:14px 0 2px}
+.poster .pfeat{font-size:20px;font-weight:700;color:var(--ink-strong);margin:2px 0 10px}
+.poster dl{margin:8px 0 0;padding:0}
+.poster dl div{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.poster dt{min-width:96px;color:var(--ink-2);font-weight:700}
+.poster dd{margin:0;color:var(--ink-strong);font-weight:700}
+.poster .pphoto{
+  border:2px dashed var(--line-strong); color:var(--ink-2); text-align:center;
+  padding:34px 10px; margin:16px 0 4px; font-size:15px; background:#F6F1E4;
+}
+.poster .prule{border-top:2px solid var(--line-strong);margin-top:16px;padding-top:10px;font-size:16px}
+.poster .pnocontact{color:var(--red);font-weight:700;margin-top:8px}
+.poster .pmeta{color:var(--ink-2);font-size:14px;margin-top:12px}
+.checks label{display:block;margin:8px 0;font-size:17px}
+.checks input{width:18px;height:18px;margin-right:8px;vertical-align:-3px}
+.signrow{margin-top:18px;color:var(--ink-strong);font-weight:700}
+ul.tight{margin:8px 0;padding-left:22px}
+ul.tight li{margin:5px 0}
+.note{color:var(--ink-2);font-size:15px}
+footer{margin-top:56px;border-top:1px solid var(--line);padding-top:14px;color:var(--ink-2);font-size:15px}
+@media (max-width:720px){
+  .wrap{padding:20px 14px 48px}
+  h1{font-size:26px} h2{font-size:21px}
+  .poster .ptitle{font-size:28px}
+  button{width:100%;margin-top:6px}
+  .tablescroll{overflow-x:auto}
+  .tablescroll table{min-width:560px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>pet-lite · 社区宠物走失寻回与临时寄养</h1>
+<p class="sub">网页版总览（离线可用） · 打印三张纸请看下方说明 · 社区：梧桐里（虚构示例）</p>
+
+<div class="banner"><b>示例说明</b>：本页全部数据为虚构示例（"梧桐里社区"与人物均为编造），仅演示用法。改成自己社区：改 <code>data/pet.json</code> 后重新生成。</div>
+
+<nav class="jump">
+  <a href="#sec1">① 走失分档计算器</a>
+  <a href="#sec2">② 寻宠海报（示例）</a>
+  <a href="#sec3">③ 寄养交接卡（示例）</a>
+  <a href="#sec4">④ 前台工作台（示例）</a>
+  <a href="#sec5">⑤ 为什么公开页不写电话</a>
+</nav>
+
+<h2 id="sec1">① 走失分档计算器</h2>
+<p>宠物走失后，第几天做什么不一样。选走失日期，按今天算出档位和当天该做的事。</p>
+<div class="card">
+  <label class="field" for="lostDate">走失日期</label>
+  <input type="date" id="lostDate">
+  <p style="margin-top:14px">
+    <button id="btnCalc" type="button">算一算</button>
+    <button class="ghost" id="btnDemo" type="button">填入示例：豆豆 2026-12-29</button>
+  </p>
+  <div id="calcOut" aria-live="polite"></div>
+</div>
+<p class="note">分档口径与 <code>src/pet_lite/calc.py</code> 一致：≤2 天黄金 48 小时；3–7 天扩大张贴；超过 7 天转向投喂点、车库与监控。</p>
+
+<h2 id="sec2">② 寻宠海报（示例）</h2>
+<p>公开海报上<b>没有任何人的名字和联系方式</b>，见到的人统一找社区办公室。选一只看看：</p>
+<p>
+  <label class="field" for="petPick" style="display:inline">选宠物</label>
+  <select id="petPick">
+    <option value="doudou">豆豆（柯基，走失第 2 天）</option>
+    <option value="wangcai">旺财（田园犬，走失第 5 天）</option>
+  </select>
+</p>
+<div class="poster" id="posterBox">
+  <p class="ptitle" id="pTitle">寻狗启事</p>
+  <p class="pname" id="pName">豆豆</p>
+  <p class="pfeat" id="pFeat">柯基 · 黄白 · 公</p>
+  <dl>
+    <div><dt>走失时间</dt><dd id="pWhen">2026-12-29 晚上</dd></div>
+    <div><dt>走失地点</dt><dd id="pWhere">东门花坛附近</dd></div>
+    <div><dt>最显眼特征</dt><dd id="pKey">短腿长身，屁股有一块白色桃心毛；怕打雷，不咬人</dd></div>
+    <div><dt>当前档位</dt><dd id="pStage">第 2 天 · 黄金 48 小时</dd></div>
+    <div><dt>见到怎么办</dt><dd id="pTodo">别追、别围、别喂；先拍照记位置，再告诉社区办公室或红马甲志愿者</dd></div>
+  </dl>
+  <div class="pphoto">示例照片位 · 打印后把宠物照片贴在这里</div>
+  <div class="prule">
+    <p><b>梧桐里社区宠物互助角</b> · 社区办公室接待（周一至周日 9:00–18:00）</p>
+    <p class="pnocontact">本启事不含任何姓名与联系方式，登记与认领一律到社区办公室当面核对。</p>
+    <p class="pmeta">示例数据 · 虚构社区"梧桐里"，非真实启事</p>
+  </div>
+</div>
+
+<h2 id="sec3">③ 寄养交接卡（示例）</h2>
+<p>出门前填一张，代养人照着做。点一下试试勾选：</p>
+<div class="card">
+  <h3 style="margin-top:0">交接卡 F-002 · 咪咪（橘猫 · 母 · P04）</h3>
+  <div class="tablescroll">
+  <table>
+    <tr><th style="width:130px">主人</th><td>乐乐爸爸（短码 C105）</td></tr>
+    <tr><th>代养家庭</th><td>果果妈妈（H02）· 家有两只猫，新来的先隔离</td></tr>
+    <tr><th>寄养期</th><td>2026-12-26 至 2026-12-30 <span class="badge" style="color:var(--red)">已超期 1 天未接回 → 先联系主人问清哪天回</span></td></tr>
+    <tr><th>它的事</th><td>亲人、会撒娇；挑食，只吃一种粮（粮已随箱带来）</td></tr>
+  </table>
+  </div>
+  <div class="checks">
+    <h3>交接物品（当面点清）</h3>
+    <label><input type="checkbox"> 口粮一袋（附喂食量纸条）</label>
+    <label><input type="checkbox"> 猫砂盆 + 铲</label>
+    <label><input type="checkbox"> 航空箱</label>
+    <label><input type="checkbox"> 疫苗本复印件</label>
+    <label><input type="checkbox"> 常用玩具 / 垫子</label>
+  </div>
+  <p class="signrow">主人签字：__________　　代养签字：__________　　日期：__________</p>
+</div>
+<p class="note">代养期间每天报一次平安；宠物不舒服先联系主人，不擅自喂药、不擅自送医（见 site 公约）。</p>
+
+<h2 id="sec4">④ 前台工作台（示例）</h2>
+<p>按样例日期 <b>2026-12-31</b> 演示，和 <code>out/front_desk.html</code> 的口径一致。</p>
+<h3>走失登记（寻找中）</h3>
+<div class="tablescroll">
+<table>
+  <tr><th>宠物</th><th>走失日</th><th>天数</th><th>档位</th><th>今天做</th></tr>
+  <tr><td>豆豆（柯基 · P01）</td><td>2026-12-29</td><td>2</td><td class="badge gold">黄金 48 小时</td><td>补 3 个点位：单元门、电梯、快递柜；顺口问保安保洁</td></tr>
+  <tr class="warnrow"><td>旺财（田园犬 · P03）</td><td>2026-12-26</td><td>5</td><td class="badge mid">3–7 天</td><td>启事贴到快递柜、菜店、宠物店；晚上 8 点前后小区转一圈轻声喊</td></tr>
+</table>
+</div>
+<h3>寄养在册</h3>
+<div class="tablescroll">
+<table>
+  <tr><th>宠物</th><th>代养家庭</th><th>寄养至</th><th>状态</th><th>前台动作</th></tr>
+  <tr class="warnrow"><td>咪咪（橘猫）</td><td>果果妈妈 H02</td><td>2026-12-30</td><td class="badge" style="color:var(--red)">超期 1 天</td><td>联系主人 C105 问清哪天回；宠物留在代养家，别催</td></tr>
+  <tr><td>团子（英短）</td><td>圆圆奶奶 H01</td><td>2027-01-02</td><td class="badge mid">快到期</td><td>提前一天提醒主人带航空箱，当面点清物品签字</td></tr>
+  <tr><td>布丁（布偶）</td><td>老周 H03</td><td>2027-01-05 起</td><td class="badge mid">待对接</td><td>主人 1 月 4 号出发，出发前电话确认一次</td></tr>
+</table>
+</div>
+<h3>可寄养空位</h3>
+<div class="tablescroll">
+<table>
+  <tr><th>家庭</th><th>可接</th><th>空位</th><th>窗口期</th></tr>
+  <tr><td>果果妈妈（H02）</td><td>猫</td><td>2</td><td>至 2027-01-05</td></tr>
+  <tr><td>老周（H03）</td><td>犬</td><td>1</td><td>2027-01-03 至 01-20</td></tr>
+  <tr><td>圆圆奶奶（H01）</td><td>犬、猫</td><td>0（团子占用）</td><td>至 2027-01-10</td></tr>
+</table>
+</div>
+
+<h2 id="sec5">⑤ 为什么公开页不写电话</h2>
+<p>网上寻宠启事的习惯是把主人手机号印上去。这套工具反着做，理由写在下面，可直接用于写作素材：</p>
+<div class="tablescroll">
+<table>
+  <tr><th>常规做法</th><th>本工具做法</th></tr>
+  <tr><td>海报印主人手机号，甚至两个号码</td><td>公开页零联系人，只写"到社区办公室或找红马甲志愿者"</td></tr>
+  <tr><td>登记主人姓名、门牌、微信</td><td>只收"对待称呼 + 字母短码"（如乐乐爸爸 C105），拒收一切联系方式</td></tr>
+  <tr><td>线索电话谁都能打，骚扰与冒领难防</td><td>线索统一进社区台账，当面核对特征后才认领</td></tr>
+  <tr><td>寻回后旧启事一直贴在墙上</td><td>公约明确：寻回或接回后，把公开启事和交接卡收好或撕掉</td></tr>
+</table>
+</div>
+<p class="note">隐私门禁写在 <code>src/pet_lite/schema.py</code>：校验器直接拒收含手机号/地址/微信的字段。</p>
+
+<footer>
+  <p><b>打印三张纸</b>：装 Python 后在 pet-lite 目录运行 <code>python pet_lite.py build --today 2026-12-31</code>，打开 <code>out/</code> 下三个 HTML，Ctrl+P 打印。</p>
+  <p>改数据：<code>data/pet.json</code> · 看规则：<code>README.md</code> · 设计 token：<code>DESIGN.md</code> · 本页全部为虚构示例，不收集任何信息。</p>
+</footer>
+
+</div>
+<script>
+(function(){
+"use strict";
+var PETS = {
+  doudou:{
+    title:"寻狗启事", name:"豆豆", feat:"柯基 · 黄白 · 公",
+    when:"2026-12-29 晚上", where:"东门花坛附近",
+    key:"短腿长身，屁股有一块白色桃心毛；怕打雷，不咬人",
+    stage:"第 2 天 · 黄金 48 小时"
+  },
+  wangcai:{
+    title:"寻狗启事", name:"旺财", feat:"中华田园犬 · 黄 · 公",
+    when:"2026-12-26 白天", where:"3 号楼后面小花园",
+    key:"年纪大腿不好，走路慢；脖子挂犬牌",
+    stage:"第 5 天 · 3–7 天"
+  }
+};
+function dayDiff(fromStr, toStr){
+  var a = new Date(fromStr + "T00:00:00");
+  var b = new Date(toStr + "T00:00:00");
+  return Math.round((b - a) / 86400000);
+}
+function stageInfo(days){
+  if(days <= 2){
+    return {
+      name:"黄金 48 小时", cls:"gold",
+      head:"刚丢 " + days + " 天，48 小时内是黄金时间。",
+      acts:["今天补 3 个点位：单元门、电梯、快递柜，贴启事","顺口问一句保安和保洁，走失当天的踪迹他们最容易看到","见到别追，先拍照记位置，再告诉社区办公室"]
+    };
+  }
+  if(days <= 7){
+    return {
+      name:"3–7 天", cls:"mid",
+      head:"第 " + days + " 天，开始扩大张贴范围。",
+      acts:["把启事贴到快递柜、菜店和周边宠物店","晚上 8 点前后在小区里转一圈，边走边轻声喊名字","见到别追、别围、别喂，记位置拍照"]
+    };
+  }
+  return {
+    name:"超过 7 天", cls:"long",
+    head:"已 " + days + " 天，转向固定投喂点和监控线索。",
+    acts:["重点问投喂点、车库、绿化带和隔壁小区","请物业帮忙查公共监控，说清品种和毛色特征","启事换一张新的，别贴褪色的旧纸"]
+  };
+}
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function calc(){
+  var v = document.getElementById("lostDate").value;
+  var out = document.getElementById("calcOut");
+  if(!v){ out.innerHTML = '<p class="note">先选一个走失日期。</p>'; return; }
+  var today = new Date();
+  var t = today.getFullYear() + "-" + String(today.getMonth()+1).padStart(2,"0") + "-" + String(today.getDate()).padStart(2,"0");
+  var days = dayDiff(v, t);
+  if(days < 0){ out.innerHTML = '<p class="note">这个日期还没到，选一个过去的日期。</p>'; return; }
+  var s = stageInfo(days);
+  var lis = s.acts.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("");
+  out.innerHTML =
+    '<p class="stage-name">' + esc(s.name) + '<span class="stage-tag">走失第 ' + days + ' 天</span></p>' +
+    '<p>' + esc(s.head) + '</p><ul class="tight">' + lis + '</ul>';
+}
+document.getElementById("btnCalc").addEventListener("click", calc);
+document.getElementById("btnDemo").addEventListener("click", function(){
+  document.getElementById("lostDate").value = "2026-12-29";
+  calc();
+});
+document.getElementById("petPick").addEventListener("change", function(){
+  var p = PETS[this.value];
+  document.getElementById("pTitle").textContent = p.title;
+  document.getElementById("pName").textContent = p.name;
+  document.getElementById("pFeat").textContent = p.feat;
+  document.getElementById("pWhen").textContent = p.when;
+  document.getElementById("pWhere").textContent = p.where;
+  document.getElementById("pKey").textContent = p.key;
+  document.getElementById("pStage").textContent = p.stage;
+});
+})();
+</script>
+</body>
+</html>

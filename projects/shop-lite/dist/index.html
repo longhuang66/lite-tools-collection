@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>桥头老周百货 · shop-lite 网页版（离线单文件）</title>
+<style>
+/* ===== DESIGN.md token（唯一权威见 DESIGN.md） ===== */
+:root{
+  --ink:#1C2B36;      /* 主色：蓝黑墨 */
+  --stamp:#B42318;    /* 强调色：价签红章（error 级专用） */
+  --amber:#8A5A00;    /* 补货提醒 */
+  --paper:#FAF8F4;    /* 纸面 */
+  --paper-2:#F1EDE4;  /* 表头纸 / 按钮底 */
+  --line:#DCD5C7;     /* 细线 */
+  --ink-2:#57534E;    /* 次要文字（≥12px，对比 7.2:1） */
+  --r-card:6px; --r-input:4px;
+  --font:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);line-height:1.5;}
+.wrap{max-width:1080px;margin:0 auto;padding:16px;}
+h1{font-size:22px;margin:0;font-weight:800;}
+h2{font-size:17px;margin:22px 0 8px;padding-left:10px;border-left:4px solid var(--ink);font-weight:800;}
+p{margin:6px 0;}
+button{font-family:var(--font);font-size:14px;padding:7px 14px;border:2px solid var(--ink);border-radius:var(--r-card);background:var(--paper-2);color:var(--ink);cursor:pointer;font-weight:700;}
+button:hover{background:#E8E2D5;}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+.demo-tag{display:inline-block;font-size:12px;font-weight:700;color:var(--stamp);border:1px solid var(--stamp);border-radius:var(--r-input);padding:1px 7px;margin-left:8px;vertical-align:2px;background:transparent;}
+.muted{color:var(--ink-2);font-size:13px;}
+.small{color:var(--ink-2);font-size:12px;}
+
+/* ===== 导航 ===== */
+nav{display:flex;gap:6px;border-bottom:2px solid var(--ink);margin:16px 0 14px;flex-wrap:wrap;}
+nav button{border:2px solid transparent;border-bottom:none;background:transparent;border-radius:var(--r-card) var(--r-card) 0 0;font-weight:700;color:var(--ink-2);}
+nav button[aria-selected="true"]{color:var(--ink);border-color:var(--ink);background:transparent;border-bottom:2px solid var(--paper);margin-bottom:-2px;font-weight:800;}
+nav button:hover{background:var(--paper-2);}
+
+/* ===== 价签 ===== */
+.tag-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.tag{border:1px dashed var(--ink-2);border-radius:0;padding:12px 14px 8px;height:190px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;background:#fff;}
+.tname{font-size:24px;font-weight:800;line-height:1.2;}
+.tspec{font-size:15px;color:var(--ink-2);margin-top:2px;}
+.tprice{display:flex;align-items:baseline;gap:4px;margin:4px 0 2px;font-variant-numeric:tabular-nums;}
+.tprice .cur{font-size:26px;font-weight:800;}
+.tprice .num{font-size:46px;font-weight:900;letter-spacing:-1px;line-height:1;}
+.tprice .per{font-size:16px;font-weight:700;margin-left:2px;}
+.tdate{font-size:12px;color:var(--ink-2);}
+
+/* ===== 今日小结 ===== */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0 6px;}
+.kpi{border:1px solid var(--line);border-radius:var(--r-card);padding:12px 14px;background:#fff;}
+.kpi .k{font-size:13px;color:var(--ink-2);}
+.kpi .v{font-size:30px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums;}
+.kpi .s{font-size:12px;color:var(--ink-2);}
+.notice{border-radius:var(--r-card);padding:10px 12px;margin:10px 0;font-size:14px;font-weight:700;}
+.notice.error{color:var(--stamp);border:1px solid var(--stamp);background:#F7E7E4;}
+.notice.warn{color:var(--amber);border:1px solid var(--amber);background:#F5EEDC;}
+.notice.ok{color:var(--ink);border:1px solid var(--line);background:var(--paper-2);font-weight:400;}
+
+/* ===== 表格 ===== */
+.table-scroll{overflow-x:auto;}
+table{border-collapse:collapse;width:100%;background:#fff;}
+th,td{border:1px solid var(--line);padding:6px 8px;font-size:13px;text-align:left;white-space:nowrap;}
+th{background:var(--paper-2);font-weight:800;}
+td.num{text-align:right;font-variant-numeric:tabular-nums;}
+td.blank{min-width:56px;height:26px;background:repeating-linear-gradient(0deg,#fff,#fff 100%);}
+tr.low td{background:#F6EFD9;}
+tr.bad td{background:#F7E2DE;}
+td .flag-err{color:var(--stamp);font-weight:800;}
+td .flag-warn{color:var(--amber);font-weight:700;}
+
+/* ===== 编辑区 ===== */
+.editor-grid{display:grid;grid-template-columns:1fr;gap:10px;}
+.add-row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;}
+.add-row label{font-size:12px;color:var(--ink-2);display:block;margin-bottom:3px;}
+input,select{font-family:var(--font);font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:var(--r-input);background:#fff;color:var(--ink);max-width:100%;}
+input:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:1px;}
+input.invalid{border-color:var(--stamp);background:#F7E7E4;}
+.cell-input{width:76px;padding:4px 6px;font-size:13px;}
+.cell-input.text{width:104px;}
+.order-item{display:flex;gap:10px;align-items:baseline;padding:7px 4px;border-bottom:1px solid var(--line);flex-wrap:wrap;}
+.order-item .t{font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:13px;min-width:44px;}
+.order-item .amt{font-weight:800;font-variant-numeric:tabular-nums;margin-left:auto;}
+.order-item button{font-size:12px;padding:3px 9px;}
+details{margin-top:14px;}
+details summary{cursor:pointer;font-weight:800;}
+textarea{width:100%;min-height:140px;font-family:Consolas,Menlo,monospace;font-size:12px;border:1px solid var(--line);border-radius:var(--r-input);padding:8px;background:#fff;color:var(--ink);}
+.err-line{color:var(--stamp);font-weight:700;font-size:13px;min-height:18px;}
+footer{margin-top:26px;padding-top:12px;border-top:1px solid var(--line);}
+.toolbar{display:flex;gap:10px;align-items:center;margin:8px 0;flex-wrap:wrap;}
+[hidden]{display:none !important;}
+
+/* ===== 打印：只打当前页签 ===== */
+@media print{
+  nav,.no-print{display:none !important;}
+  body{background:#fff;}
+  .wrap{max-width:none;padding:0;}
+  .tag{height:65mm;break-inside:avoid;border-color:#8a8a8a;}
+  .tag-grid{gap:6px;}
+  .tprice .num{font-size:46px;}
+  table{font-size:12px;}
+}
+
+/* ===== 移动端断点 ===== */
+@media (max-width:720px){
+  .wrap{padding:12px;}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .tag-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .tag{padding:8px 10px 6px;height:160px;}
+  .tname{font-size:18px;}
+  .tprice .cur{font-size:18px;}
+  .tprice .num{font-size:34px;}
+  .tprice .per{font-size:12px;}
+  .tdate{font-size:12px;line-height:1.3;}
+  .kpi .v{font-size:24px;}
+  h1{font-size:19px;}
+}
+</style>
+</head>
+<body data-selftest="pending">
+<div class="wrap">
+  <header>
+    <h1><span id="shop-name">—</span><span class="demo-tag" title="店名、价格、库存均为虚构演示数据">示例数据 · 虚构</span></h1>
+    <p class="muted">shop-lite 网页版 · 离线单文件 · 双击即用 · 数据只存在本页，不联网、不上传　|　记账日：<span id="shop-date">—</span></p>
+  </header>
+
+  <nav role="tablist" aria-label="功能区">
+    <button type="button" role="tab" id="tab-tags" aria-selected="true" aria-controls="panel-tags">价签</button>
+    <button type="button" role="tab" id="tab-daily" aria-selected="false" aria-controls="panel-daily">今日小结</button>
+    <button type="button" role="tab" id="tab-edit" aria-selected="false" aria-controls="panel-edit">商品与流水</button>
+  </nav>
+
+  <!-- ======== 价签 ======== -->
+  <section id="panel-tags" role="tabpanel" aria-labelledby="tab-tags">
+    <div class="toolbar no-print">
+      <button type="button" id="btn-print-tags">打印价签（A4）</button>
+      <span class="muted">共 <span id="tag-count">0</span> 张，A4 每页 3 列，沿虚线剪开。价签四要素：品名、规格、单价、计价单位；调价当天换新签。</span>
+    </div>
+    <div class="tag-grid" id="tag-grid"></div>
+  </section>
+
+  <!-- ======== 今日小结 ======== -->
+  <section id="panel-daily" role="tabpanel" aria-labelledby="tab-daily" hidden>
+    <div class="toolbar no-print">
+      <button type="button" id="btn-print-daily">打印这一页</button>
+      <span class="muted">关店后 30 秒看完：赚没赚、卖得最好、要不要补货、账有没有对不上。</span>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <h2>卖得最好的 3 样</h2>
+    <ol id="top-list"></ol>
+    <h2>要补货（剩余 ≤ 预警线）</h2>
+    <div id="low-box"></div>
+    <h2>体检提醒</h2>
+    <div id="checks-box"></div>
+    <h2>盘点表（<span id="盘点日期">—</span>，实盘一列现场手写）</h2>
+    <div class="table-scroll" id="inventory-box"></div>
+  </section>
+
+  <!-- ======== 商品与流水 ======== -->
+  <section id="panel-edit" role="tabpanel" aria-labelledby="tab-edit" hidden>
+    <p class="muted">改价格、改库存、记一笔，下面两张页签和打印页会立即跟着变。数据只在本页内存里——<b>刷新会回到示例</b>，改完记得到底部导出 JSON 存档。</p>
+    <p class="err-line" id="editor-error" role="alert"></p>
+
+    <h2>商品（20 种，改完立即重算）</h2>
+    <div class="table-scroll" id="product-editor"></div>
+
+    <h2>记一笔（今天卖出的）</h2>
+    <form id="order-form" class="add-row no-print">
+      <div><label for="order-sku">商品</label><br><select id="order-sku"></select></div>
+      <div><label for="order-qty">数量</label><br><input id="order-qty" type="number" min="1" max="999" value="1" class="cell-input"></div>
+      <div><label for="order-time">时间（可空）</label><br><input id="order-time" type="time" class="cell-input"></div>
+      <button type="submit">记一笔</button>
+    </form>
+    <div id="orders-list"></div>
+
+    <details>
+      <summary>导出 / 备份当前数据（JSON，可存回 data/ 或 samples/ 再用 Python 重新生成）</summary>
+      <p class="small">点「生成 JSON」，全选复制，保存为 .json 文件即可。</p>
+      <p><button type="button" id="btn-export">生成 JSON</button> <button type="button" id="btn-reset">恢复示例数据</button></p>
+      <textarea id="export-box" readonly spellcheck="false" aria-label="导出数据"></textarea>
+    </details>
+  </section>
+
+  <footer>
+    <p class="small">shop-lite · 小店三件套（价签 / 库存 / 记账）网页版。店名「桥头老周百货」及全部商品、价格、库存、流水均为<b>虚构示例</b>，按真实小店的价与量拟制，仅用于演示，不代表任何真实店铺。价签格式请以当地市场监管要求为准（见 DISCLAIMER.md）。金额一律按「分」整数计算，与 Python 版（51 项测试）逐函数对齐。</p>
+  </footer>
+</div>
+
+<script id="app-data" type="application/json">
+{
+  "shop": {
+    "shop": "桥头老周百货",
+    "date": "2026-12-27",
+    "low_stock_default": 6,
+    "products": [
+      {"sku": "water550",  "name": "农夫山泉",  "spec": "550ml",   "unit": "瓶", "price": 2.0,  "cost": 1.2,  "stock": 36, "low_stock": 12},
+      {"sku": "cola500",   "name": "可口可乐",  "spec": "500ml",   "unit": "瓶", "price": 3.5,  "cost": 2.4,  "stock": 24, "low_stock": 10},
+      {"sku": "icetea500", "name": "冰红茶",    "spec": "500ml",   "unit": "瓶", "price": 3.5,  "cost": 2.2,  "stock": 18, "low_stock": 8},
+      {"sku": "milk250",   "name": "纯牛奶",    "spec": "250ml",   "unit": "盒", "price": 3.0,  "cost": 2.3,  "stock": 15, "low_stock": 6},
+      {"sku": "yogurt180", "name": "老酸奶",    "spec": "180g",    "unit": "盒", "price": 4.5,  "cost": 3.2,  "stock": 9,  "low_stock": 5},
+      {"sku": "egg500",    "name": "鸡蛋",      "spec": "500g",    "unit": "袋", "price": 5.9,  "cost": 4.9,  "stock": 10, "low_stock": 5},
+      {"sku": "toast400",  "name": "白吐司",    "spec": "400g",    "unit": "袋", "price": 8.0,  "cost": 5.5,  "stock": 6,  "low_stock": 4},
+      {"sku": "noodle117", "name": "红烧牛肉面","spec": "117g",    "unit": "袋", "price": 4.5,  "cost": 3.0,  "stock": 30, "low_stock": 12},
+      {"sku": "sausage",   "name": "火腿肠",    "spec": "40g",     "unit": "根", "price": 2.5,  "cost": 1.6,  "stock": 40, "low_stock": 15},
+      {"sku": "latiao",    "name": "辣条",      "spec": "106g",    "unit": "包", "price": 3.0,  "cost": 1.8,  "stock": 25, "low_stock": 10},
+      {"sku": "gummy120",  "name": "水果软糖",  "spec": "120g",    "unit": "袋", "price": 6.5,  "cost": 4.0,  "stock": 14, "low_stock": 6},
+      {"sku": "chips104",  "name": "薯片",      "spec": "104g",    "unit": "罐", "price": 7.5,  "cost": 5.0,  "stock": 18, "low_stock": 8},
+      {"sku": "tissue10",  "name": "卷纸",      "spec": "10卷",    "unit": "提", "price": 16.9, "cost": 12.5, "stock": 8,  "low_stock": 6},
+      {"sku": "dish1100",  "name": "洗洁精",    "spec": "1.1kg",   "unit": "瓶", "price": 9.9,  "cost": 6.8,  "stock": 12, "low_stock": 5},
+      {"sku": "wash1kg",   "name": "洗衣液",    "spec": "1kg",     "unit": "瓶", "price": 12.9, "cost": 9.0,  "stock": 12, "low_stock": 5},
+      {"sku": "tooth120",  "name": "牙膏",      "spec": "120g",    "unit": "支", "price": 8.9,  "cost": 5.5,  "stock": 16, "low_stock": 6},
+      {"sku": "batt4aa",   "name": "5号电池",   "spec": "4粒装",   "unit": "排", "price": 6.0,  "cost": 3.2,  "stock": 16, "low_stock": 6},
+      {"sku": "lighter",   "name": "打火机",    "spec": "50g",     "unit": "个", "price": 1.5,  "cost": 0.8,  "stock": 30, "low_stock": 10},
+      {"sku": "salt400",   "name": "食用盐",    "spec": "400g",    "unit": "袋", "price": 2.5,  "cost": 1.6,  "stock": 20, "low_stock": 6},
+      {"sku": "soy500",    "name": "生抽酱油",  "spec": "500ml",   "unit": "瓶", "price": 9.9,  "cost": 6.5,  "stock": 14, "low_stock": 6}
+    ]
+  },
+  "sales": {
+    "orders": [
+      {"date": "2026-12-27", "time": "07:12", "items": [{"sku": "water550", "qty": 2}, {"sku": "toast400", "qty": 1}]},
+      {"date": "2026-12-27", "time": "07:35", "items": [{"sku": "milk250", "qty": 2}, {"sku": "toast400", "qty": 1}]},
+      {"date": "2026-12-27", "time": "07:58", "items": [{"sku": "egg500", "qty": 1}, {"sku": "sausage", "qty": 2}]},
+      {"date": "2026-12-27", "time": "08:20", "items": [{"sku": "noodle117", "qty": 2}, {"sku": "sausage", "qty": 1}, {"sku": "water550", "qty": 1}]},
+      {"date": "2026-12-27", "time": "09:05", "items": [{"sku": "cola500", "qty": 1}, {"sku": "latiao", "qty": 1}, {"sku": "gummy120", "qty": 1}]},
+      {"date": "2026-12-27", "time": "09:40", "items": [{"sku": "yogurt180", "qty": 2}, {"sku": "lighter", "qty": 1}]},
+      {"date": "2026-12-27", "time": "11:15", "items": [{"sku": "noodle117", "qty": 1}, {"sku": "chips104", "qty": 1}, {"sku": "cola500", "qty": 1}]},
+      {"date": "2026-12-27", "time": "12:10", "items": [{"sku": "icetea500", "qty": 2}, {"sku": "noodle117", "qty": 1}]},
+      {"date": "2026-12-27", "time": "12:35", "items": [{"sku": "egg500", "qty": 2}, {"sku": "toast400", "qty": 1}]},
+      {"date": "2026-12-27", "time": "13:22", "items": [{"sku": "dish1100", "qty": 1}, {"sku": "tooth120", "qty": 1}]},
+      {"date": "2026-12-27", "time": "14:50", "items": [{"sku": "yogurt180", "qty": 1}, {"sku": "gummy120", "qty": 1}, {"sku": "tissue10", "qty": 1}]},
+      {"date": "2026-12-27", "time": "16:05", "items": [{"sku": "water550", "qty": 4}, {"sku": "icetea500", "qty": 1}]},
+      {"date": "2026-12-27", "time": "17:30", "items": [{"sku": "cola500", "qty": 2}, {"sku": "chips104", "qty": 1}, {"sku": "sausage", "qty": 2}]},
+      {"date": "2026-12-27", "time": "18:12", "items": [{"sku": "wash1kg", "qty": 1}, {"sku": "salt400", "qty": 2}, {"sku": "batt4aa", "qty": 1}]},
+      {"date": "2026-12-27", "time": "18:45", "items": [{"sku": "toast400", "qty": 2}, {"sku": "milk250", "qty": 1}]},
+      {"date": "2026-12-27", "time": "19:58", "items": [{"sku": "soy500", "qty": 1}, {"sku": "tissue10", "qty": 1}, {"sku": "water550", "qty": 1}]}
+    ]
+  }
+}
+</script>
+
+<script id="app-core">
+/* shop-lite 网页版核心计算 —— 与 src/shop_lite/money.py、calc.py 逐函数对齐。
+   本段无任何 DOM 依赖，可被 Node 单独 eval 做对齐测试（tests/webapp_align_node.js）。 */
+function toCents(v){
+  if (v === null || v === undefined || typeof v === "boolean") throw new Error("不是金额：" + v);
+  var s = String(v).trim();
+  if (!/^[-+]?\d+(\.\d+)?$/.test(s)) throw new Error("不是金额：" + s);
+  var neg = s.charAt(0) === "-";
+  if (s.charAt(0) === "-" || s.charAt(0) === "+") s = s.slice(1);
+  var p = s.split("."), ip = p[0], fp = p[1] || "";
+  var cents = parseInt(ip, 10) * 100 + parseInt((fp + "00").slice(0, 2), 10);
+  if (fp.length > 2 && parseInt(fp.charAt(2), 10) >= 5) cents += 1;  /* 四舍五入到分 */
+  return neg ? -cents : cents;
+}
+function yuan(c){
+  c = Math.round(Number(c));
+  var neg = c < 0;
+  var a = Math.abs(c);
+  var s = Math.floor(a / 100) + "." + String(a % 100).padStart(2, "0");
+  return neg ? "-" + s : s;
+}
+function fmtYuan(c){ return (c < 0 ? "-¥" : "¥") + yuan(Math.abs(Math.round(Number(c)))); }
+function pct(num, den){
+  if (!den) return "—";
+  var v = num / den * 100;
+  var sign = v < 0 ? "-" : "";
+  v = Math.abs(v);
+  return sign + (Math.round(v * 10) / 10).toFixed(1) + "%";
+}
+function summarize(shop, sales, dateArg){
+  var date = dateArg || shop.date;
+  var orders = (sales.orders || []).filter(function (o) { return o.date === date; });
+  var sold = {}, lines = 0;
+  orders.forEach(function (o) {
+    (o.items || []).forEach(function (it) {
+      sold[it.sku] = (sold[it.sku] || 0) + Number(it.qty);
+      lines++;
+    });
+  });
+  var defLow = shop.low_stock_default === undefined ? 6 : shop.low_stock_default;
+  var rows = [], revenue = 0, cost = 0, qty = 0;
+  (shop.products || []).forEach(function (p) {
+    var pc = toCents(p.price), cc = toCents(p.cost);
+    var s = sold[p.sku] || 0;
+    var stock = Number(p.stock);
+    var low = p.low_stock === undefined ? defLow : Number(p.low_stock);
+    var remaining = stock - s;
+    var flags = [];
+    if (pc <= cc) flags.push("卖亏");
+    if (remaining < 0) flags.push("卖超");
+    if (remaining <= low) flags.push("要补货");
+    rows.push({ sku: p.sku, name: p.name, spec: p.spec, unit: p.unit,
+      price_cents: pc, cost_cents: cc, stock: stock, low_stock: low,
+      sold: s, remaining: remaining, flags: flags });
+    revenue += pc * s; cost += cc * s; qty += s;
+  });
+  var profit = revenue - cost;
+  var top = rows.filter(function (r) { return r.sold > 0; }).sort(function (a, b) {
+    var ra = a.price_cents * a.sold, rb = b.price_cents * b.sold;
+    if (rb !== ra) return rb - ra;
+    if (b.sold !== a.sold) return b.sold - a.sold;
+    return a.sku < b.sku ? -1 : (a.sku > b.sku ? 1 : 0);
+  }).slice(0, 3);
+  var lowList = rows.filter(function (r) { return r.remaining <= r.low_stock; });
+  var checks = [];
+  rows.forEach(function (r) {
+    if (r.price_cents <= r.cost_cents)
+      checks.push({ level: "error", sku: r.sku, msg: r.name + "：售价 " + fmtYuan(r.price_cents) + " ≤ 进价 " + fmtYuan(r.cost_cents) + "，卖一单亏一单" });
+    if (r.remaining < 0)
+      checks.push({ level: "error", sku: r.sku, msg: r.name + "：原有 " + r.stock + "，卖出 " + r.sold + "，账上还剩 " + r.remaining + "（卖超了，核对一下）" });
+    else if (r.remaining <= r.low_stock)
+      checks.push({ level: "warn", sku: r.sku, msg: r.name + "：剩 " + r.remaining + " " + r.unit + "（预警线 " + r.low_stock + "），该补货了" });
+  });
+  return { date: date, orders: orders.length, lines: lines, qty: qty,
+    revenue_cents: revenue, cost_cents: cost, profit_cents: profit,
+    margin_pct: revenue ? pct(profit, revenue) : "—",
+    rows: rows, top: top, low_list: lowList, checks: checks,
+    errors: checks.filter(function (c) { return c.level === "error"; }),
+    warns: checks.filter(function (c) { return c.level === "warn"; }) };
+}
+</script>
+
+<script>
+/* ===== 渲染与交互（依赖 DOM；计算全部走上面 app-core 的对齐函数） ===== */
+(function () {
+  "use strict";
+  var APP_DATA = JSON.parse(document.getElementById("app-data").textContent);
+  var shop = JSON.parse(JSON.stringify(APP_DATA.shop));
+  var sales = JSON.parse(JSON.stringify(APP_DATA.sales));
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+  function flagsHtml(flags) {
+    if (!flags.length) return "";
+    return flags.map(function (f) {
+      var cls = (f === "卖亏" || f === "卖超") ? "flag-err" : "flag-warn";
+      return '<span class="' + cls + '">' + esc(f) + "</span>";
+    }).join("、");
+  }
+
+  /* ---- 价签 ---- */
+  function renderTags() {
+    $("shop-name").textContent = shop.shop;
+    $("shop-date").textContent = shop.date;
+    $("tag-count").textContent = shop.products.length;
+    $("tag-grid").innerHTML = shop.products.map(function (p) {
+      var num = fmtYuan(toCents(p.price)).slice(1);
+      return '<div class="tag">' +
+        '<div><div class="tname">' + esc(p.name) + '</div>' +
+        '<div class="tspec">规格 ' + esc(p.spec) + '</div></div>' +
+        '<div class="tprice"><span class="cur">¥</span><span class="num">' + esc(num) + '</span>' +
+        '<span class="per">元/' + esc(p.unit) + '</span></div>' +
+        '<div class="tdate">' + esc(shop.date) + ' 印 · 货签对位，调价必换</div>' +
+        '</div>';
+    }).join("");
+  }
+
+  /* ---- 今日小结 ---- */
+  function renderDaily(s) {
+    $("kpis").innerHTML =
+      '<div class="kpi"><div class="k">今日营业额</div><div class="v">' + fmtYuan(s.revenue_cents) + '</div><div class="s">' + s.orders + ' 笔 · ' + s.qty + ' 件</div></div>' +
+      '<div class="kpi"><div class="k">今日毛利</div><div class="v">' + fmtYuan(s.profit_cents) + '</div><div class="s">成本 ' + fmtYuan(s.cost_cents) + '</div></div>' +
+      '<div class="kpi"><div class="k">毛利率</div><div class="v">' + esc(s.margin_pct) + '</div><div class="s">毛利 ÷ 营业额</div></div>' +
+      '<div class="kpi"><div class="k">要补货</div><div class="v">' + s.low_list.length + '</div><div class="s">剩 ≤ 预警线</div></div>';
+
+    $("top-list").innerHTML = s.top.length
+      ? s.top.map(function (r) {
+          return "<li>" + esc(r.name) + "（" + esc(r.spec) + "）卖出 " + r.sold + " " + esc(r.unit) + "，收 " + fmtYuan(r.revenue_cents || r.price_cents * r.sold) + "</li>";
+        }).join("")
+      : '<li class="small" style="list-style:none;margin-left:-20px;">今天还没有销售记录。</li>';
+
+    $("low-box").innerHTML = s.low_list.length
+      ? '<div class="table-scroll"><table><tr><th>品名</th><th>规格</th><th>还剩</th><th>预警线</th><th>单位</th><th>补多少（手写）</th></tr>' +
+        s.low_list.map(function (r) {
+          return '<tr class="low"><td>' + esc(r.name) + '</td><td>' + esc(r.spec) + '</td><td>' + r.remaining + ' ' + esc(r.unit) + '</td><td>' + r.low_stock + ' ' + esc(r.unit) + '</td><td>' + esc(r.unit) + '</td><td class="blank"></td></tr>';
+        }).join("") + "</table></div>"
+      : '<p class="small">今天没有要补的。</p>';
+
+    $("checks-box").innerHTML = s.checks.length
+      ? (s.errors.length
+          ? '<div class="notice error">发现 ' + s.errors.length + ' 个错误级异常，先核对再关店：</div>'
+          : "") +
+        '<ul style="margin:8px 0;padding-left:20px;">' +
+        s.checks.map(function (c) {
+          return '<li style="' + (c.level === "error" ? "color:var(--stamp);font-weight:800;" : "color:var(--amber);font-weight:700;") + '">' +
+            (c.level === "error" ? "错误 · " : "提醒 · ") + esc(c.msg) + "</li>";
+        }).join("") + "</ul>"
+      : '<div class="notice ok">没有错误级异常：没有卖亏（售价 ≤ 进价），没有卖超（卖出 &gt; 库存）。</div>';
+
+    $("盘点日期").textContent = s.date;
+    $("inventory-box").innerHTML =
+      "<table><tr><th>品名</th><th>规格</th><th>售价</th><th>进价</th><th>原有</th><th>卖出</th><th>还剩</th><th>单位</th><th>实盘</th><th>备注</th></tr>" +
+      s.rows.map(function (r) {
+        var cls = (r.remaining < 0 || r.price_cents <= r.cost_cents) ? ' class="bad"' : (r.remaining <= r.low_stock ? ' class="low"' : "");
+        return "<tr" + cls + '><td>' + esc(r.name) + '</td><td>' + esc(r.spec) + '</td>' +
+          '<td class="num">' + yuan(r.price_cents) + '</td><td class="num">' + yuan(r.cost_cents) + '</td>' +
+          '<td class="num">' + r.stock + '</td><td class="num">' + r.sold + '</td><td class="num">' + r.remaining + '</td>' +
+          '<td>' + esc(r.unit) + '</td><td class="blank"></td><td>' + flagsHtml(r.flags) + "</td></tr>";
+      }).join("") + "</table>";
+  }
+
+  /* ---- 商品编辑 ---- */
+  function renderProductEditor() {
+    var head = "<table><tr><th>品名</th><th>规格</th><th>单位</th><th>售价</th><th>进价</th><th>库存</th><th>预警线</th></tr>";
+    var rows = shop.products.map(function (p, i) {
+      return "<tr><td><input class=\"cell-input text\" data-i=\"" + i + '" data-f="name" value="' + esc(p.name) + '" aria-label="品名"></td>' +
+        '<td><input class="cell-input text" data-i="' + i + '" data-f="spec" value="' + esc(p.spec) + '" aria-label="规格"></td>' +
+        '<td><input class="cell-input" data-i="' + i + '" data-f="unit" value="' + esc(p.unit) + '" aria-label="单位" size="4"></td>' +
+        '<td><input class="cell-input num" data-i="' + i + '" data-f="price" type="number" step="0.01" min="0.01" value="' + esc(p.price) + '" aria-label="售价"></td>' +
+        '<td><input class="cell-input num" data-i="' + i + '" data-f="cost" type="number" step="0.01" min="0" value="' + esc(p.cost) + '" aria-label="进价"></td>' +
+        '<td><input class="cell-input num" data-i="' + i + '" data-f="stock" type="number" step="1" min="0" value="' + esc(p.stock) + '" aria-label="库存"></td>' +
+        '<td><input class="cell-input num" data-i="' + i + '" data-f="low_stock" type="number" step="1" min="0" value="' + esc(p.low_stock) + '" aria-label="预警线"></td></tr>';
+    }).join("");
+    $("product-editor").innerHTML = head + rows + "</table>";
+  }
+
+  function setEditorError(msg) {
+    var el = $("editor-error");
+    el.textContent = msg || "";
+    if (msg) { setTimeout(function () { if (el.textContent === msg) el.textContent = ""; }, 6000); }
+  }
+
+  function bindProductEditor() {
+    $("product-editor").addEventListener("change", function (ev) {
+      var t = ev.target;
+      if (!t.dataset || t.dataset.i === undefined) return;
+      var i = Number(t.dataset.i), f = t.dataset.f;
+      var old = shop.products[i][f];
+      var v = t.value;
+      var ok = true;
+      if (f === "price" || f === "cost" || f === "stock" || f === "low_stock") {
+        var n = Number(v);
+        if (f === "price") ok = Number.isFinite(n) && n > 0;
+        else if (f === "cost") ok = Number.isFinite(n) && n >= 0;
+        else ok = Number.isInteger(n) && n >= 0;
+        if (ok) shop.products[i][f] = (f === "stock" || f === "low_stock") ? n : v;
+      } else {
+        ok = String(v).trim().length >= 1 && String(v).trim().length <= 12;
+        if (ok) shop.products[i][f] = String(v).trim();
+      }
+      if (!ok) {
+        t.value = old;
+        t.classList.add("invalid");
+        setTimeout(function () { t.classList.remove("invalid"); }, 2500);
+        setEditorError(f === "price" ? "售价必须大于 0（已恢复原值）" :
+          f === "cost" ? "进价不能为负（已恢复原值）" :
+          f === "stock" || f === "low_stock" ? "库存/预警线要是不小于 0 的整数（已恢复原值）" :
+          "品名/规格/单位要 1–12 个字，不能为空（已恢复原值）");
+        return;
+      }
+      renderAll();
+    });
+  }
+
+  /* ---- 记一笔 + 流水 ---- */
+  function renderSkuOptions() {
+    $("order-sku").innerHTML = shop.products.map(function (p) {
+      return '<option value="' + esc(p.sku) + '">' + esc(p.name) + "（" + esc(p.spec) + " · " + fmtYuan(toCents(p.price)) + "/" + esc(p.unit) + "）</option>";
+    }).join("");
+  }
+
+  function todayOrders() { return sales.orders.filter(function (o) { return o.date === shop.date; }); }
+
+  function renderOrdersList() {
+    var list = todayOrders();
+    $("orders-list").innerHTML = list.length
+      ? '<p class="muted">今天已有 ' + list.length + ' 笔流水（点「删」撤销记错的）：</p>' +
+        list.map(function (o, idx) {
+          var amt = o.items.reduce(function (sum, it) {
+            var p = shop.products.filter(function (x) { return x.sku === it.sku; })[0];
+            return p ? sum + toCents(p.price) * it.qty : sum;
+          }, 0);
+          var detail = o.items.map(function (it) {
+            var p = shop.products.filter(function (x) { return x.sku === it.sku; })[0];
+            return (p ? p.name : it.sku) + "×" + it.qty;
+          }).join(" + ");
+          var realIdx = sales.orders.indexOf(o);
+          return '<div class="order-item"><span class="t">' + esc(o.time || "--:--") + '</span><span>' + esc(detail) + '</span><span class="amt">' + fmtYuan(amt) + '</span><button type="button" data-idx="' + realIdx + '" aria-label="删除这笔流水">删</button></div>';
+        }).join("")
+      : '<p class="small">今天还没有流水。用上面「记一笔」添加，或在 Python 版改 data/sales.json。</p>';
+  }
+
+  function bindOrders() {
+    $("order-form").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var sku = $("order-sku").value;
+      var qty = Math.floor(Number($("order-qty").value));
+      var time = $("order-time").value.trim();
+      if (!Number.isInteger(qty) || qty < 1) { setEditorError("数量至少 1 件"); return; }
+      if (!shop.products.some(function (p) { return p.sku === sku; })) { setEditorError("商品不存在"); return; }
+      sales.orders.push({ date: shop.date, time: time || undefined, items: [{ sku: sku, qty: qty }] });
+      renderAll();
+    });
+    $("orders-list").addEventListener("click", function (ev) {
+      var idx = ev.target && ev.target.dataset ? ev.target.dataset.idx : undefined;
+      if (idx === undefined) return;
+      sales.orders.splice(Number(idx), 1);
+      renderAll();
+    });
+  }
+
+  /* ---- 导出 / 重置 ---- */
+  function bindExport() {
+    $("btn-export").addEventListener("click", function () {
+      $("export-box").value = JSON.stringify({ shop: shop, sales: sales }, null, 2);
+      $("export-box").focus();
+      $("export-box").select();
+    });
+    $("btn-reset").addEventListener("click", function () {
+      shop = JSON.parse(JSON.stringify(APP_DATA.shop));
+      sales = JSON.parse(JSON.stringify(APP_DATA.sales));
+      renderAll();
+    });
+  }
+
+  /* ---- 页签切换（带 hash 路由：#tags / #daily / #edit，刷新和分享都直达） ---- */
+  function bindTabs() {
+    var tabs = [["tab-tags", "panel-tags"], ["tab-daily", "panel-daily"], ["tab-edit", "panel-edit"]];
+    var hashOf = { "tab-tags": "tags", "tab-daily": "daily", "tab-edit": "edit" };
+    function select(tabId, skipHash) {
+      tabs.forEach(function (pair) {
+        var on = pair[0] === tabId;
+        $(pair[0]).setAttribute("aria-selected", on ? "true" : "false");
+        $(pair[1]).hidden = !on;
+      });
+      if (!skipHash && hashOf[tabId]) {
+        try { history.replaceState(null, "", "#" + hashOf[tabId]); } catch (e) { /* file:// 下忽略 */ }
+      }
+    }
+    tabs.forEach(function (pair) { $(pair[0]).addEventListener("click", function () { select(pair[0]); }); });
+    var initial = (location.hash || "").replace("#", "");
+    var initialTab = { tags: "tab-tags", daily: "tab-daily", edit: "tab-edit" }[initial];
+    if (initialTab) select(initialTab, true);
+  }
+
+  function renderAll() {
+    var s = summarize(shop, sales);
+    renderTags();
+    renderDaily(s);
+    renderSkuOptions();
+    renderOrdersList();
+  }
+
+  $("btn-print-tags").addEventListener("click", function () { window.print(); });
+  $("btn-print-daily").addEventListener("click", function () { window.print(); });
+
+  renderProductEditor();
+  bindProductEditor();
+  bindOrders();
+  bindExport();
+  bindTabs();
+  renderAll();
+
+  /* 自检标记：无 JS 报错即 ok（供无头浏览器检查） */
+  document.body.setAttribute("data-selftest", "ok");
+
+  /* 横向溢出自检：视口内最右元素写进 body 属性（供无头检查与测试断言） */
+  function reportOverflow() {
+    try {
+      var vw = document.documentElement.clientWidth;
+      var sw = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
+      document.body.setAttribute("data-vw", String(vw));
+      document.body.setAttribute("data-iw", String(window.innerWidth));
+      document.body.setAttribute("data-dpr", String(window.devicePixelRatio));
+      document.body.setAttribute("data-scroll-w", String(sw));
+      document.body.setAttribute("data-overflow", sw > vw + 1 ? "yes" : "no");
+      var worst = null, worstRight = vw + 1;
+      document.querySelectorAll("body *").forEach(function (el) {
+        if (el.closest("section[hidden]")) return;
+        var r = el.getBoundingClientRect();
+        if (r.right > worstRight) { worstRight = r.right; worst = el; }
+      });
+      if (worst) {
+        var cls = (typeof worst.className === "string" && worst.className)
+          ? "." + worst.className.trim().split(/\s+/).join(".") : "";
+        document.body.setAttribute("data-overflow-src",
+          worst.tagName.toLowerCase() + (worst.id ? "#" + worst.id : "") + cls + "@" + Math.round(worstRight));
+      } else {
+        document.body.setAttribute("data-overflow-src", "none");
+      }
+    } catch (e) { /* 自检自身出错不影响页面 */ }
+  }
+  reportOverflow();
+  window.addEventListener("load", reportOverflow);
+})();
+window.addEventListener("error", function (e) {
+  document.body.setAttribute("data-selftest", "error");
+  document.body.setAttribute("data-selftest-msg", (e && e.message) || "unknown error");
+});
+</script>
+</body>
+</html>

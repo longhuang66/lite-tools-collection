@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta name="referrer" content="no-referrer">
+<title>共享花园认领与浇水轮值 · 网页版总览（虚构样例）</title>
+<style>
+:root{
+  --paper:#F1F4EE; --card:#FFFFFF;
+  --ink-strong:#17201A; --ink:#374151; --ink-2:#4B5563;
+  --green:#2F6B3A; --green-deep:#14532D; --green-bg:#E7F3EA; --claim-bg:#E7F6EC;
+  --amber:#9A6700; --amber-ink:#7C4A03; --amber-bg:#FFFBEb;
+  --stone:#57534E; --stone-bg:#F5F5F4;
+  --line:#94A3B8; --line-strong:#64748B;
+  --warn:#5C3B00; --warn-bg:#FFF1C2;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{margin:0;background:var(--paper);color:var(--ink-strong);
+  font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;
+  font-size:17px;line-height:1.7;}
+.wrap{max-width:1040px;margin:0 auto;padding:22px 18px 34px;}
+.banner{background:var(--warn-bg);color:var(--warn);border:3px solid var(--amber);
+  padding:10px 14px;font-weight:800;margin:0 0 16px;}
+.eyebrow{margin:0 0 4px;color:var(--green);font-weight:800;letter-spacing:.08em;font-size:15px;}
+h1{margin:0 0 6px;font-size:31px;line-height:1.25;}
+h1 small{font-size:16px;font-weight:700;color:var(--ink-2);margin-left:8px;}
+.who{margin:0 0 2px;font-weight:700;}
+.who .date{font-weight:500;margin-left:12px;}
+.lede{margin:6px 0 0;color:var(--ink);}
+h2{font-size:21px;line-height:1.3;margin:26px 0 10px;padding-left:10px;
+  border-left:7px solid var(--green);break-after:avoid;}
+h3{font-size:17px;margin:14px 0 6px;}
+.note-s{font-size:14px;color:var(--ink-2);margin:2px 0 8px;}
+.src{font-size:13px;color:var(--ink-2);margin:6px 0 0;}
+.src b{color:var(--green-deep);}
+.rule-line{border:0;border-top:1px solid var(--line);margin:26px 0 0;}
+/* 统计卡 */
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:14px 0 4px;}
+.stat{background:var(--card);border:1px solid var(--line-strong);border-radius:8px;padding:10px 12px;}
+.stat .n{font-family:Consolas,"Courier New",monospace;font-size:26px;font-weight:900;line-height:1.2;}
+.stat .t{font-size:13px;color:var(--ink-2);font-weight:700;}
+/* 表格 */
+.scroll{overflow-x:auto;margin:8px 0 4px;}
+table{width:100%;border-collapse:collapse;background:var(--card);min-width:640px;}
+th,td{border:1px solid var(--line-strong);padding:7px 10px;text-align:left;vertical-align:top;}
+th{background:var(--green-bg);font-weight:800;white-space:nowrap;}
+td.mono{font-family:Consolas,"Courier New",monospace;white-space:nowrap;}
+td.strong{font-weight:800;}
+.empty{color:var(--ink);font-weight:500;}
+/* 徽章 */
+.badge{display:inline-block;padding:0 8px;border-radius:4px;border:2px solid var(--line-strong);
+  font-weight:800;white-space:nowrap;font-size:14px;line-height:1.5;}
+.badge.claimed{border-color:#166534;color:var(--green-deep);background:var(--claim-bg);}
+.badge.unclaimed{border-color:var(--amber);color:var(--amber-ink);background:var(--amber-bg);}
+.badge.fallow{border-color:var(--stone);color:#292524;background:var(--stone-bg);}
+/* 模拟器 */
+.sim{background:var(--card);border:2px solid var(--line-strong);border-radius:8px;padding:14px 16px;margin:10px 0;}
+.sim-row{margin:8px 0;}
+.sim-row label{font-weight:800;margin-right:8px;}
+.sim-row select,.sim-row input[type=date]{font-family:inherit;font-size:16px;padding:4px 8px;
+  border:1px solid var(--line-strong);border-radius:4px;background:var(--card);color:var(--ink-strong);}
+.days label{font-weight:500;margin-right:14px;white-space:nowrap;}
+.days input{margin-right:4px;}
+.sim-out{border-top:1px dashed var(--line);margin-top:12px;padding-top:10px;}
+.sim-out p{margin:4px 0;}
+.verdict{font-weight:900;}
+.verdict.ok{color:var(--green-deep);}
+.verdict.no{color:var(--amber-ink);}
+#sim-days span{display:block;padding:2px 0;}
+.mono{font-family:Consolas,"Courier New",monospace;}
+/* 认领牌 */
+.tags{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;}
+.tag-card{border:3px dashed var(--green);border-radius:10px;padding:12px 14px 10px;background:var(--card);}
+.tag-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap;}
+.tag-garden{margin:0;font-size:13px;color:var(--green);font-weight:800;}
+.tag-no{margin:0 0 2px;font-size:28px;font-weight:900;letter-spacing:.04em;line-height:1.2;}
+.tag-crop{margin:0 0 5px;font-size:34px;font-weight:900;line-height:1.2;}
+.tag-line{margin:2px 0;font-size:15px;}
+.tag-line b{color:var(--green-deep);}
+.tag-note{margin:4px 0 0;font-size:14px;color:var(--ink);}
+.tag-foot{margin:6px 0 0;border-top:1px dashed var(--line);padding-top:4px;font-size:12px;color:var(--ink-2);}
+/* 公约 */
+.rules-box{background:var(--card);border:3px solid var(--green);border-radius:8px;padding:10px 14px;margin:10px 0;}
+.rules-box ol{margin:4px 0 0;padding-left:1.5em;}
+.rules-box li{padding:3px 0;}
+.privacy-box{border:2px solid var(--line-strong);background:var(--card);border-radius:8px;padding:10px 14px;margin:10px 0;}
+.steps{background:var(--card);border:1px solid var(--line-strong);border-radius:8px;padding:10px 14px;margin:10px 0;}
+.steps ol{margin:4px 0 0;padding-left:1.5em;}
+.steps code{font-family:Consolas,"Courier New",monospace;background:var(--green-bg);padding:0 4px;border-radius:3px;}
+.footer{margin-top:24px;border-top:4px solid var(--green);padding-top:10px;}
+.disclaimer{border:2px solid var(--line-strong);background:var(--card);padding:8px 11px;font-size:14px;color:#1F2937;}
+.footnote{margin:7px 0 0;font-size:13px;color:var(--ink);}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px;}
+@media (max-width:720px){
+  .wrap{padding:16px 12px 24px;}
+  h1{font-size:24px;}
+  .stats{grid-template-columns:repeat(3,1fr);}
+  .tags{grid-template-columns:1fr;}
+  .sim-row select,.sim-row input[type=date]{max-width:100%;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="banner" role="note">虚构样例 · 「青禾社区共享花园」、地块 A-01～C-03、认领人与种植日期全部虚构，仅演示排版与计算口径；装自己的事请改 data/garden.json。</div>
+
+<header>
+  <p class="eyebrow">共享花园 · 网页版总览（第 12 轮补）</p>
+  <h1>共享花园认领与浇水轮值<small>garden-lite</small></h1>
+  <p class="who">青禾社区共享花园（虚构）<span class="date">基准日：2026-12-31 周四</span></p>
+  <p class="lede">地块认领牌 + 每周浇水排班 + 认领公约的本地底稿：谁的地、哪天浇、上限几块，一眼看清。本页断网可用，无脚本外链，数据不上传。</p>
+</header>
+
+<h2>一、地块总账（6 项计数）</h2>
+<div class="stats">
+  <div class="stat"><div class="n">8</div><div class="t">地块总数</div></div>
+  <div class="stat"><div class="n">6</div><div class="t">已认领</div></div>
+  <div class="stat"><div class="n">1</div><div class="t">待认领（C-03）</div></div>
+  <div class="stat"><div class="n">1</div><div class="t">休耕（A-03）</div></div>
+  <div class="stat"><div class="n">12</div><div class="t">每周浇水任务</div></div>
+  <div class="stat"><div class="n">2</div><div class="t">达上限人数</div></div>
+</div>
+<p class="src">口径：<b>src/garden_lite/calc.py · build_garden</b>，与 <span class="mono">python garden_lite.py check --today 2026-12-31</span> 实跑一致。</p>
+
+<h2>二、本周浇水排班（按天看）</h2>
+<p class="note-s">下雨不浇；土干再浇；拿不准问邻居或网格员。周日没有固定任务。</p>
+<div class="scroll">
+<table>
+<colgroup><col style="width:12%"><col style="width:62%"><col style="width:10%"><col style="width:16%"></colgroup>
+<thead><tr><th>星期</th><th>今天要浇的地</th><th>次数</th><th>代浇签名</th></tr></thead>
+<tbody>
+<tr><td class="strong">周一</td><td>A-01 小番茄 — 王阿姨（A012）<br>B-01 辣椒 — 陈叔（A023）</td><td class="mono">2</td><td></td></tr>
+<tr><td class="strong">周二</td><td>A-02 生菜 — 李伯（A007）<br>C-01 萝卜 — 王阿姨（A012）</td><td class="mono">2</td><td></td></tr>
+<tr><td class="strong">周三</td><td>B-02 薄荷 — 张叔（A031）<br>C-02 香菜 — 陈叔（A023）</td><td class="mono">2</td><td></td></tr>
+<tr><td class="strong">周四</td><td>A-01 小番茄 — 王阿姨（A012）<br>B-01 辣椒 — 陈叔（A023）</td><td class="mono">2</td><td></td></tr>
+<tr><td class="strong">周五</td><td>A-02 生菜 — 李伯（A007）<br>C-01 萝卜 — 王阿姨（A012）</td><td class="mono">2</td><td></td></tr>
+<tr><td class="strong">周六</td><td>B-02 薄荷 — 张叔（A031）<br>C-02 香菜 — 陈叔（A023）</td><td class="mono">2</td><td></td></tr>
+<tr><td class="strong">周日</td><td class="empty">今天没有固定浇水任务（按天气和土壤情况决定）</td><td class="mono">0</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p class="src">口径：<b>calc.py · by_day</b>：周一…周日各一组，只收「已认领且浇水日含该天」的地块，按地块号排序。</p>
+
+<h2>三、认领模拟器：C-03 谁能接手？</h2>
+<p class="note-s">选人 → 勾浇水日 → 即时出判定。上限、按日分组、已种天数三条口径与 Python 完全一致，不是另写的一套。</p>
+<div class="sim">
+  <div class="sim-row">
+    <label for="sim-person">想认领的人：</label>
+    <select id="sim-person">
+      <option value="r1">王阿姨（A012）· 现在 2 块</option>
+      <option value="r2">李伯（A007）· 现在 1 块</option>
+      <option value="r3">陈叔（A023）· 现在 2 块</option>
+      <option value="r4">张叔（A031）· 现在 1 块</option>
+      <option value="r5" selected>小周（A018）· 现在 0 块</option>
+    </select>
+  </div>
+  <div class="sim-row days">
+    <label>浇水日（可多选）：</label>
+    <label><input type="checkbox" id="sim-d0" value="周一" checked>周一</label>
+    <label><input type="checkbox" id="sim-d1" value="周二">周二</label>
+    <label><input type="checkbox" id="sim-d2" value="周三">周三</label>
+    <label><input type="checkbox" id="sim-d3" value="周四" checked>周四</label>
+    <label><input type="checkbox" id="sim-d4" value="周五">周五</label>
+    <label><input type="checkbox" id="sim-d5" value="周六">周六</label>
+    <label><input type="checkbox" id="sim-d6" value="周日">周日</label>
+  </div>
+  <div class="sim-row">
+    <label for="sim-planted">种下日期：</label>
+    <input type="date" id="sim-planted" value="2026-12-31" min="2020-01-01" max="2027-12-31">
+    <span class="note-s" style="display:inline">（基准日固定 2026-12-31，改日期看「已种天数」怎么变）</span>
+  </div>
+  <div class="sim-out">
+    <p id="sim-now"></p>
+    <p class="verdict" id="sim-verdict"></p>
+    <p id="sim-week"></p>
+    <p id="sim-days"></p>
+    <p id="sim-growing"></p>
+  </div>
+</div>
+<p class="src">口径：<b>calc.py · max_plots_per_gardener / by_day / growing_days</b>：已认领块数 ≥ 上限 2 即校验失败；已种天数 = max(0, 基准日 − 种下日)。</p>
+
+<h2>四、按人看：谁负责哪几块、每周浇几次</h2>
+<div class="scroll">
+<table>
+<colgroup><col style="width:22%"><col style="width:18%"><col style="width:36%"><col style="width:24%"></colgroup>
+<thead><tr><th>认领人</th><th>短码</th><th>负责地块</th><th>每周浇水</th></tr></thead>
+<tbody>
+<tr><td class="strong">王阿姨</td><td class="mono">A012</td><td>A-01 小番茄、C-01 萝卜</td><td class="mono strong">4 次（已达上限）</td></tr>
+<tr><td class="strong">陈叔</td><td class="mono">A023</td><td>B-01 辣椒、C-02 香菜</td><td class="mono strong">4 次（已达上限）</td></tr>
+<tr><td class="strong">李伯</td><td class="mono">A007</td><td>A-02 生菜</td><td class="mono">2 次</td></tr>
+<tr><td class="strong">张叔</td><td class="mono">A031</td><td>B-02 薄荷</td><td class="mono">2 次</td></tr>
+<tr><td class="strong">小周</td><td class="mono">A018</td><td>暂未认领</td><td class="mono">0 次</td></tr>
+</tbody>
+</table>
+</div>
+<p class="src">口径：<b>calc.py · by_gardener</b>：按（块数降序、次数降序、短码升序）排；块数 ≥ 2 标「已达上限」。</p>
+
+<h2>五、认领牌长这样（打印页复刻）</h2>
+<p class="note-s">沿虚线剪开塑封插地边；待认领/休耕也有牌，不会出现"这块是谁的都没人知道"。</p>
+<div class="tags">
+  <article class="tag-card">
+    <div class="tag-top"><p class="tag-garden">青禾社区共享花园（虚构）</p><span class="badge claimed">已认领</span></div>
+    <p class="tag-no">A-01</p>
+    <p class="tag-crop">小番茄</p>
+    <p class="tag-line">认领人：<b>王阿姨（A012）</b></p>
+    <p class="tag-line">浇水日：<b>周一、周四</b></p>
+    <p class="tag-line">种下：2026-11-20（已 41 天）</p>
+    <p class="tag-note">提示：已搭竹架，注意绑蔓</p>
+    <p class="tag-foot">请勿踩踏邻地 · 垃圾随手带走 · 宠物不进入种植区</p>
+  </article>
+  <article class="tag-card">
+    <div class="tag-top"><p class="tag-garden">青禾社区共享花园（虚构）</p><span class="badge unclaimed">待认领</span></div>
+    <p class="tag-no">C-03</p>
+    <p class="tag-crop">待定</p>
+    <p class="tag-line"><b>待认领 · 到社区服务站登记</b></p>
+    <p class="tag-line">认领后写上：姓名 / 短码 / 浇水日</p>
+    <p class="tag-note">提示：阳光好，适合新手</p>
+    <p class="tag-foot">请勿踩踏邻地 · 垃圾随手带走 · 宠物不进入种植区</p>
+  </article>
+</div>
+<p class="src">样例：<b>out/plot_tags.html</b> 共 8 张；休耕牌（A-03）写「休耕中 · 暂不认领」。</p>
+
+<h2>六、公约摘要（贴公告栏的那张）</h2>
+<div class="rules-box">
+  <h3 style="margin-top:0">怎么认领 / 怎么退出</h3>
+  <p style="margin:2px 0"><strong>到社区服务站前台登记，或找网格员代办；不用手机也能办。每人最多认领 2 块。</strong></p>
+  <p style="margin:2px 0 8px">开放时间：每天 8:00–19:00 开放；浇水请避开午休和夜间 ｜ 地点：3 号楼南侧围栏内 · 共享花园</p>
+  <p class="note-s" style="margin:0 0 2px">现在可以认领：<span class="badge unclaimed">待认领</span> C-03 · 待定（阳光好，适合新手）；已认领 6 块，休耕 1 块。</p>
+</div>
+<div class="rules-box">
+  <h3 style="margin-top:0">花园公约（居民议事会通过后公示）</h3>
+  <ol style="padding-left:1.5em;margin:4px 0 0">
+    <li>一块地一名责任人：已认领地块插认领牌，写清作物、认领人和浇水日。</li>
+    <li>每人最多认领 2 块；长期不来打理、地块荒废的，经议事会评议后流转给排队居民。</li>
+    <li>只能种花草、蔬果等低矮植物；不种高大遮阴树木，不搭永久建筑，不私移花箱。</li>
+    <li>浇水看天气：下雨不浇；拿不准就问有经验的邻居或网格员。</li>
+    <li>垃圾随手带走，宠物不进入种植区；收获可分享，不对外售卖。</li>
+    <li>退出或换人：到社区服务站登记，或找网格员代办；不用手机也能办。</li>
+  </ol>
+</div>
+<div class="privacy-box">
+  <h3 style="margin-top:0">隐私边界（和打印页一致）</h3>
+  <p style="margin:2px 0">公约海报<b>只列称呼、不列短码</b>；认领牌与排班表带短码，仅用于现场核对。不收手机号、邮箱——数据里出现 7 位以上连续数字或 @，Python 校验层直接拒绝。所有数据只在本机，不上传。</p>
+</div>
+
+<h2>七、口径与边界</h2>
+<div class="steps">
+  <ol>
+    <li><b>不算收成、不碰钱</b>：不做产权、押金、积分、处罚；只出认领牌、排班与公约底稿。</li>
+    <li><b>上限是自设的</b>：每人 2 块（<span class="mono">max_plots_per_gardener</span> 可配），不是法规；荒废流转由议事会评议。</li>
+    <li><b>浇水只写常识</b>：下雨不浇、土干再浇、浇透不积水；不替代园艺师/农技指导，不写农药。</li>
+    <li><b>时间基准只有一个</b>：<span class="mono">--today</span> 参数；已种天数 = max(0, 基准日 − 种下日)，未来日期记 0。</li>
+    <li><b>三张打印页全离线</b>：无脚本、无外链、CSP <span class="mono">default-src 'none'</span>、全量转义；本页同样零外链。</li>
+  </ol>
+</div>
+
+<h2>八、三步换成你的花园</h2>
+<div class="steps">
+  <ol>
+    <li>打开 <code>data/garden.json</code>：改花园名、地点、开放时间、公约 6 条；<code>"sample": true</code> 改 <code>false</code> 去掉样例横幅。</li>
+    <li>地块与认领人照格式改：每人最多 2 块；已认领地块必须写认领人、浇水日（周一…周日）、种下日期。</li>
+    <li>跑 <code>python garden_lite.py build --today 2026-12-31</code>，去 <code>out/</code> 双击三张 HTML 打印；本页数字与打印页同源，改完可对照。</li>
+  </ol>
+</div>
+
+<footer class="footer">
+  <div class="disclaimer">本工具只做社区共享花园的本地认领与浇水排班底稿，不是产权、收费、押金或处罚系统；种植范围、养护责任与退出机制以居民议事会通过的公约和社区公示为准。</div>
+  <p class="footnote">本页只含称呼与短码；公开张贴的公约不含短码，数据只在本机，不上传。可断网打开；没有外部脚本、没有外链。虚构样例，仅演示排版与口径。</p>
+</footer>
+
+</div>
+<script>
+(function(){
+  "use strict";
+  /* 与 src/garden_lite/calc.py 同口径的最小实现：只做判定、按日分组、已种天数。数据取自 data/garden.json（虚构）。 */
+  var TODAY = "2026-12-31";
+  var MAX = 2; /* max_plots_per_gardener */
+  var WEEK = ["周一","周二","周三","周四","周五","周六","周日"];
+  /* 每人现有地块：[地块号, 作物, 浇水日数组]（按 calc.py 排序口径） */
+  var PEOPLE = {
+    r1:{name:"王阿姨",card:"A012",plots:[["A-01","小番茄",["周一","周四"]],["C-01","萝卜",["周二","周五"]]]},
+    r2:{name:"李伯",card:"A007",plots:[["A-02","生菜",["周二","周五"]]]},
+    r3:{name:"陈叔",card:"A023",plots:[["B-01","辣椒",["周一","周四"]],["C-02","香菜",["周三","周六"]]]},
+    r4:{name:"张叔",card:"A031",plots:[["B-02","薄荷",["周三","周六"]]]},
+    r5:{name:"小周",card:"A018",plots:[]}
+  };
+  var NEW = ["C-03","待定"]; /* 唯一待认领地块 */
+  var WEEK_TOTAL = 12; /* 全花园每周任务数（calc.py counts.tasks_per_week） */
+  var $ = function(id){ return document.getElementById(id); };
+  function dayCount(day, extra){
+    var n = 0, names = [];
+    Object.keys(PEOPLE).forEach(function(k){
+      PEOPLE[k].plots.forEach(function(p){
+        if (p[2].indexOf(day) >= 0) { n++; names.push(p[0] + " " + p[1]); }
+      });
+    });
+    if (extra && extra[1].indexOf(day) >= 0) { n++; names.push(NEW[0] + " " + NEW[1]); }
+    return {n:n, names:names};
+  }
+  function tasksOf(p){ return p.plots.reduce(function(s,x){ return s + x[2].length; }, 0); }
+  function render(){
+    var p = PEOPLE[$("sim-person").value];
+    var days = WEEK.filter(function(d,i){ return $("sim-d"+i).checked; });
+    var cur = p.plots.length, curTasks = tasksOf(p);
+    $("sim-now").textContent = p.name + "（" + p.card + "）现在：" + cur + " 块 / 每周 " + curTasks + " 次" + (cur >= MAX ? "（已达上限 " + MAX + " 块）" : "");
+    var v = $("sim-verdict");
+    if (cur >= MAX) {
+      v.textContent = "不能认领：" + p.name + " 已认领 " + cur + " 块，达到上限 " + MAX + " 块——与 Python 校验口径一致，等有人退出再排队。";
+      v.className = "verdict no";
+      $("sim-week").textContent = "每周任务保持 " + WEEK_TOTAL + " 次不变。";
+      $("sim-days").textContent = "";
+    } else {
+      var k = days.length;
+      v.textContent = "可以认领：" + p.name + " 认领 " + NEW[0] + " 后 " + (cur+1) + " 块 / 每周 " + (curTasks + k) + " 次" + (cur+1 >= MAX ? "（认领后达上限）" : "（未达上限）") + "。";
+      v.className = "verdict ok";
+      $("sim-week").textContent = "全花园每周任务 " + WEEK_TOTAL + " → " + (WEEK_TOTAL + k) + " 次。";
+      var lines = days.map(function(d){
+        var c = dayCount(d, [NEW[0], [d]]);
+        return "<span><b>" + d + "</b>：" + c.n + " 块（" + c.names.join("、") + "）</span>";
+      });
+      $("sim-days").innerHTML = lines.length ? lines.join("") : "<span>一个浇水日都没勾——Python 校验会拒绝（已认领必须至少一个浇水日）。</span>";
+    }
+    var pv = $("sim-planted").value;
+    var diff = (Date.parse(TODAY) - Date.parse(pv)) / 86400000;
+    diff = isNaN(diff) ? 0 : Math.floor(diff);
+    $("sim-growing").textContent = "若今天种下（" + pv + "）：已种 " + Math.max(0, diff) + " 天（口径：max(0, " + TODAY + " − " + pv + ")，与 calc.py growing_days 一致）。";
+  }
+  $("sim-person").addEventListener("change", render);
+  WEEK.forEach(function(d,i){ $("sim-d"+i).addEventListener("change", render); });
+  $("sim-planted").addEventListener("change", render);
+  render();
+})();
+</script>
+</body>
+</html>

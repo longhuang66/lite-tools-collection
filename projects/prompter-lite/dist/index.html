@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>提词台 prompter-lite · 本地演播提词器</title>
+<style>
+:root{
+  --bg:#050505;
+  --panel:#121210;
+  --panel2:#1a1916;
+  --ink:#f2efe6;
+  --ink-dim:#8a867c;
+  --line:#2a2823;
+  --red:#e23b3b;
+  --red-dim:rgba(226,59,59,.35);
+  --green:#3ddc84;
+  --amber:#f5c542;
+  --mono:'Cascadia Mono',Consolas,'Courier New',monospace;
+  --fs:64px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--bg);color:var(--ink);font-family:-apple-system,'Microsoft YaHei','PingFang SC',sans-serif}
+body{min-height:100vh}
+
+/* ---------- 明示条：第一眼就是它 ---------- */
+.notice{
+  margin:14px 16px 0;padding:10px 14px;
+  border:1px solid var(--red-dim);border-left:4px solid var(--red);
+  background:rgba(226,59,59,.07);color:var(--ink);
+  font-size:14px;line-height:1.7;border-radius:4px;
+}
+.notice b{color:var(--amber)}
+
+/* ---------- 待机（编辑）视图 ---------- */
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 48px}
+.studio-head{display:flex;align-items:baseline;gap:12px;margin:22px 0 6px;flex-wrap:wrap}
+.studio-head h1{font-size:26px;font-weight:700;letter-spacing:.06em}
+.studio-head small{font-family:var(--mono);color:var(--ink-dim);font-size:13px}
+.studio-head .status{
+  margin-left:auto;font-family:var(--mono);font-size:13px;color:var(--ink-dim);
+  display:flex;align-items:center;gap:8px;
+}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ink-dim);display:inline-block}
+.dot.live{background:var(--red);box-shadow:0 0 8px var(--red-dim);animation:blink 1.2s infinite}
+.dot.paused{background:var(--amber)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+.editor-panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin-top:12px}
+.editor-panel label{display:block;font-size:13px;color:var(--ink-dim);margin-bottom:8px;letter-spacing:.08em}
+textarea#script{
+  width:100%;min-height:220px;resize:vertical;
+  background:var(--panel2);border:1px solid var(--line);border-radius:6px;
+  color:var(--ink);font-size:16px;line-height:1.9;padding:14px;font-family:inherit;
+}
+textarea#script:focus{outline:1px solid var(--red-dim)}
+.hint{font-size:12px;color:var(--ink-dim);margin-top:6px}
+
+.controls{display:flex;flex-wrap:wrap;gap:22px;margin-top:16px;align-items:flex-end}
+.ctrl{flex:1;min-width:220px}
+.ctrl .val{font-family:var(--mono);color:var(--amber);font-size:14px;margin-left:8px}
+input[type=range]{width:100%;accent-color:var(--red);margin-top:8px}
+.ctrl-name{font-size:13px;color:var(--ink-dim);letter-spacing:.08em}
+
+.switch-row{display:flex;align-items:center;gap:10px;min-width:220px;flex:1;padding-bottom:10px}
+.toggle{position:relative;width:46px;height:24px;flex:none;cursor:pointer}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle .track{position:absolute;inset:0;background:var(--line);border-radius:24px;transition:.15s}
+.toggle .track::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--ink-dim);transition:.15s}
+.toggle input:checked + .track{background:var(--red)}
+.toggle input:checked + .track::after{transform:translateX(22px);background:#fff}
+.switch-label{font-size:14px}
+.switch-label small{display:block;color:var(--ink-dim);font-size:12px}
+
+.meta-line{font-family:var(--mono);font-size:13px;color:var(--ink-dim);margin-top:14px}
+.meta-line b{color:var(--amber);font-weight:600}
+
+.btn-row{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
+button{
+  font-family:inherit;font-size:15px;padding:10px 22px;border-radius:6px;
+  border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;
+  letter-spacing:.06em;
+}
+button:hover{border-color:var(--ink-dim)}
+.btn-primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:600;padding:10px 30px}
+.btn-primary:hover{background:#c93030;border-color:#c93030}
+.btn-ghost{background:transparent}
+
+/* ---------- 提词（演播）视图 ---------- */
+#stage{display:none;position:fixed;inset:0;background:var(--bg);z-index:10}
+#stage.on{display:block}
+#stage.mirror .scroller{transform:scaleX(-1)}
+
+.guide{
+  position:absolute;left:0;right:0;height:9vh;z-index:3;pointer-events:none;
+  border-top:2px solid var(--red-dim);border-bottom:2px solid transparent;
+}
+.guide.top{top:0;border-bottom:none;border-top:none;
+  background:linear-gradient(to bottom,rgba(5,5,5,.96),rgba(5,5,5,0));}
+.guide.bottom{bottom:64px;border-bottom:none;border-top:none;
+  background:linear-gradient(to top,rgba(5,5,5,.96),rgba(5,5,5,0));}
+.focusline{position:absolute;left:0;right:0;top:9vh;border-top:2px solid var(--red-dim);z-index:3;pointer-events:none}
+.focusline2{position:absolute;left:0;right:0;bottom:64px;height:22vh;border-top:1px dashed var(--line);border-bottom:2px solid var(--red-dim);z-index:3;pointer-events:none}
+
+.scroller-outer{position:absolute;top:9vh;bottom:64px;left:0;right:0;overflow:hidden}
+.scroller{position:absolute;left:0;right:0;top:0;will-change:transform}
+.scroller .pad-top{height:60vh}
+.scroller .pad-bottom{height:70vh}
+.line{font-size:var(--fs);line-height:1.62;font-weight:600;color:var(--ink);padding:0 8vw;letter-spacing:.02em}
+.line.gap{height:.7em}
+.line.warn{color:var(--amber)}
+
+.topbar{
+  position:absolute;top:0;left:0;right:0;z-index:5;height:9vh;min-height:52px;
+  display:flex;align-items:center;gap:12px;padding:0 16px;
+  background:rgba(5,5,5,.82);border-bottom:1px solid var(--line);
+}
+.state-tag{font-family:var(--mono);font-size:14px;letter-spacing:.14em;display:flex;align-items:center;gap:8px}
+.topbar .grow{flex:1}
+.topbar button{padding:7px 16px;font-size:13px}
+
+.progressbar{
+  position:absolute;bottom:0;left:0;right:0;height:64px;z-index:5;
+  background:rgba(5,5,5,.85);border-top:1px solid var(--line);
+  display:flex;flex-direction:column;justify-content:center;padding:0 16px;gap:6px;
+}
+.track-line{height:5px;background:var(--line);border-radius:3px;overflow:hidden}
+.fill{height:100%;width:0%;background:var(--red);border-radius:3px;transition:width .12s linear}
+.pmeta{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--ink-dim)}
+.pmeta b{color:var(--ink);font-weight:600}
+
+/* 倒计时覆盖层 */
+.count-overlay{
+  position:absolute;inset:0;z-index:9;display:none;
+  align-items:center;justify-content:center;flex-direction:column;gap:14px;
+  background:rgba(5,5,5,.92);
+}
+.count-overlay.on{display:flex}
+.count-num{font-family:var(--mono);font-size:26vh;font-weight:700;color:var(--red);line-height:1}
+.count-sub{font-size:16px;color:var(--ink-dim);letter-spacing:.2em}
+
+.toast{
+  position:fixed;bottom:84px;left:50%;transform:translateX(-50%);z-index:20;
+  background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+  padding:9px 18px;border-radius:6px;font-size:14px;display:none;
+}
+.toast.err{border-color:var(--red);color:var(--amber)}
+
+footer{padding:26px 16px 10px;color:var(--ink-dim);font-size:12.5px;line-height:1.8;border-top:1px solid var(--line);margin-top:34px}
+footer code{font-family:var(--mono);color:var(--ink);background:var(--panel2);padding:1px 6px;border-radius:3px;font-size:12px}
+
+@media (max-width:640px){
+  .studio-head .status{margin-left:0;width:100%}
+  :root{--fs:40px}
+  .controls{gap:14px}
+  .line{padding:0 5vw}
+  .count-num{font-size:20vh}
+}
+</style>
+</head>
+<body>
+
+<div class="notice" id="notice">
+  <b>先说清楚：</b>本页自带的样例口播稿是<b>虚构演示稿</b>（品牌、人物、数据都是编的，只用来演示滚动效果）。
+  实际使用请把框里的内容换成<b>你自己写好、核实过的稿子</b>——提词台只负责把字滚起来，不对内容真伪负责。
+</div>
+
+<!-- ========== 待机/编辑视图 ========== -->
+<div class="wrap" id="editView">
+  <div class="studio-head">
+    <h1>提词台</h1>
+    <small>prompter-lite · 本地演播提词器</small>
+    <span class="status"><span class="dot" id="statusDot"></span><span id="statusText">待机 STANDBY</span></span>
+  </div>
+
+  <div class="editor-panel">
+    <label for="script">口播稿（粘贴进来，一行一句）</label>
+    <textarea id="script" placeholder="把写好的口播稿粘贴到这里……&#10;一行一句，空行表示换气停顿。&#10;也可以点下面的「填入虚构样例」先看看效果。"></textarea>
+    <div class="hint">提示：粘贴后按 <b>开始读稿</b>，进入演播画面后有 <b>3 秒倒计时</b>；滚动中按 <b>空格</b> 暂停 / 继续，按 <b>Esc</b> 退出回本页。</div>
+
+    <div class="controls">
+      <div class="ctrl">
+        <div class="ctrl-name">滚动速度 <span class="val" id="speedVal">60 px/秒</span></div>
+        <input type="range" id="speed" min="20" max="200" step="5" value="60">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-name">字号 <span class="val" id="fsVal">64 px</span></div>
+        <input type="range" id="fs" min="24" max="120" step="2" value="64">
+      </div>
+      <div class="switch-row">
+        <label class="toggle">
+          <input type="checkbox" id="mirror">
+          <span class="track"></span>
+        </label>
+        <span class="switch-label">镜像（左右翻转）<small>玻璃反射提词器/自拍补光时用</small></span>
+      </div>
+    </div>
+
+    <div class="meta-line">按当前速度，全文预计 <b id="etaText">—</b> ；字数 <b id="charCount">0</b></div>
+
+    <div class="btn-row">
+      <button class="btn-primary" id="btnStart">开始读稿</button>
+      <button class="btn-ghost" id="btnSample">填入虚构样例</button>
+      <button class="btn-ghost" id="btnClear">清空</button>
+    </div>
+  </div>
+
+  <footer>
+    <p>单文件离线工具：所有逻辑都在本页 <code>&lt;script&gt;</code> 里，无外链、无接口、无上传，断网照用。样例稿内容为虚构，见页首明示。</p>
+    <p>键位：<code>开始读稿</code> → 3 秒倒计时自动开滚 · <code>空格</code> 暂停/继续 · <code>Esc</code> 退出 · 鼠标不动时界面自动隐藏（点任意处可唤回）。</p>
+  </footer>
+</div>
+
+<!-- ========== 演播视图 ========== -->
+<div id="stage">
+  <div class="guide top"></div>
+  <div class="guide bottom"></div>
+  <div class="focusline"></div>
+  <div class="focusline2"></div>
+
+  <div class="topbar" id="topbar">
+    <span class="state-tag"><span class="dot live" id="liveDot"></span><span id="stateTag">READY</span></span>
+    <span class="grow"></span>
+    <button id="btnPause">暂停（空格）</button>
+    <button id="btnRestart">从头再来</button>
+    <button id="btnExit">退出（Esc）</button>
+  </div>
+
+  <div class="scroller-outer">
+    <div class="scroller" id="scroller"></div>
+  </div>
+
+  <div class="progressbar">
+    <div class="track-line"><div class="fill" id="fill"></div></div>
+    <div class="pmeta">
+      <span>进度 <b id="pctText">0%</b></span>
+      <span>剩余 <b id="remainText">--:--</b></span>
+      <span id="speedTag" style="font-family:var(--mono)">60 px/s</span>
+    </div>
+  </div>
+
+  <div class="count-overlay on" id="countOverlay">
+    <div class="count-num" id="countNum">3</div>
+    <div class="count-sub" id="countSub">3 秒后开滚 · 按 Esc 取消</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script id="prompter-core">
+/* 核心逻辑（纯函数，无 DOM 依赖）——测试从这里提取 */
+(function(){
+'use strict';
+
+var SPEED_MIN=20, SPEED_MAX=200, SPEED_DEFAULT=60;
+var FS_MIN=24, FS_MAX=120, FS_DEFAULT=64;
+var COUNTDOWN_STEPS=[3,2,1];
+
+var STATES=['IDLE','COUNTDOWN','ROLLING','PAUSED','FINISHED'];
+var TRANSITIONS={
+  'IDLE->COUNTDOWN':true,
+  'COUNTDOWN->ROLLING':true,
+  'COUNTDOWN->IDLE':true,      // 取消
+  'ROLLING->PAUSED':true,
+  'PAUSED->ROLLING':true,
+  'ROLLING->FINISHED':true,
+  'PAUSED->FINISHED':true,
+  'FINISHED->IDLE':true,
+  'ROLLING->IDLE':true,        // 退出
+  'PAUSED->IDLE':true          // 退出
+};
+function canTransition(from,to){ return !!TRANSITIONS[from+'->'+to]; }
+
+function clamp(v,min,max){ v=Number(v); if(isNaN(v)) v=min; return Math.min(max,Math.max(min,v)); }
+
+/* 滚动总距离：文本高 + 上下缓冲（0.6 视口进、0.7 视口出，与 CSS .pad-top/.pad-bottom 一致） */
+function totalDistance(containerH,textH){
+  var PAD=containerH*0.6+containerH*0.7;
+  return textH+PAD;
+}
+/* 预计时长（秒），速度 px/秒 */
+function estimateSeconds(totalDist,speedPxSec){
+  var s=clamp(speedPxSec,SPEED_MIN,SPEED_MAX);
+  return totalDist/s;
+}
+/* 进度 0~1 */
+function computeProgress(traveled,totalDist){
+  if(totalDist<=0) return 1;
+  return clamp(traveled/totalDist,0,1);
+}
+/* 剩余时间格式 mm:ss */
+function formatRemaining(sec){
+  sec=Math.max(0,Math.ceil(sec));
+  var m=Math.floor(sec/60), s=sec%60;
+  return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+}
+/* 稿子解析：按行切，保留空行为换气段；返回行对象数组 */
+function parseScript(text){
+  var raw=String(text==null?'':text).replace(/\r\n/g,'\n').replace(/\r/g,'\n');
+  var lines=raw.split('\n');
+  var out=[];
+  for(var i=0;i<lines.length;i++){
+    var t=lines[i].replace(/\t/g,'  ');
+    if(t.trim()===''){ out.push({type:'gap'}); }
+    else{ out.push({type:'line',text:t}); }
+  }
+  return out;
+}
+/* 有效正文字符数（去空白与空行） */
+function countChars(lines){
+  var n=0;
+  for(var i=0;i<lines.length;i++){ if(lines[i].type==='line') n+=lines[i].text.replace(/\s/g,'').length; }
+  return n;
+}
+/* 滚动中当前应显示的行（用于可测性；traveled 为已滚 px，行高按 fontSize*1.62 估算） */
+function currentLineIndex(lines,traveled,fontSize){
+  var lh=fontSize*1.62;
+  var idx=Math.floor((traveled-40)/lh);
+  return clamp(idx,0,lines.length-1);
+}
+/* 虚构样例（页首已明示虚构；文案刻意用「示例」字样，防止误当真稿） */
+var SAMPLE_SCRIPT=[
+  '【虚构样例 · 仅演示提词效果】',
+  '',
+  '各位好，这里是「示例电台」，我是主播小满。',
+  '今天的稿子是编的：三分钟读完，品牌叫「不存在奶茶」，',
+  '销量翻了 999 倍，用户全是漫画角色——你一听就知道不是真的。',
+  '',
+  '所以别盯着内容看，盯滚动的字：',
+  '第一，字够大吗？离镜头一米半试试。',
+  '第二，速度跟得上呼吸吗？滑杆就在待机页。',
+  '第三，需要照镜子对词的话，把镜像开关打开。',
+  '',
+  '好，样例到此。按 Esc 回去，粘你自己的稿子，开滚。'
+].join('\n');
+
+var __PROMPTER_API__={
+  SPEED_MIN:SPEED_MIN,SPEED_MAX:SPEED_MAX,SPEED_DEFAULT:SPEED_DEFAULT,
+  FS_MIN:FS_MIN,FS_MAX:FS_MAX,FS_DEFAULT:FS_DEFAULT,
+  COUNTDOWN_STEPS:COUNTDOWN_STEPS,STATES:STATES,
+  canTransition:canTransition,clamp:clamp,
+  totalDistance:totalDistance,estimateSeconds:estimateSeconds,
+  computeProgress:computeProgress,formatRemaining:formatRemaining,
+  parseScript:parseScript,countChars:countChars,
+  currentLineIndex:currentLineIndex,SAMPLE_SCRIPT:SAMPLE_SCRIPT
+};
+if(typeof globalThis!=='undefined') globalThis.__PROMPTER_API__=__PROMPTER_API__;
+if(typeof window!=='undefined') window.__PROMPTER_API__=__PROMPTER_API__;
+})();
+</script>
+
+<script>
+/* UI 层：状态机驱动，全部本地 */
+(function(){
+'use strict';
+var api=window.__PROMPTER_API__;
+
+var $=function(id){return document.getElementById(id);};
+var editView=$('editView'),stage=$('stage'),scroller=$('scroller');
+var speedEl=$('speed'),fsEl=$('fs'),mirrorEl=$('mirror');
+var stateText=$('statusText'),statusDot=$('statusDot');
+var stateTag=$('stateTag'),liveDot=$('liveDot');
+var fill=$('fill'),pctText=$('pctText'),remainText=$('remainText'),speedTag=$('speedTag');
+var overlay=$('countOverlay'),countNum=$('countNum'),countSub=$('countSub');
+var topbar=$('topbar'),toast=$('toast');
+
+var state='IDLE';
+var speed=api.SPEED_DEFAULT;
+var fontSize=api.FS_DEFAULT;
+var lines=[],totalDist=0,textH=0,containerH=0;
+var traveled=0,lastT=0,rafId=null;
+var countTimer=null,countStep=0;
+var idleTimer=null;
+
+/* ---------- 滑杆 ---------- */
+function syncControls(){
+  speed=api.clamp(speedEl.value,api.SPEED_MIN,api.SPEED_MAX);
+  fontSize=api.clamp(fsEl.value,api.FS_MIN,api.FS_MAX);
+  $('speedVal').textContent=speed+' px/秒';
+  $('fsVal').textContent=fontSize+' px';
+  document.documentElement.style.setProperty('--fs',fontSize+'px');
+  speedTag.textContent=speed+' px/s';
+  updateMeta();
+}
+speedEl.addEventListener('input',syncControls);
+fsEl.addEventListener('input',function(){syncControls();});
+mirrorEl.addEventListener('change',function(){
+  stage.classList.toggle('mirror',mirrorEl.checked);
+});
+
+/* ---------- 预估时长 / 字数 ---------- */
+function updateMeta(){
+  var txt=$('script').value;
+  var ls=api.parseScript(txt);
+  $('charCount').textContent=api.countChars(ls);
+  var vh=Math.max(400,window.innerHeight);
+  var est=0;
+  var fsCur=api.clamp(fontSize,api.FS_MIN,api.FS_MAX);
+  var textHEst=0;
+  for(var i=0;i<ls.length;i++){
+    textHEst+= ls[i].type==='gap'? fsCur*0.7 : Math.max(1,Math.ceil(ls[i].text.length*fsCur*0.62/vh))*fsCur*1.62;
+  }
+  est=api.estimateSeconds(api.totalDistance(vh,textHEst),speed);
+  $('etaText').textContent=ls.length? api.formatRemaining(est):'—';
+}
+$('script').addEventListener('input',updateMeta);
+window.addEventListener('resize',function(){updateMeta();measure();});
+
+/* ---------- toast ---------- */
+var toastTimer=null;
+function showToast(msg,isErr){
+  toast.textContent=msg;
+  toast.className='toast'+(isErr?' err':'');
+  toast.style.display='block';
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){toast.style.display='none';},2200);
+}
+
+/* ---------- 状态机 ---------- */
+function setState(next){
+  if(!api.canTransition(state,next)){ return false; }
+  state=next;
+  renderState();
+  return true;
+}
+function renderState(){
+  var map={
+    'IDLE':['STANDBY','dot'],
+    'COUNTDOWN':['READY 3s','dot live'],
+    'ROLLING':['READ 滚动中','dot live'],
+    'PAUSED':['PAUSE 已暂停','dot paused'],
+    'FINISHED':['END 读完','dot']
+  };
+  var m=map[state];
+  stateText.textContent=m[0];
+  statusDot.className='dot'==m[1]?'dot':m[1].replace('dot ','dot ');
+  statusDot.className=m[1];
+  stateTag.textContent=m[0];
+  liveDot.className=state==='ROLLING'?'dot live':(state==='PAUSED'?'dot paused':'dot');
+}
+
+/* ---------- 构建滚动内容 ---------- */
+function buildScroller(){
+  scroller.innerHTML='';
+  var padTop=document.createElement('div');
+  padTop.className='pad-top';
+  var padBottom=document.createElement('div');
+  padBottom.className='pad-bottom';
+  scroller.appendChild(padTop);
+  for(var i=0;i<lines.length;i++){
+    var d=document.createElement('div');
+    if(lines[i].type==='gap'){ d.className='line gap'; }
+    else{
+      d.className='line'+(/^【/.test(lines[i].text)?' warn':'');
+      d.textContent=lines[i].text;
+    }
+    scroller.appendChild(d);
+  }
+  scroller.appendChild(padBottom);
+}
+
+function measure(){
+  containerH=scroller.parentElement.clientHeight;
+  textH=scroller.scrollHeight-(scroller.scrollHeight>0?0:0);
+  /* scrollHeight 包含 padding 块；直接取内容高度 */
+  textH=scroller.scrollHeight;
+  totalDist=api.totalDistance(containerH,textH);
+}
+
+/* ---------- 倒计时 3 秒 ---------- */
+function startCountdown(){
+  if(!$('script').value.trim()){ showToast('稿子是空的——先粘贴口播稿或填入样例',true); return; }
+  buildScroller();
+  setState('COUNTDOWN');
+  editView.style.display='none';
+  stage.classList.add('on');
+  stage.classList.toggle('mirror',mirrorEl.checked);
+  measure();
+  traveled=0; applyScroll(0);
+  overlay.classList.add('on');
+  countStep=0;
+  showCount();
+  countTimer=setInterval(function(){
+    countStep++;
+    if(countStep<api.COUNTDOWN_STEPS.length){ showCount(); }
+    else{
+      clearInterval(countTimer);countTimer=null;
+      overlay.classList.remove('on');
+      if(state==='COUNTDOWN'){ setState('ROLLING'); startRaf(); }
+    }
+  },1000);
+}
+function showCount(){
+  var s=api.COUNTDOWN_STEPS[countStep];
+  countNum.textContent=s;
+  countSub.textContent=s+' 秒后开滚 · 按 Esc 取消';
+}
+function cancelCountdown(){
+  if(countTimer){ clearInterval(countTimer);countTimer=null; }
+  overlay.classList.remove('on');
+  exitStage();
+}
+
+/* ---------- 滚动 ---------- */
+function startRaf(){
+  lastT=performance.now();
+  if(rafId) cancelAnimationFrame(rafId);
+  rafId=requestAnimationFrame(tick);
+}
+function tick(t){
+  rafId=null;
+  if(state!=='ROLLING') return;
+  var dt=Math.min(100,t-lastT); lastT=t;
+  traveled+=speed*dt/1000;
+  applyScroll(traveled);
+  updateProgress();
+  if(traveled>=totalDist){ finish(); return; }
+  rafId=requestAnimationFrame(tick);
+}
+function applyScroll(y){ scroller.style.transform='translateY('+(-y)+'px)'; }
+function updateProgress(){
+  var p=api.computeProgress(traveled,totalDist);
+  fill.style.width=(p*100).toFixed(1)+'%';
+  pctText.textContent=Math.round(p*100)+'%';
+  var remain=api.estimateSeconds(Math.max(0,totalDist-traveled),speed);
+  remainText.textContent=api.formatRemaining(remain);
+}
+function finish(){
+  setState('FINISHED');
+  fill.style.width='100%'; pctText.textContent='100%'; remainText.textContent='00:00';
+  showToast('读完了 · 空格从头再来，Esc 回编辑');
+}
+
+/* ---------- 暂停 / 继续 ---------- */
+function togglePause(){
+  if(state==='ROLLING'){ setState('PAUSED'); }
+  else if(state==='PAUSED'){ setState('ROLLING'); startRaf(); }
+  renderPauseBtn();
+}
+function renderPauseBtn(){
+  $('btnPause').textContent=state==='PAUSED'?'继续（空格）':'暂停（空格）';
+}
+
+/* ---------- 退出 / 重来 ---------- */
+function exitStage(){
+  if(rafId){ cancelAnimationFrame(rafId);rafId=null; }
+  stage.classList.remove('on');
+  editView.style.display='';
+  setState('IDLE');
+  renderPauseBtn();
+  window.scrollTo(0,0);
+  updateMeta();
+}
+function restart(){
+  if(rafId){ cancelAnimationFrame(rafId);rafId=null; }
+  traveled=0; applyScroll(0); updateProgress();
+  if(state==='PAUSED'||state==='FINISHED'){ setState('ROLLING'); startRaf(); }
+  else if(state==='ROLLING'){ startRaf(); }
+  renderPauseBtn();
+}
+
+/* ---------- 键盘 ---------- */
+document.addEventListener('keydown',function(e){
+  var tag=(e.target.tagName||'').toLowerCase();
+  var editing=(tag==='textarea'||tag==='input');
+  if(stage.classList.contains('on')){
+    if(e.key===' '||e.code==='Space'){ e.preventDefault(); 
+      if(state==='ROLLING'||state==='PAUSED'){ togglePause(); }
+      else if(state==='FINISHED'){ restart(); }
+    }
+    else if(e.key==='Escape'){
+      e.preventDefault();
+      if(state==='COUNTDOWN'){ cancelCountdown(); }
+      else{ exitStage(); }
+    }
+    return;
+  }
+  /* 编辑视图：只在非输入焦点时把「回车在 textarea 外」之类留给默认行为 */
+  if(editing) return;
+});
+
+/* 空闲隐藏界面（演播感）：鼠标 3 秒不动则隐藏顶栏/进度条 */
+function wake(){
+  topbar.style.opacity='1';
+  document.querySelector('.progressbar').style.opacity='1';
+  document.body.style.cursor='';
+  clearTimeout(idleTimer);
+  idleTimer=setTimeout(function(){
+    if(state==='ROLLING'){
+      topbar.style.opacity='0';
+      document.querySelector('.progressbar').style.opacity='0';
+      document.body.style.cursor='none';
+    }
+  },3000);
+}
+stage.addEventListener('mousemove',wake);
+stage.addEventListener('click',wake);
+stage.addEventListener('touchstart',wake);
+
+/* ---------- 按钮 ---------- */
+$('btnStart').addEventListener('click',startCountdown);
+$('btnPause').addEventListener('click',togglePause);
+$('btnRestart').addEventListener('click',restart);
+$('btnExit').addEventListener('click',exitStage);
+$('btnSample').addEventListener('click',function(){
+  $('script').value=api.SAMPLE_SCRIPT;
+  updateMeta();
+  showToast('已填入虚构样例（页首明示：内容全是编的）');
+});
+$('btnClear').addEventListener('click',function(){
+  $('script').value=''; updateMeta();
+});
+
+/* ---------- 初始化 ---------- */
+syncControls();
+renderState();
+updateMeta();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>公共设施报修与进度公示 · repair-lite 网页版总览</title>
+<style>
+  :root{
+    --paper:#F1EDE2; --card:#FCFAF4; --ink:#2B2A24; --ink-strong:#171A14;
+    --ink-2:#6A6455; --green:#14532D; --green-bg:#E3EFE7; --red:#96161A; --red-border:#B91C1C; --red-bg:#F9E1DF;
+    --amber:#8A4A07; --amber-bg:#FBEED8; --blue:#1E3A8A; --blue-bg:#E8EDF8; --purple:#4C1D95; --purple-bg:#EFEAF8;
+    --line:#D9D0BD; --line-strong:#3C382F;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
+    background:var(--paper); color:var(--ink);
+    font-size:17px; line-height:1.7;
+    padding:32px 20px 60px;
+  }
+  .wrap{max-width:960px;margin:0 auto}
+  h1{font-size:32px;font-weight:900;color:var(--ink-strong);line-height:1.3}
+  h1 small{display:block;font-size:15px;font-weight:400;color:var(--ink-2);margin-top:4px}
+  h2{font-size:24px;font-weight:900;color:var(--ink-strong);line-height:1.4}
+  .h-bar{width:44px;height:4px;background:var(--green);margin:8px 0 14px}
+  section{margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}
+  p{margin:8px 0}
+  .sub{color:var(--ink-2)}
+  strong{color:var(--ink-strong)}
+  .num-font{font-family:Consolas,"Courier New",monospace}
+  .banner{
+    margin-top:18px;padding:12px 16px;background:var(--amber-bg);
+    border:1px solid var(--amber);color:var(--amber);font-weight:700;border-radius:8px;
+  }
+  .meta{margin-top:10px;color:var(--ink-2);font-size:15px}
+  /* 公示栏卡 */
+  .cardbox{border:2px solid var(--line-strong);background:var(--card);padding:20px 22px;margin-top:14px;border-radius:8px}
+  .cardbox-head{border-bottom:3px solid var(--green);padding-bottom:10px;margin-bottom:12px}
+  .eyebrow{color:var(--green);font-weight:900;letter-spacing:.08em;font-size:15px}
+  .cardbox-head .who{font-weight:700;color:var(--ink-strong);margin-top:2px}
+  .cardbox-head .who .date{font-weight:400;color:var(--ink-2);margin-left:10px}
+  .statgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:12px}
+  .statgrid .st{border:2px solid var(--line-strong);border-radius:8px;padding:8px 10px;background:#fff}
+  .statgrid .st .n{display:block;font-family:Consolas,"Courier New",monospace;font-size:26px;font-weight:700;line-height:1.2;color:var(--ink-strong)}
+  .statgrid .st .l{display:block;font-size:14px;color:var(--ink-2)}
+  .statgrid .st.good{border-color:var(--green);background:var(--green-bg)}
+  .statgrid .st.good .n{color:var(--green)}
+  .chips{margin-top:10px;font-size:16px}
+  .badge{display:inline-block;padding:0 8px;border-radius:4px;border:2px solid;font-weight:800;white-space:nowrap;font-size:15px}
+  .badge.bad{border-color:var(--red-border);color:var(--red);background:var(--red-bg)}
+  .badge.warn{border-color:var(--amber);color:var(--amber);background:var(--amber-bg)}
+  .badge.ok{border-color:var(--green);color:var(--green);background:var(--green-bg)}
+  .badge.info{border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
+  .badge.acc{border-color:var(--purple);color:var(--purple);background:var(--purple-bg)}
+  .badge.none{border-color:var(--ink-2);color:var(--ink);background:var(--paper)}
+  table{border-collapse:collapse;width:100%;margin-top:12px;background:var(--card);border:1px solid var(--line)}
+  th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;font-size:16px}
+  th{background:var(--line-strong);color:#fff;font-weight:700;white-space:nowrap}
+  td.id{font-weight:800;white-space:nowrap;font-family:Consolas,"Courier New",monospace;color:var(--ink-strong)}
+  td.t{font-weight:800;color:var(--ink-strong)}
+  tr.overdue td{background:var(--red-bg)}
+  .scroll{overflow-x:auto}
+  .urgent{color:var(--red);font-weight:900}
+  .normal{color:var(--ink);font-weight:700}
+  .ok-text{color:var(--green);font-weight:700}
+  .late-text{color:var(--red);font-weight:800}
+  /* 计算器 */
+  .calc{border:1px solid var(--line);background:var(--card);padding:20px 22px;margin-top:14px;border-radius:8px}
+  .opt-row{display:flex;flex-wrap:wrap;gap:14px 26px}
+  .opt{display:flex;align-items:center;gap:8px;min-height:46px;flex-wrap:wrap}
+  .opt label{font-weight:700;color:var(--ink-strong);white-space:nowrap}
+  .opt input[type=date],.opt select{
+    min-height:46px;font-size:17px;font-family:inherit;padding:6px 10px;
+    border:2px solid var(--line-strong);border-radius:4px;background:#fff;color:var(--ink-strong);
+  }
+  .opt input:focus-visible,.opt select:focus-visible{outline:3px solid var(--green);outline-offset:1px}
+  .stat{margin-top:18px;padding:14px 18px;border:2px solid var(--green);border-radius:8px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .stat.alert{border-color:var(--red-border)}
+  .stat .num{font-family:Consolas,"Courier New",monospace;font-size:36px;font-weight:700;color:var(--green);line-height:1.1}
+  .stat.alert .num{color:var(--red)}
+  .stat .lab{font-size:17px;font-weight:700;color:var(--ink-strong)}
+  .stat .formula{font-size:15px;color:var(--ink-2)}
+  .stat-line{margin-top:12px;font-size:17px}
+  .stat-line b{color:var(--ink-strong)}
+  /* 派工单 */
+  .strip{margin-top:12px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;font-size:16px;display:flex;flex-wrap:wrap;gap:4px 24px}
+  .strip b{font-family:Consolas,"Courier New",monospace;color:var(--ink-strong)}
+  .strip .warn{color:var(--red);font-weight:800}
+  .who-cell strong{display:block}
+  .who-cell small{color:var(--ink-2);font-family:Consolas,"Courier New",monospace}
+  .assign small{display:block;color:var(--ink-2)}
+  .prob small{display:block;color:var(--ink-2);font-size:15px}
+  /* 验收卡 */
+  .acard{border:1.5px dashed #9A8F7A;border-radius:8px;padding:14px 16px;margin-top:14px;background:#FFFFFF}
+  .acard .cid{color:var(--green);font-weight:700;letter-spacing:1px;font-size:15px}
+  .acard h3{font-size:19px;color:var(--ink-strong);margin:2px 0}
+  .acard .sub2{font-size:15px;color:var(--ink-2)}
+  .acard .checks{margin-top:10px;padding-top:8px;border-top:1px dashed #C9BFA8;font-size:16px}
+  .acard .checks p{margin:5px 0}
+  .acard .sign{margin-top:10px;padding-top:8px;border-top:1px dashed #C9BFA8;font-size:15px;color:var(--ink-2)}
+  code{
+    font-family:Consolas,"Courier New",monospace;font-size:15px;
+    background:var(--card);border:1px solid var(--line);padding:1px 6px;color:var(--ink-strong);
+  }
+  ol.steps{margin:10px 0 0 22px}
+  ol.steps li{margin:10px 0}
+  ul.rules{margin:10px 0 0 22px}
+  ul.rules li{margin:8px 0}
+  .disclaim{margin-top:14px;padding:12px 16px;border:1px solid var(--red-border);color:var(--red);background:var(--card);border-radius:8px;font-size:16px}
+  footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--ink-2);font-size:15px}
+  @media (max-width:720px){
+    body{padding:20px 14px 40px}
+    h1{font-size:26px}
+    h2{font-size:21px}
+    .stat .num{font-size:30px}
+    .cardbox{padding:16px 14px}
+    .calc{padding:16px 14px}
+    .opt-row{display:block}
+    .opt{margin-top:10px}
+    .statgrid{grid-template-columns:repeat(3,1fr)}
+    table{min-width:600px} /* 窄屏保持列宽可读，靠 .scroll 容器横向滚动 */
+    th{white-space:normal}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>公共设施报修与进度公示<small>repair-lite · 网页版总览（离线单文件，双击即开）</small></h1>
+    <div class="banner">本页全部为虚构样例：「青禾小区」、工单 R-001～R-009、维修人员（物业电工老周等）与报修人称呼（王阿姨、李伯等）均为虚构，日期仅用于演示口径与排版；未存储任何真实个人信息。</div>
+    <div class="meta">57 个测试全过 · 零依赖 · 不联网 · 不上传 · 打印页无脚本无外链 · 口径与 Python 版一致</div>
+  </header>
+
+  <section id="s1">
+    <h2>① 公示看板（示例 · 贴公告栏/电梯口）</h2>
+    <div class="h-bar"></div>
+    <p class="sub">贴出去的那张纸：<strong>只讲公共设施修到哪一步</strong>——不出现报修人姓名、短码，也不出现维修人姓名；居民记住工单编号就能到前台问进度。</p>
+    <div class="cardbox">
+      <div class="cardbox-head">
+        <div class="eyebrow">小区公共设施 · 进度公示</div>
+        <div class="who">青禾小区（样例）<span class="date">基准日：<span class="num-font">2026-12-31</span> 周四</span></div>
+      </div>
+      <p>报修找谁（不会用手机也能报）：<strong>青禾物业服务中心（1 号楼底商）</strong>——到前台登记，或找网格员代登记；报修时留称呼和短码即可，不需要留电话。紧急情况（电梯困人、火情、爆管）请先拨 119/110，不要只等公示。</p>
+      <div class="statgrid" id="statgrid"></div>
+      <p class="chips" id="chips"></p>
+      <p class="sub">提醒线：紧急 1 天、普通 5 天（工具自设，不是法规时限）；超线只提示，不代替物业合同与主管部门要求。</p>
+      <div class="scroll"><table>
+        <thead><tr><th>编号</th><th>位置</th><th>问题</th><th>类别 / 优先</th><th>状态</th><th>进度</th></tr></thead>
+        <tbody id="board-rows"></tbody>
+      </table></div>
+      <h3 style="margin-top:18px;font-size:19px;color:var(--ink-strong)">最近完成（近 30 天）</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>编号</th><th>位置</th><th>问题</th><th>完成日期</th><th>用时</th><th>是否在提醒线内</th></tr></thead>
+        <tbody id="done-rows"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section id="s2">
+    <h2>② 提醒线计算器</h2>
+    <div class="h-bar"></div>
+    <p class="sub">口径只有一条：<strong>超提醒线天数 = 已报天数 − 提醒线天数</strong>（紧急 1 天 / 普通 5 天，只算不欠账，最少 0）；<strong>计划已过天数 = 基准日 − 计划完成日</strong>（只对没完成的单子算）。选优先级和报修日，页面按 <span class="num-font">2026-12-31</span> 算出该提醒的话。默认填的是样例 R-003（普通，12-25 报修）。</p>
+    <div class="calc">
+      <div class="opt-row">
+        <div class="opt">
+          <label for="prio">优先级</label>
+          <select id="prio">
+            <option value="紧急">紧急 · 提醒线 1 天</option>
+            <option value="普通" selected>普通 · 提醒线 5 天</option>
+          </select>
+        </div>
+        <div class="opt">
+          <label for="created">报修日</label>
+          <input type="date" id="created" value="2026-12-25">
+        </div>
+        <div class="opt">
+          <label for="plan">计划完成日（可留空）</label>
+          <input type="date" id="plan" value="2026-12-30">
+        </div>
+      </div>
+      <div class="stat" id="calc-stat">
+        <span class="num" id="calc-days">—</span>
+        <span class="lab" id="calc-label">已报天数</span>
+        <span class="formula" id="calc-formula"></span>
+      </div>
+      <p class="stat-line" id="calc-state"></p>
+      <p class="stat-line" id="calc-action"></p>
+      <p class="sub">口径：排队 = 紧急永远排普通前面，同优先级先报先排；提醒线只做提醒，不是法规时限；计划日过了不能只挂着「处理中」——要么改计划日并写明原因（暂缓必须写原因），要么修好改「待验收」交验收回访表。</p>
+    </div>
+  </section>
+
+  <section id="s3">
+    <h2>③ 派工单（示例 · 仅限物业内部）</h2>
+    <div class="h-bar"></div>
+    <p class="sub">前台每天看的那张内部单子：在办 <strong id="open-n">6</strong> 件按<strong>紧急 → 普通，再按报修日</strong>排队；超提醒线、计划已过的行标红，先处理。<strong>这张表含报修人称呼与短码，请勿公开张贴</strong>——公示栏上那张（第①节）没有这些。</p>
+    <div class="strip" id="desk-strip"></div>
+    <div class="scroll"><table>
+      <thead><tr><th>序号</th><th>工单</th><th>报修人（短码）</th><th>位置 / 问题</th><th>状态 / 类别</th><th>派给谁 / 计划</th><th>提醒</th></tr></thead>
+      <tbody id="desk-rows"></tbody>
+    </table></div>
+    <ul class="rules">
+      <li><strong>派工口径（内部照着做）</strong>：紧急（电梯困人/停梯、消防通道、爆管）先处置或先停用，再补记录。</li>
+      <li>待派单要指定维修人/单位，并填计划完成日；暂缓必须写原因和计划日，不能只写「处理中」。</li>
+      <li>修好后改为「待验收」，把工单交给验收回访表；居民确认后再改「已完成」并填完成日。</li>
+      <li>报修人只留称呼+短码；本工具不存电话/邮箱，出现手机号样式直接拒绝写入，需要沟通由前台在登记簿转达。</li>
+    </ul>
+  </section>
+
+  <section id="s4">
+    <h2>④ 验收回访表（示例 + 空白行）</h2>
+    <div class="h-bar"></div>
+    <p class="sub">修好不算完，居民确认才算：<strong>验收三查</strong>——已修好、正常使用、现场清理；居民签字、回访三选一。回访「不满意」写清原因退回「处理中」，不要直接标完成。</p>
+    <div class="acard">
+      <span class="cid num-font" id="acc-cid">R-004 · 待验收</span>
+      <h3 id="acc-title">1 号楼前小广场 · 地砖翘起，老人易绊倒（虚构样例）</h3>
+      <p class="sub2" id="acc-sub">维修人：物业泥瓦工 · 报修 2026-12-29 · 已换新砖，待居民到现场确认</p>
+      <div class="checks">
+        <p>验收三查（逐项勾）：</p>
+        <p>□ 已修好　　　　□ 正常使用　　　　□ 现场清理</p>
+        <p>回访结果（勾一个）：</p>
+        <p>□ 满意　　　　□ 一般　　　　□ 不满意</p>
+        <p class="sub">勾「不满意」请在备注写原因，并考虑转回「处理中/暂缓」。</p>
+      </div>
+      <div class="sign">居民签字 ____________　日期 ____________　回访人 ____________</div>
+    </div>
+    <div class="acard">
+      <span class="cid num-font">空白行（抽检 / 补录）</span>
+      <h3>空白验收行（打印后手填）</h3>
+      <p class="sub2">打印页自带 2 行备用空行，用于已完成工单的抽检回访：</p>
+      <div class="checks">
+        <p>工单 ________　位置 ____________　维修人 ____________</p>
+        <p>□ 已修好　□ 正常使用　□ 现场清理　　□ 满意　□ 一般　□ 不满意</p>
+      </div>
+      <div class="sign">居民签字 ____________　日期 ____________　回访人 ____________</div>
+    </div>
+  </section>
+
+  <section id="s5">
+    <h2>⑤ 口径对齐与三步换数据</h2>
+    <div class="h-bar"></div>
+    <ul class="rules">
+      <li><strong>提醒线是自设的</strong>：紧急 1 天、普通 5 天写在 <code>config/settings.json</code>，可按小区物业服务合同改；它只是提醒，不是法规时限，也不是投诉时效。</li>
+      <li><strong>暂缓必须交代</strong>：原因 + 计划完成日，缺一个校验直接不过——这是「居民不信『处理中』」的对症药；公示页会原样写出来。</li>
+      <li><strong>隐私硬规则</strong>：只收"称呼 + 字母开头短码"，不收手机号、邮箱（JSON 出现手机号/邮箱样式直接拒绝）；公开公示只列公共位置/问题/进度，不出现报修人与维修人姓名；不碰住户室内维修。</li>
+      <li><strong>不碰钱</strong>：不收款、不算维修资金、不做监管处罚；这些走业主大会与主管部门渠道。</li>
+    </ul>
+    <ol class="steps">
+      <li>看本页示例，然后改 <code>data/repair-tickets.json</code>：工单换成自己小区的（只填位置、问题、称呼、短码、日期与状态），把 <code>community.sample</code> 改成 <code>false</code>，样例横幅消失；</li>
+      <li>命令行跑 <code>python repair_lite.py check --today 2026-12-31</code> 校验，再跑 <code>python repair_lite.py build --today 2026-12-31</code>，在 <code>out/</code> 生成公示看板、派工单、验收回访表三张可打印页；</li>
+      <li>双击对应 <code>out/*.html</code> → <code>Ctrl+P</code> → A4 纵向、默认边距、勾选"背景图形"：公示看板贴公告栏/电梯口，派工单与验收表仅限前台内部使用。</li>
+    </ol>
+    <div class="disclaim">本页及生成的三张打印页均为工具排版演示，小区名、工单、维修人员、报修人称呼与日期全部虚构；请勿用真实业主数据做公开演示；提醒线与处理流程以本地物业服务合同与主管部门要求为准。</div>
+  </section>
+
+  <footer>
+    repair-lite · 公共设施报修与进度公示 · 网页版（虚构样例） · 2026-12-31 第 10 轮改进<br>
+    项目：repair-lite · 测试 57 个全过 · 断网可用，页面不含任何外部请求。
+  </footer>
+</div>
+
+<script>
+"use strict";
+var TODAY = {y:2026, m:12, d:31}; /* 状态基准日固定为 2026-12-31，与 Python check 口径一致 */
+var SLA = {紧急:1, 普通:5};
+var PUBLIC_DONE_DAYS = 30;
+var STATUS_KEY = {待派单:"warn", 处理中:"info", 待验收:"acc", 暂缓:"bad", 已完成:"ok"};
+var REPORTERS = [
+  {id:"r1", name:"王阿姨", card:"A012"},
+  {id:"r2", name:"李伯",   card:"A007"},
+  {id:"r3", name:"陈叔",   card:"A023"},
+  {id:"r4", name:"张叔",   card:"A031"},
+  {id:"r5", name:"小周",   card:"A018"}
+];
+var TICKETS = [
+  {id:"R-001", category:"照明",     location:"3 号楼 2 单元门口", title:"楼道灯连续两晚不亮", desc:"居民晚上下楼看不清，门口台阶较暗。", reporter:"r1", created:"2026-12-28", priority:"普通", status:"待派单", assignee:"", plan:"", done:"", hold:"", note:""},
+  {id:"R-002", category:"电梯",     location:"5 号楼 1 单元",     title:"电梯运行有异响，已停梯", desc:"物业已贴停梯告示，等待维保单位检查。", reporter:"r2", created:"2026-12-31", priority:"紧急", status:"处理中", assignee:"电梯维保单位", plan:"2027-01-01", done:"", hold:"", note:"已贴停梯告示"},
+  {id:"R-003", category:"水管漏水", location:"2 号楼北侧绿化带", title:"地下水管渗水，路面湿滑", desc:"绿化带边不断冒清水，已围挡。", reporter:"r3", created:"2026-12-25", priority:"普通", status:"处理中", assignee:"市政维修队", plan:"2026-12-30", done:"", hold:"", note:"已做临时围挡"},
+  {id:"R-004", category:"路面地砖", location:"1 号楼前小广场",   title:"地砖翘起，老人易绊倒", desc:"已换新砖，等待居民到现场确认。", reporter:"r1", created:"2026-12-29", priority:"普通", status:"待验收", assignee:"物业泥瓦工", plan:"2026-12-30", done:"", hold:"", note:"已换新砖"},
+  {id:"R-005", category:"消防设施", location:"4 号楼消防通道",   title:"通道堆物，灭火器箱被挡", desc:"纸箱和旧家具占用通道，已贴自行清理通知。", reporter:"r4", created:"2026-12-30", priority:"紧急", status:"暂缓", assignee:"物业客服", plan:"2027-01-02", done:"", hold:"住户不在家，待社区联合清理", note:""},
+  {id:"R-006", category:"门禁",     location:"2 号楼 1 单元门",  title:"门禁刷卡失灵", desc:"刷卡无反应，已贴「请手动拉门」提示。", reporter:"r5", created:"2026-12-27", priority:"普通", status:"暂缓", assignee:"门禁维保", plan:"2027-01-03", done:"", hold:"配件未到货", note:"已贴手动拉门提示"},
+  {id:"R-007", category:"水管漏水", location:"6 号楼地下室",     title:"集水井水泵不启动", desc:"更换浮球开关后试机正常。", reporter:"r2", created:"2026-12-18", priority:"紧急", status:"已完成", assignee:"物业水电班", plan:"2026-12-19", done:"2026-12-19", hold:"", note:"更换浮球开关"},
+  {id:"R-008", category:"照明",     location:"小区东门",         title:"门口路灯不亮", desc:"更换灯头后恢复。", reporter:"r3", created:"2026-12-24", priority:"普通", status:"已完成", assignee:"物业电工 老周", plan:"2026-12-26", done:"2026-12-28", hold:"", note:"更换灯头"},
+  {id:"R-009", category:"路面地砖", location:"小区南门",         title:"减速带松动", desc:"重新打膨胀螺栓固定。", reporter:"r5", created:"2026-12-05", priority:"普通", status:"已完成", assignee:"市政施工", plan:"2026-12-08", done:"2026-12-15", hold:"", note:"重新打膨胀螺栓"}
+];
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function mkDate(y,m,d){return new Date(y,m-1,d)}
+function toDate(s){var p=s.split("-");return mkDate(+p[0],+p[1],+p[2])}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function md(d){return d.slice(5,7)+"-"+d.slice(8,10)}
+var T = mkDate(TODAY.y,TODAY.m,TODAY.d);
+
+/* 与 calc.py _enrich 逐条对齐：age、overdue、plan_overdue、resolve、within_sla、progress、alert */
+function enrich(t){
+  var sla = SLA[t.priority];
+  var age = Math.max(0, Math.round((T-toDate(t.created))/864e5));
+  var r = {id:t.id, category:t.category, location:t.location, title:t.title, desc:t.desc,
+           created:t.created, priority:t.priority, status:t.status, assignee:t.assignee,
+           plan:t.plan||"", done:t.done||"", hold:t.hold||"", note:t.note||"", sla:sla, age:age};
+  var rep = null;
+  REPORTERS.forEach(function(x){if(x.id===t.reporter)rep=x;});
+  r.reporter = rep ? rep.name : "";
+  r.reporterCard = rep ? rep.card : "";
+  if(t.status==="已完成"){
+    var resolve = Math.max(0, Math.round((toDate(t.done)-toDate(t.created))/864e5));
+    r.resolve = resolve;
+    r.withinSla = resolve <= sla;
+    r.overdue = 0; r.planOver = 0;
+    r.progress = "";
+    r.alert = "用时 "+resolve+" 天"+(resolve<=sla?"":"（超提醒线 "+(resolve-sla)+" 天）");
+  }else{
+    r.overdue = Math.max(0, age - sla);
+    r.planOver = t.plan ? Math.max(0, Math.round((T-toDate(t.plan))/864e5)) : 0;
+    var parts = [];
+    if(t.status==="待派单") parts.push("已报 "+age+" 天，等待派单");
+    else if(t.status==="处理中") parts.push("派给 "+t.assignee+"；计划 "+md(t.plan)+" 完成");
+    else if(t.status==="待验收"){ parts.push("已报 "+age+" 天；已修好，待居民现场确认"); if(t.plan) parts.push("原计划 "+md(t.plan)); }
+    else if(t.status==="暂缓") parts.push("暂缓原因："+t.hold+"；计划 "+md(t.plan)+" 完成");
+    if(r.planOver>0) parts.push("计划已过 "+r.planOver+" 天");
+    r.progress = parts.join("；");
+    if(r.overdue>0) r.progress += "；超提醒线 "+r.overdue+" 天";
+    r.alert = r.overdue>0 ? "超提醒线 "+r.overdue+" 天" : "已报 "+age+" 天";
+  }
+  return r;
+}
+var ROWS = TICKETS.map(enrich);
+/* 排队：在办按 (priority, created_on, id) 升序 */
+var PR = {紧急:0, 普通:1};
+var QUEUE = ROWS.filter(function(r){return r.status!=="已完成";})
+  .sort(function(a,b){return (PR[a.priority]-PR[b.priority])||(a.created<b.created?-1:a.created>b.created?1:(a.id<b.id?-1:1));});
+var DONE = ROWS.filter(function(r){return r.status==="已完成";})
+  .sort(function(a,b){return (a.done<b.done?1:a.done>b.done?-1:(a.id<b.id?1:-1));});
+var RECENT = DONE.filter(function(r){var d=Math.round((T-toDate(r.done))/864e5);return d>=0&&d<=PUBLIC_DONE_DAYS;});
+var ACCEPT = QUEUE.filter(function(r){return r.status==="待验收";})
+  .sort(function(a,b){return ((a.plan||"9999-99-99")<(b.plan||"9999-99-99")?-1:1)||(a.id<b.id?-1:1);});
+var C = {
+  total:ROWS.length, open:QUEUE.length,
+  pending:QUEUE.filter(function(r){return r.status==="待派单";}).length,
+  inprog:QUEUE.filter(function(r){return r.status==="处理中";}).length,
+  acc:ACCEPT.length,
+  hold:QUEUE.filter(function(r){return r.status==="暂缓";}).length,
+  done:DONE.length,
+  over:QUEUE.filter(function(r){return r.overdue>0;}).length,
+  planOver:QUEUE.filter(function(r){return r.planOver>0;}).length,
+  recent:RECENT.length
+};
+
+/* ① 公示看板：统计卡 + 提醒 chips + 在办表 + 近 30 天完成表（全部不含报修人） */
+(function(){
+  var st = [["在办工单",C.open,""],["待派单",C.pending,""],["处理中",C.inprog,""],["待验收",C.acc,""],["暂缓",C.hold,""],["已完成",C.done,"good"]];
+  document.getElementById("statgrid").innerHTML = st.map(function(s){
+    return '<div class="st '+s[2]+'"><span class="n">'+s[1]+'</span><span class="l">'+s[0]+'</span></div>';
+  }).join("");
+  var chips = [];
+  if(C.over) chips.push('<span class="badge bad">超提醒线 '+C.over+' 件</span>');
+  if(C.planOver) chips.push('<span class="badge warn">计划已过 '+C.planOver+' 件</span>');
+  document.getElementById("chips").innerHTML = chips.length ? chips.join(" ") : "目前没有超提醒线的在办工单。";
+  var h = "";
+  QUEUE.forEach(function(r){
+    var pc = r.priority==="紧急" ? "urgent" : "normal";
+    h += '<tr'+(r.overdue>0||r.planOver>0?' class="overdue"':'')+'>'
+      + '<td class="id">'+esc(r.id)+'</td>'
+      + '<td>'+esc(r.location)+'</td>'
+      + '<td class="t">'+esc(r.title)+'</td>'
+      + '<td>'+esc(r.category)+'<br><span class="'+pc+'">'+esc(r.priority)+'</span></td>'
+      + '<td><span class="badge '+STATUS_KEY[r.status]+'">'+esc(r.status)+'</span></td>'
+      + '<td>'+esc(r.progress)+'</td></tr>';
+  });
+  document.getElementById("board-rows").innerHTML = h;
+  var d = "";
+  RECENT.forEach(function(r){
+    d += '<tr><td class="id">'+esc(r.id)+'</td><td>'+esc(r.location)+'</td><td class="t">'+esc(r.title)+'</td>'
+      + '<td class="num-font">'+esc(r.done)+'</td><td>'+r.resolve+' 天</td>'
+      + '<td class="'+(r.withinSla?'ok-text':'late-text')+'">'+(r.withinSla?'是':'否（超 '+r.sla+' 天提醒线）')+'</td></tr>';
+  });
+  document.getElementById("done-rows").innerHTML = d;
+  document.getElementById("open-n").textContent = C.open;
+})();
+
+/* ② 提醒线计算器：与 calc.py 口径一致（仅未完成工单） */
+function renderCalc(){
+  var prio = document.getElementById("prio").value;
+  var created = document.getElementById("created").value;
+  var plan = document.getElementById("plan").value;
+  var sla = SLA[prio];
+  var box = document.getElementById("calc-stat");
+  if(!created){ box.className="stat alert"; document.getElementById("calc-days").textContent="—";
+    document.getElementById("calc-label").textContent="先填报修日"; document.getElementById("calc-formula").textContent="";
+    document.getElementById("calc-state").textContent="报修日是队列排序和提醒线的起点，必填。";
+    document.getElementById("calc-action").textContent=""; return; }
+  var createdD = toDate(created);
+  if(createdD > T){
+    box.className="stat alert"; document.getElementById("calc-days").textContent="—";
+    document.getElementById("calc-label").textContent="日期有问题";
+    document.getElementById("calc-formula").textContent="";
+    document.getElementById("calc-state").textContent="报修日 "+created+" 在基准日 2026-12-31 之后——数据校验会直接拒绝（plan_on/done_on 也必须不早于报修日）。";
+    document.getElementById("calc-action").textContent=""; return;
+  }
+  var age = Math.round((T-createdD)/864e5);
+  var over = Math.max(0, age - sla);
+  var planOver = plan ? Math.max(0, Math.round((T-toDate(plan))/864e5)) : 0;
+  var isOver = over>0 || planOver>0;
+  box.className = "stat"+(isOver?" alert":"");
+  if(over>0){
+    document.getElementById("calc-days").textContent = "+"+over+" 天";
+    document.getElementById("calc-label").textContent = "超提醒线";
+    document.getElementById("calc-formula").textContent = "= 已报 "+age+" 天 − 提醒线 "+sla+" 天（"+prio+"）";
+  }else{
+    document.getElementById("calc-days").textContent = age+" 天";
+    document.getElementById("calc-label").textContent = "已报天数，未超线";
+    document.getElementById("calc-formula").textContent = "提醒线 "+sla+" 天（"+prio+"）· 还剩 "+(sla-age)+" 天余量";
+  }
+  var line = '<span class="badge '+(isOver?'bad':'ok')+'">'+(isOver?'要提醒':'正常')+'</span> ';
+  line += "已报 <b>"+age+"</b> 天（"+created+" 报修，"+prio+"）";
+  if(over>0) line += "；超提醒线 <b>"+over+"</b> 天";
+  if(planOver>0) line += "；计划完成日已过 <b>"+planOver+"</b> 天";
+  if(!plan) line += "；还没填计划完成日（处理中/待验收/暂缓必须有计划日）";
+  document.getElementById("calc-state").innerHTML = line;
+  var action;
+  if(over>0) action = "该做的事：先跟报修人说一声进展（公示页写清「派给谁、计划哪天」），再更新状态——不能只挂着「处理中」。";
+  else if(planOver>0) action = "该做的事：计划日已过——要么改计划日并说明原因（暂缓必须写原因），要么修好改「待验收」交验收回访表。";
+  else if(!plan) action = "该做的事：指定维修人/单位并填计划完成日；暂缓必须写原因和计划日。";
+  else action = "还没到提醒线：按队列顺序推进——紧急永远排普通前面，同优先级先报先排；到期前把进展写进公示页。";
+  document.getElementById("calc-action").innerHTML = action;
+}
+["prio","created","plan"].forEach(function(id){
+  document.getElementById(id).addEventListener("change",renderCalc);
+});
+renderCalc();
+
+/* ③ 派工单（内部）：含报修人称呼+短码，超线行标红 */
+(function(){
+  document.getElementById("desk-strip").innerHTML =
+    '<span>在办 <b>'+C.open+'</b> 件（待派单 <b>'+C.pending+'</b> · 处理中 <b>'+C.inprog+'</b> · 待验收 <b>'+C.acc+'</b> · 暂缓 <b>'+C.hold+'</b>）</span>'
+    +'<span>超提醒线 <b class="warn">'+C.over+'</b> 件 · 计划已过 <b class="warn">'+C.planOver+'</b> 件</span>'
+    +'<span>已完成 <b>'+C.done+'</b> 件，近 '+PUBLIC_DONE_DAYS+' 天公示 <b>'+C.recent+'</b> 件</span>';
+  var h = "";
+  QUEUE.forEach(function(r,i){
+    var alerts = [];
+    if(r.overdue>0) alerts.push("超提醒线 "+r.overdue+" 天");
+    if(r.planOver>0) alerts.push("计划已过 "+r.planOver+" 天");
+    if(!alerts.length) alerts.push("已报 "+r.age+" 天");
+    var bad = r.overdue>0 || r.planOver>0;
+    var pc = r.priority==="紧急" ? "urgent" : "normal";
+    var detail = r.desc + (r.note ? "；备注："+r.note : "");
+    h += '<tr'+(bad?' class="overdue"':'')+'>'
+      + '<td>'+(i+1)+'</td>'
+      + '<td class="id">'+esc(r.id)+'</td>'
+      + '<td class="who-cell"><strong>'+esc(r.reporter)+'</strong><small>'+esc(r.reporterCard)+'</small></td>'
+      + '<td class="prob"><strong>'+esc(r.title)+'</strong><small>'+esc(r.location)+' ｜ '+esc(detail)+'</small></td>'
+      + '<td><span class="badge '+STATUS_KEY[r.status]+'">'+esc(r.status)+'</span><br><span class="'+pc+'">'+esc(r.priority)+' · '+esc(r.category)+'</span></td>'
+      + '<td class="assign">'+esc(r.assignee||"—")+'<small>'+(r.plan?('计划 '+md(r.plan)):'未定计划')+'</small></td>'
+      + '<td class="'+(bad?'late-text':'normal')+'">'+esc(alerts.join("；"))+'</td></tr>';
+  });
+  document.getElementById("desk-rows").innerHTML = h;
+})();
+
+/* ④ 验收回访示例：按 Python 口径取待验收单（按 plan_on, id 排序取第一件） */
+(function(){
+  if(ACCEPT.length){
+    var r = ACCEPT[0];
+    document.getElementById("acc-cid").textContent = r.id+" · 待验收";
+    document.getElementById("acc-title").textContent = r.location+" · "+r.title+"（虚构样例）";
+    document.getElementById("acc-sub").textContent = "维修人："+r.assignee+" · 报修 "+r.created+" · "+(r.note||r.desc);
+  }
+})();
+</script>
+</body>
+</html>

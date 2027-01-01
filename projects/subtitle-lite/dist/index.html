@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>字幕断句台 · subtitle-lite</title>
+<style>
+/* ============================================================
+   DESIGN TOKEN —— 气质：剪辑软件的字幕轨，不是「AI 排版工具」。
+   上面是操作台（灰白面板），下面是轨道（剪辑软件的深灰面板）。
+   时间码全部等宽字体。禁：渐变、毛玻璃、胶囊、emoji 图标。
+   ============================================================ */
+:root{
+  --bg:#efefec;          /* 操作台灰白 */
+  --panel:#f9f9f7;       /* 上层面板 */
+  --ink:#23262b;
+  --ink-2:#3c4148;
+  --muted:#6b727c;
+  --line:#d4d4cd;
+  --line-strong:#b3b3aa;
+  /* 轨道区（深灰） */
+  --track-bg:#1d1e22;
+  --track-line:#2c2e34;
+  --clip:#3d9dbb;        /* 字幕 clip 青 */
+  --clip-long:#e5484d;   /* 来源句过长 → 红 */
+  --track-ink:#d9dadc;
+  --track-dim:#8d919b;
+  /* 状态 */
+  --warn-ink:#8a2f24;
+  --warn-bg:#f6e8e2;
+  --ok:#1f7a4d;
+  --mono:ui-monospace,Consolas,"Courier New",monospace;
+  --sans:-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.6;font-family:var(--sans)}
+
+.notice{
+  background:var(--warn-bg);color:var(--warn-ink);
+  font-size:13px;padding:9px 16px;border-bottom:2px solid var(--warn-ink);
+}
+.wrap{max-width:1160px;margin:0 auto;padding:22px 20px 60px}
+header h1{font-size:22px;margin:0;letter-spacing:.01em}
+header h1 small{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--muted);margin-left:10px}
+header .sub{margin:4px 0 0;font-size:13.5px;color:var(--muted)}
+
+.cols{display:flex;gap:18px;margin-top:18px;align-items:flex-start}
+.col-in{flex:0 0 340px}
+.col-out{flex:1 1 auto;min-width:0}
+
+/* ---------- 左：进料 ---------- */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:14px}
+.panel+.panel{margin-top:14px}
+.panel h2{font-size:14px;margin:0 0 8px;font-weight:800}
+#src{
+  width:100%;min-height:260px;font:13px/1.7 var(--sans);
+  border:1px solid var(--line-strong);border-radius:3px;padding:10px;color:var(--ink);
+  background:#fff;resize:vertical;outline:none;
+}
+#src:focus{border-color:var(--clip)}
+.btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+button{
+  font:600 13px/1 var(--sans);cursor:pointer;border-radius:3px;padding:8px 14px;
+  border:1px solid var(--line-strong);background:#fff;color:var(--ink-2);
+}
+button:hover{border-color:var(--clip);color:#22606f}
+button.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+button.primary:hover{background:#000;color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.hint{font-size:12px;color:var(--muted);margin:10px 0 0}
+.field{margin-top:12px}
+.field label{display:block;font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:4px}
+.field .val{font-family:var(--mono);font-size:12px;color:var(--muted);margin-left:6px}
+select,input[type=range]{width:100%}
+select{font:13px var(--sans);padding:6px 8px;border:1px solid var(--line-strong);border-radius:3px;background:#fff;color:var(--ink)}
+
+/* ---------- 右：轨道区 ---------- */
+.stats{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:var(--muted);
+  background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px 14px}
+.stats b{font-family:var(--mono);color:var(--ink);font-size:14px}
+.stats .bad b{color:var(--clip-long)}
+
+.longlist{margin-top:12px;display:none}
+.longlist.show{display:block}
+.longlist .head{font-size:13px;font-weight:800;color:var(--clip-long)}
+.longlist ul{margin:6px 0 0;padding:0;list-style:none}
+.longlist li{
+  font-size:13px;background:var(--warn-bg);color:var(--warn-ink);
+  border-left:3px solid var(--clip-long);padding:7px 10px;margin-top:6px;border-radius:0 3px 3px 0;
+}
+.longlist li .n{font-family:var(--mono);font-weight:800;margin-right:8px}
+
+/* 轨道面板：剪辑软件的深灰 */
+.track{margin-top:12px;background:var(--track-bg);border:1px solid var(--track-line);border-radius:5px;padding:14px}
+.track h2{font-size:13px;margin:0 0 10px;color:var(--track-dim);font-weight:700;letter-spacing:.08em}
+.timeline{display:flex;gap:2px;height:26px;align-items:stretch}
+.timeline i{background:var(--clip);border-radius:2px;min-width:3px;opacity:.92}
+.timeline i.long{background:var(--clip-long)}
+.ruler{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--track-dim);margin-top:5px}
+
+.clips{margin-top:14px;max-height:430px;overflow-y:auto;border-top:1px solid var(--track-line)}
+.clip{
+  display:flex;gap:12px;padding:9px 4px;border-bottom:1px solid var(--track-line);
+  font-size:13.5px;color:var(--track-ink);align-items:baseline;
+}
+.clip .no{font-family:var(--mono);font-size:11.5px;color:var(--track-dim);flex:0 0 26px;text-align:right}
+.clip .tc{font-family:var(--mono);font-size:11.5px;color:var(--track-dim);flex:0 0 148px}
+.clip .tx{flex:1 1 auto;min-width:0;overflow-wrap:break-word}
+.clip .du{font-family:var(--mono);font-size:11px;color:var(--track-dim);flex:0 0 52px;text-align:right}
+.clip.long{background:#2a1c1e;border-left:3px solid var(--clip-long)}
+.clip.long .tx{color:#f1b9bb}
+
+/* SRT 输出 */
+.srt{margin-top:12px;background:var(--track-bg);border:1px solid var(--track-line);border-radius:5px;padding:14px}
+.srt h2{font-size:13px;margin:0 0 10px;color:var(--track-dim);font-weight:700;letter-spacing:.08em}
+#srtOut{
+  font:12px/1.7 var(--mono);color:#b7c9ce;background:#151619;border:1px solid #2c2e34;
+  border-radius:3px;padding:10px;max-height:260px;overflow:auto;white-space:pre;margin:0;
+}
+.srt .btns{margin-top:10px}
+
+#emptyTip{
+  display:none;margin-top:12px;background:var(--panel);border:1px dashed var(--line-strong);
+  border-radius:4px;padding:26px;text-align:center;color:var(--muted);font-size:13.5px;
+}
+footer{margin-top:26px;font-size:12px;color:var(--muted)}
+
+@media (max-width:900px){
+  .cols{flex-direction:column}
+  .col-in{flex:1 1 auto;width:100%}
+  .clip .tc{flex-basis:118px}
+  .clip .du{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="notice">本页预填的口播稿是<b>虚构样例（编的）</b>：人物、金额、观点全为演示断句效果而造。下载字幕前，先粘你自己的稿。</div>
+
+<div class="wrap">
+  <header>
+    <h1>字幕断句台<small>subtitle-lite</small></h1>
+    <p class="sub">口播稿粘进来 → 按单行字数上限自动断句 → 按语速估时长 → 出一条可直接拖进剪辑软件的 SRT。全程本机算，断网能用。</p>
+  </header>
+
+  <div class="cols">
+    <!-- 左：进料 -->
+    <div class="col-in">
+      <div class="panel">
+        <h2>口播稿</h2>
+        <textarea id="src" placeholder="把整篇口播稿粘到这里。带不带标点都行——有标点按标点断，没标点按字数硬切。"></textarea>
+        <div class="btns">
+          <button id="btnDemo" type="button">填入示例（虚构演示）</button>
+          <button id="btnClear" type="button">清空</button>
+        </div>
+        <div class="field">
+          <label for="maxLen">每行字数上限<span class="val" id="maxLenVal">14 字</span></label>
+          <input type="range" id="maxLen" min="8" max="20" step="1" value="14">
+        </div>
+        <div class="hint">手机竖屏字幕一行 14 字左右是安全线，再多观众来不及读。</div>
+        <div class="field">
+          <label for="cps">语速<span class="val" id="cpsVal">4.0 字/秒</span></label>
+          <select id="cps">
+            <option value="3.0">3.0 — 慢，适合讲知识</option>
+            <option value="3.5">3.5 — 平常念稿</option>
+            <option value="4.0" selected>4.0 — 财经口播常用</option>
+            <option value="4.5">4.5 — 快，带节奏</option>
+            <option value="5.0">5.0 — 很快，赶着说</option>
+          </select>
+        </div>
+        <div class="hint">时长 = 字数 ÷ 语速 + 标点停顿，句号歇 0.30 秒，逗号歇 0.12 秒。</div>
+      </div>
+    </div>
+
+    <!-- 右：轨道 -->
+    <div class="col-out">
+      <div id="emptyTip">粘一段口播稿进来，轨道立刻铺满——左边也可以先点「填入示例」看个样。</div>
+
+      <div id="outWrap" style="display:none">
+        <div class="stats" id="stats"></div>
+
+        <div class="longlist" id="longlist"></div>
+
+        <div class="track">
+          <h2>字幕轨 · 预览</h2>
+          <div class="timeline" id="timeline"></div>
+          <div class="ruler"><span>0:00</span><span id="rulerMid"></span><span id="rulerEnd"></span></div>
+          <div class="clips" id="clips"></div>
+        </div>
+
+        <div class="srt">
+          <h2>SRT · 可直接拖进剪辑软件</h2>
+          <pre id="srtOut"></pre>
+          <div class="btns">
+            <button id="btnCopy" type="button">复制 SRT</button>
+            <button id="btnDl" type="button" class="primary">下载 .srt 文件</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>零外链 · 零 API · 不联网不上传 · 同一份稿同一次结果（可复现）。时长是估算，粗剪对轨够用，精剪手动微调。</footer>
+</div>
+
+<script id="subtitle-core">
+/* 核心逻辑：断句 → 计时 → SRT。无 DOM、无随机、同输入同结果。 */
+(function () {
+  'use strict';
+
+  var PAUSE_STOP = 0.30;   /* 句号类停顿（秒） */
+  var PAUSE_MID = 0.12;    /* 逗号类停顿 */
+  var PAUSE_NONE = 0.08;   /* 无标点 */
+  var MIN_DUR = 0.8;       /* 单条字幕最短时长 */
+  var CONNECTORS = ['但是','可是','不过','然而','所以','因为','然后','接着','而且','并且',
+    '其实','另外','如果','要是','只要','现在','后来','结果','反正','总之','比如',
+    '意思就是','就是说','这个','那个','还是','最后','首先','其次'];
+  /* 过长句红线：整句字数 > 上限 × 2.2 就标红 */
+  var LONG_FACTOR = 2.2;
+
+  function normalize(text) {
+    return String(text == null ? '' : text)
+      .replace(/\r\n?/g, '\n')
+      .replace(/[ \t\u3000]+/g, ' ')
+      .replace(/ ?\n ?/g, '\n')
+      .trim();
+  }
+
+  /* 按句号级标点切整句（用于过长句标红） */
+  function splitSentences(text) {
+    var t = normalize(text);
+    if (!t) return [];
+    var parts = t.split(/(?<=[。！？…\n])/);
+    var out = [];
+    parts.forEach(function (p) {
+      var s = p.replace(/\n/g, '').trim();
+      if (s) out.push(s);
+    });
+    return out;
+  }
+
+  /* 按全部标点+换行切短语；尾部标点附着在前段（停顿用），
+     并记录所属整句索引 sen（过长句标红用）——句号级标点或换行后 sen+1。 */
+  function splitPhrases(text) {
+    var t = normalize(text);
+    if (!t) return [];
+    var out = [];
+    var buf = '';
+    var puncts = '。！？；，、：…';
+    var sen = 0;
+    for (var i = 0; i < t.length; i++) {
+      var ch = t[i];
+      if (ch === '\n') {
+        if (buf.trim()) out.push({ text: buf.trim(), punct: '', sen: sen });
+        buf = '';
+        sen++;
+        continue;
+      }
+      buf += ch;
+      if (puncts.indexOf(ch) !== -1) {
+        /* 连续标点一并吃掉（如 ？！） */
+        while (i + 1 < t.length && puncts.indexOf(t[i + 1]) !== -1) { buf += t[i + 1]; i++; }
+        if (buf.trim()) out.push({ text: buf.trim(), punct: buf.trim().slice(-1), sen: sen });
+        buf = '';
+        if (/[。！？…]/.test(ch)) sen++;
+      }
+    }
+    if (buf.trim()) out.push({ text: buf.trim(), punct: '', sen: sen });
+    return out;
+  }
+
+  /* 超长短语 → 多行。先按段数均分找切点，切点附近回退到连接词前。 */
+  function breakIntoLines(phrase, maxLen) {
+    var s = String(phrase || '');
+    if (!s) return [];
+    if (s.length <= maxLen) return [s];
+    var cuts = [];
+    var pos = 0;
+    var n = Math.ceil(s.length / maxLen);
+    var target = s.length / n;
+    while (s.length - pos > maxLen) {
+      var want = Math.min(pos + Math.max(2, Math.round(target)), s.length - Math.ceil((s.length - pos) / Math.ceil((s.length - pos) / maxLen)));
+      /* 在 [want-3, want] 内找连接词起点 */
+      var cut = want, found = -1;
+      for (var k = 0; k < CONNECTORS.length; k++) {
+        var w = CONNECTORS[k];
+        var idx = s.indexOf(w, Math.max(pos + 2, want - 3));
+        if (idx !== -1 && idx <= want && idx > pos + 1 && idx < s.length - 1) {
+          if (idx > found) found = idx;
+        }
+      }
+      if (found !== -1) cut = found;
+      if (cut <= pos + 1) cut = pos + Math.max(1, Math.round(target));
+      if (cut >= s.length - 1) { break; }
+      cuts.push(cut);
+      pos = cut;
+    }
+    var lines = [];
+    var prev = 0;
+    cuts.forEach(function (c) { lines.push(s.slice(prev, c)); prev = c; });
+    lines.push(s.slice(prev));
+    return lines;
+  }
+
+  function pauseOf(punct) {
+    if (/[。！？；…]/.test(punct)) return PAUSE_STOP;
+    if (/[，、：]/.test(punct)) return PAUSE_MID;
+    return PAUSE_NONE;
+  }
+
+  function fmtSrt(tMs) {
+    var ms = Math.max(0, Math.round(tMs));
+    var h = Math.floor(ms / 3600000);
+    var m = Math.floor(ms % 3600000 / 60000);
+    var s = Math.floor(ms % 60000 / 1000);
+    var r = ms % 1000;
+    return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s + ',' + (r < 10 ? '00' : r < 100 ? '0' : '') + r;
+  }
+
+  function durOf(text, punct, cps) {
+    var base = text.length / cps;
+    return Math.max(MIN_DUR, base) + pauseOf(punct);
+  }
+
+  /* 主入口：text → clips + srt */
+  function build(text, maxLen, cps) {
+    maxLen = Math.min(20, Math.max(6, Math.round(maxLen) || 14));
+    cps = Number(cps) > 0 ? Number(cps) : 4.0;
+    var t = normalize(text);
+    var sentences = splitSentences(t);
+    var longLimit = Math.round(maxLen * LONG_FACTOR);
+    var longList = [];
+    var longFlags = [];
+    sentences.forEach(function (sen) {
+      var chars = sen.length;
+      var isLong = chars > longLimit;
+      longFlags.push(isLong);
+      if (isLong) longList.push({ text: sen, chars: chars, limit: longLimit });
+    });
+
+    var clips = [];
+    var cursor = 0; /* 毫秒 */
+    if (t) {
+      var phrases = splitPhrases(t);
+      phrases.forEach(function (ph) {
+        var isLong = longFlags[ph.sen] || false;
+        var lines = breakIntoLines(ph.text, maxLen);
+        lines.forEach(function (line, li) {
+          var durMs = Math.round(durOf(line, li === lines.length - 1 ? ph.punct : '', cps) * 1000);
+          clips.push({
+            text: line,
+            chars: line.length,
+            start: cursor,
+            end: cursor + durMs,
+            long: isLong
+          });
+          cursor += durMs;
+        });
+      });
+    }
+
+    var totalChars = t ? t.replace(/\n/g, '').length : 0;
+    var srt = toSRT(clips);
+    return {
+      clips: clips,
+      srt: srt,
+      totalMs: cursor,
+      chars: totalChars,
+      longList: longList,
+      longLimit: longLimit,
+      maxLen: maxLen,
+      cps: cps
+    };
+  }
+
+  function toSRT(clips) {
+    var out = [];
+    clips.forEach(function (c, i) {
+      out.push(String(i + 1));
+      out.push(fmtSrt(c.start) + ' --> ' + fmtSrt(c.end));
+      out.push(c.text);
+      out.push('');
+    });
+    return out.join('\n');
+  }
+
+  var SAMPLE = [
+    '新手开户就送手机？我劝你先把这句话听完。',
+    '这个事儿我查了三天，结论很简单，天上不会掉手机。',
+    '券商拉新确实卷，但成本永远从别的地方回来，返现、提成、还是你的交易频率，总有一处要还。',
+    '很多人开完户就满仓干，第一年亏掉两成是常态，我身边就有活例子，朋友小周去年三月入市，四个月亏了一万二，本金十万，他说最大的问题是根本不知道自己为什么买。',
+    '所以今天这条视频你就记住三个动作，先定金额再定标的，单笔不超过总仓位的两成，最后每月复盘一次，别把账户当朋友圈。'
+  ].join('\n');
+
+  globalThis.__SUBTITLE_API__ = {
+    normalize: normalize,
+    splitSentences: splitSentences,
+    splitPhrases: splitPhrases,
+    breakIntoLines: breakIntoLines,
+    build: build,
+    toSRT: toSRT,
+    fmtSrt: fmtSrt,
+    durOf: durOf,
+    pauseOf: pauseOf,
+    SAMPLE: SAMPLE,
+    PAUSE_STOP: PAUSE_STOP,
+    PAUSE_MID: PAUSE_MID,
+    PAUSE_NONE: PAUSE_NONE,
+    MIN_DUR: MIN_DUR,
+    LONG_FACTOR: LONG_FACTOR
+  };
+})();
+</script>
+
+<script>
+/* UI 绑定：输入即重算，无生成按钮 */
+(function () {
+  'use strict';
+  var api = globalThis.__SUBTITLE_API__;
+  var $ = function (id) { return document.getElementById(id); };
+  var src = $('src'), maxLen = $('maxLen'), cps = $('cps');
+  var outWrap = $('outWrap'), emptyTip = $('emptyTip');
+
+  function render() {
+    var text = src.value;
+    var m = Number(maxLen.value), c = Number(cps.value);
+    $('maxLenVal').textContent = m + ' 字';
+    $('cpsVal').textContent = c.toFixed(1) + ' 字/秒';
+    if (!text.trim()) {
+      outWrap.style.display = 'none';
+      emptyTip.style.display = 'block';
+      return;
+    }
+    outWrap.style.display = '';
+    emptyTip.style.display = 'none';
+
+    var r = api.build(text, m, c);
+    var durSec = Math.round(r.totalMs / 1000);
+    var mm = Math.floor(durSec / 60), ss = durSec % 60;
+    $('stats').innerHTML =
+      '<span>字数 <b>' + r.chars + '</b></span>' +
+      '<span>字幕条数 <b>' + r.clips.length + '</b></span>' +
+      '<span>预估总时长 <b>' + mm + ':' + (ss < 10 ? '0' : '') + ss + '</b></span>' +
+      '<span class="bad' + (r.longList.length ? ' on' : '') + '">过长句 <b>' + r.longList.length + '</b> 句（红线 ' + r.longLimit + ' 字）</span>';
+
+    /* 过长句提醒 */
+    var ll = $('longlist');
+    if (r.longList.length) {
+      ll.className = 'longlist show';
+      ll.innerHTML = '<div class="head">这几句超长，断出来会很碎——能改写就先改写：</div><ul>' +
+        r.longList.map(function (s) {
+          return '<li><span class="n">' + s.chars + ' 字</span>' + s.text + '</li>';
+        }).join('') + '</ul>';
+    } else {
+      ll.className = 'longlist';
+      ll.innerHTML = '';
+    }
+
+    /* 时间轴概览：按时长占比铺 clip */
+    var tl = $('timeline');
+    tl.innerHTML = r.clips.map(function (c) {
+      var pct = r.totalMs ? (c.end - c.start) / r.totalMs * 100 : 0;
+      return '<i class="' + (c.long ? 'long' : '') + '" style="width:' + pct.toFixed(2) + '%" title="' + c.text.replace(/"/g, '&quot;') + '"></i>';
+    }).join('');
+    $('rulerMid').textContent = api.fmtSrt(r.totalMs / 2).slice(3, 7);
+    $('rulerEnd').textContent = api.fmtSrt(r.totalMs).slice(3, 11);
+
+    /* 逐条列表 */
+    $('clips').innerHTML = r.clips.map(function (c, i) {
+      return '<div class="clip' + (c.long ? ' long' : '') + '">' +
+        '<span class="no">' + (i + 1) + '</span>' +
+        '<span class="tc">' + api.fmtSrt(c.start).slice(3, 11) + ' → ' + api.fmtSrt(c.end).slice(3, 11) + '</span>' +
+        '<span class="tx">' + c.text + '</span>' +
+        '<span class="du">' + ((c.end - c.start) / 1000).toFixed(1) + 's</span>' +
+        '</div>';
+    }).join('');
+
+    $('srtOut').textContent = r.srt;
+    $('srtOut').scrollTop = 0;
+  }
+
+  /* 复制：file:// 下走 textarea + execCommand */
+  function copyText(str, btn) {
+    var ta = document.createElement('textarea');
+    ta.value = str;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    var old = btn.textContent;
+    btn.textContent = ok ? '已复制' : '复制失败，手动全选预览框';
+    setTimeout(function () { btn.textContent = old; }, 1400);
+  }
+
+  $('btnDemo').addEventListener('click', function () {
+    src.value = api.SAMPLE;
+    render();
+  });
+  $('btnClear').addEventListener('click', function () {
+    src.value = '';
+    render();
+    src.focus();
+  });
+  $('btnCopy').addEventListener('click', function () {
+    var t = $('srtOut').textContent;
+    if (t) copyText(t, $('btnCopy'));
+  });
+  $('btnDl').addEventListener('click', function () {
+    var t = $('srtOut').textContent;
+    if (!t) return;
+    var blob = new Blob(['\ufeff' + t], { type: 'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '字幕-' + new Date().toISOString().slice(0, 10) + '.srt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  });
+
+  src.addEventListener('input', render);
+  maxLen.addEventListener('input', render);
+  cps.addEventListener('change', render);
+  render();
+})();
+</script>
+</body>
+</html>

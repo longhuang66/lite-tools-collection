@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>选题打分台 · topic-lite（本地离线）</title>
+<style>
+/* ============================================================
+   DESIGN TOKEN —— 气质：编辑部选题墙。
+   稿纸白 + 墨色钢笔字 + 一支编辑红铅笔。方角、细线、留白。
+   禁：渐变、毛玻璃、胶囊圆角堆、emoji 图标、彩色卡片堆、悬浮位移。
+   ============================================================ */
+:root{
+  --paper:#f8f6f0;        /* 稿纸白 */
+  --card:#fffdf8;         /* 卡片纸 */
+  --ink:#22242a;          /* 钢笔墨 */
+  --ink-2:#3d4148;
+  --muted:#6b7078;
+  --faint:#8d9199;
+  --line:#d9d4c6;
+  --line-strong:#b8b2a0;
+  --red:#b23a2a;          /* 编辑红铅笔 */
+  --red-deep:#8f2c1f;
+  --red-bg:#f7ebe8;
+  --sticky-bg:#f5ecd0;    /* 便签黄 */
+  --sticky-line:#d9c66b;
+  --sticky-ink:#5d4a12;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;
+  --serif:Georgia,"Times New Roman","Songti SC","SimSun",serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);line-height:1.65;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Roboto,sans-serif;
+  background-image:repeating-linear-gradient(0deg,transparent,transparent 31px,rgba(185,178,160,.14) 31px,rgba(185,178,160,.14) 32px);
+}
+a{color:var(--red-deep)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.wrap{max-width:1060px;margin:0 auto;padding:30px 18px 64px}
+
+/* ---------- 头部 ---------- */
+.eyebrow{font-size:12px;letter-spacing:.22em;color:var(--red-deep);font-weight:700;font-family:var(--serif)}
+h1{font-family:var(--serif);font-size:27px;line-height:1.3;margin:8px 0 6px;font-weight:700;letter-spacing:.02em}
+.lead{margin:0;font-size:14px;color:var(--ink-2);max-width:720px}
+.lead b{color:var(--ink)}
+.notice{
+  margin:16px 0 0;padding:10px 14px;background:var(--sticky-bg);
+  border:1px solid var(--sticky-line);border-left:4px solid var(--sticky-line);
+  font-size:13.5px;color:var(--sticky-ink);
+}
+.notice b{color:#4a3a08}
+
+/* ---------- 主体两栏 ---------- */
+.board{display:grid;grid-template-columns:330px 1fr;gap:20px;align-items:start;margin-top:20px}
+@media (max-width:820px){.board{grid-template-columns:1fr}}
+
+/* ---------- 左：登记单（录入表单） ---------- */
+.form{
+  background:var(--card);border:1px solid var(--line-strong);padding:16px 16px 14px;
+  position:sticky;top:12px;
+}
+.form h2{font-family:var(--serif);font-size:16px;margin:0 0 4px;font-weight:700}
+.form .sub{font-size:12px;color:var(--muted);margin:0 0 12px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;color:var(--ink-2)}
+.field input[type=text],.field textarea{
+  width:100%;font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line-strong);
+  background:#fff;color:var(--ink);resize:vertical;
+}
+.field textarea{min-height:44px}
+.field input::placeholder,.field textarea::placeholder{color:var(--faint)}
+.dim{margin-bottom:10px}
+.dim-head{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px}
+.dim-head b{color:var(--ink-2)}
+.dim-head .val{font-family:var(--mono);font-weight:700;color:var(--red-deep)}
+.dim input[type=range]{width:100%;margin:4px 0 0;accent-color:var(--red);height:22px}
+.dim .hint{font-size:11px;color:var(--faint);margin-top:1px}
+.preview{font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line-strong);padding-top:8px;margin:2px 0 10px}
+.preview b{font-family:var(--mono);color:var(--ink)}
+.btn{
+  font:inherit;font-size:14px;font-weight:700;cursor:pointer;width:100%;
+  background:var(--red);color:#fff;border:1px solid var(--red-deep);padding:9px 12px;
+}
+.btn:hover{background:var(--red-deep)}
+.btn.ghost{background:transparent;color:var(--ink-2);border:1px solid var(--line-strong);font-weight:600;margin-top:8px}
+.btn.ghost:hover{border-color:var(--red);color:var(--red-deep);background:transparent}
+.err{font-size:12px;color:var(--red-deep);margin:6px 0 0;min-height:1em}
+.storage-note{font-size:11px;color:var(--faint);margin-top:10px}
+
+/* ---------- 右：选题墙 ---------- */
+.wall-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;margin:0 0 10px}
+.wall-head h2{font-family:var(--serif);font-size:18px;margin:0;font-weight:700}
+.wall-head .rule{font-size:12px;color:var(--muted)}
+.empty-wall{border:1px dashed var(--line-strong);padding:26px 16px;text-align:center;color:var(--muted);font-size:13.5px;background:var(--card)}
+
+.tcard{
+  background:var(--card);border:1px solid var(--line-strong);padding:14px 16px 12px;margin-bottom:12px;
+  position:relative;
+}
+.tcard.first{border:2px solid var(--red);background:#fffef9}
+.rankline{display:flex;align-items:baseline;gap:10px}
+.rank-no{font-family:var(--serif);font-size:26px;font-weight:700;color:var(--line-strong);line-height:1}
+.tcard.first .rank-no{color:var(--red)}
+.tname{font-family:var(--serif);font-size:17.5px;font-weight:700;line-height:1.4;margin:0}
+.stamp{
+  font-size:11.5px;font-weight:800;letter-spacing:.08em;color:var(--red-deep);
+  border:2px solid var(--red);padding:1px 8px;transform:rotate(-2deg);display:inline-block;
+  background:var(--red-bg);white-space:nowrap;
+}
+.tag-sample{font-size:11px;color:var(--sticky-ink);background:var(--sticky-bg);border:1px solid var(--sticky-line);padding:0 6px;white-space:nowrap}
+.tnote{font-size:13px;color:var(--ink-2);margin:6px 0 0}
+.dimchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.dimchips span{font-size:11.5px;color:var(--ink-2);border:1px solid var(--line);background:#fbf9f2;padding:1px 7px;font-family:var(--mono)}
+.total{margin-left:auto;display:flex;align-items:baseline;gap:2px;font-family:var(--mono)}
+.total b{font-size:22px;color:var(--ink)}
+.total i{font-style:normal;font-size:11px;color:var(--faint)}
+.card-foot{display:flex;align-items:center;gap:10px;margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.ctime{font-size:11px;color:var(--faint);font-family:var(--mono)}
+.del{
+  font:inherit;font-size:12px;cursor:pointer;margin-left:auto;background:transparent;
+  border:1px solid var(--line-strong);color:var(--muted);padding:2px 10px;
+}
+.del:hover{border-color:var(--red);color:var(--red-deep)}
+
+/* ---------- 导出条 ---------- */
+.export{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 0;
+}
+.export .btn-line{
+  font:inherit;font-size:13px;font-weight:700;cursor:pointer;background:var(--card);
+  border:1px solid var(--red-deep);color:var(--red-deep);padding:6px 14px;
+}
+.export .btn-line:hover{background:var(--red);color:#fff}
+.export .copy-msg{font-size:12px;color:var(--red-deep)}
+
+/* ---------- 口径边界 ---------- */
+.fine{margin-top:30px;border-top:1px solid var(--line-strong);padding-top:14px}
+.fine h2{font-family:var(--serif);font-size:15px;margin:0 0 8px}
+.fine ul{margin:0;padding-left:1.3em;font-size:12.5px;color:var(--muted)}
+.fine li{margin-bottom:5px}
+.fine b{color:var(--ink-2)}
+footer{margin-top:22px;font-size:11.5px;color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">TOPIC WALL · 选题会墙</div>
+    <h1>选题打分台（topic-lite）</h1>
+    <p class="lead">把一摞「都想做」的选题摊在墙上，五个维度各打 0–10 分，<b>总分自动排序，墙上圈出先做哪条</b>，导出一份能直接贴进工作清单的 md。全程本机打分，不联网、不上传。</p>
+    <div class="notice" id="notice">
+      <b>虚构样例明示：</b>下面预填的 3 条选题是<b>编的（虚构样例）</b>，只为演示打分和排序效果，不是真实选题，也不构成任何事实陈述。点「清空示例」后录入你自己的选题再开始用。
+    </div>
+  </header>
+
+  <div class="board">
+
+    <!-- 左：登记单 -->
+    <form class="form" id="form" onsubmit="return false;">
+      <h2>登记一条选题</h2>
+      <p class="sub">五个维度各 0–10 分，拖完滑杆点添加，墙上自动排序。</p>
+      <div class="field">
+        <label for="fTitle">选题（一句话，≤60 字）</label>
+        <input type="text" id="fTitle" maxlength="60" placeholder="例：小区快递柜超时收费，该谁说了算">
+      </div>
+      <div class="field">
+        <label for="fNote">备注（可选，≤100 字）</label>
+        <textarea id="fNote" maxlength="100" placeholder="为什么想做 / 手里有什么料 / 打算怎么拍"></textarea>
+      </div>
+      <div id="dims"></div>
+      <p class="preview">当前合计 <b id="pTotal">30</b> / 50</p>
+      <button class="btn" type="button" id="btnAdd">贴上墙（添加）</button>
+      <p class="err" id="fErr"></p>
+      <button class="btn ghost" type="button" id="btnClear">清空示例（3 条虚构样例）</button>
+      <p class="storage-note">数据自动存本机浏览器（localStorage），清浏览器缓存会丢，重要清单请导出 md 备份。</p>
+    </form>
+
+    <!-- 右：选题墙 -->
+    <section>
+      <div class="wall-head">
+        <h2>选题墙</h2>
+        <span class="rule">总分 = 痛点 + 新奇 + 证据 + 可拍性 + 时效（满分 50）· 同分先看时效</span>
+      </div>
+      <div class="export">
+        <button class="btn-line" type="button" id="btnMd">导出 md 清单</button>
+        <button class="btn-line" type="button" id="btnCopy">复制 md</button>
+        <span class="copy-msg" id="copyMsg"></span>
+      </div>
+      <div id="wall"></div>
+    </section>
+
+  </div>
+
+  <div class="fine" id="fine">
+    <h2>口径与边界</h2>
+    <ul>
+      <li><b>痛点</b>：看得见、说得出的具体麻烦，越日常越痛（0 没有 / 10 逢人就吐槽的那种）。</li>
+      <li><b>新奇</b>：别人没写烂的角度；同题如果满屏都是，分数就该压下去。</li>
+      <li><b>证据</b>：你手里有多少可核实的料——能拍到的人、场景、单据、截图。</li>
+      <li><b>可拍性</b>：三天内能不能拍到画面；纯口播空谈就别给高分。</li>
+      <li><b>时效</b>：再不做就凉了吗？长尾选题（如政策解读）打低些也合理。</li>
+      <li><b>边界</b>：分数是主观量化，只帮你排先后，<b>不保证效果、不判断真假</b>；选题里引用的事实发布前请自行核实。</li>
+      <li><b>同分规则</b>：总分相同 → 比时效，再比痛点，再按录入先后，结果固定可复现。</li>
+      <li><b>存档</b>：数据只存在本机浏览器 localStorage，导出的 md 才是可带走的备份。</li>
+    </ul>
+  </div>
+
+  <footer>topic-lite · 单文件离线页 · 零外链零 API · 数据不出本机 · 本页仅为本地工具，未对外发布</footer>
+</div>
+
+<script id="topic-core">
+/* ===== 纯逻辑核心（无 DOM），测试直接提取本段执行 ===== */
+var TOPIC_KEY = 'topic-lite:v1';
+var TOPIC_MAX = 50;
+var TOPIC_DIMS = [
+  { key: 'pain',       name: '痛点',   hint: '看得见的具体麻烦，越日常越痛' },
+  { key: 'novelty',    name: '新奇',   hint: '别人没写烂的角度' },
+  { key: 'evidence',   name: '证据',   hint: '可核实的料：人、场景、单据、截图' },
+  { key: 'shootable',  name: '可拍性', hint: '三天内能拍到画面吗' },
+  { key: 'timeliness', name: '时效',   hint: '再不做就凉了吗' }
+];
+
+function clampScore(n) {
+  n = Math.round(Number(n));
+  if (!isFinite(n)) n = 0;
+  return Math.min(10, Math.max(0, n));
+}
+
+function topicTotal(dims) {
+  var s = 0;
+  for (var i = 0; i < 5; i++) s += clampScore(dims[i]);
+  return s;
+}
+
+function makeId(now, seq) {
+  return 't' + now.toString(36) + '-' + seq.toString(36);
+}
+
+/* 排序：总分降序 → 时效 → 痛点 → 录入先后。结果固定可复现 */
+function sortTopics(list) {
+  var arr = (list || []).slice();
+  arr.sort(function (a, b) {
+    var d;
+    d = topicTotal(b.dims) - topicTotal(a.dims); if (d) return d;
+    d = clampScore(b.dims[4]) - clampScore(a.dims[4]); if (d) return d;
+    d = clampScore(b.dims[0]) - clampScore(a.dims[0]); if (d) return d;
+    d = (a.createdAt || 0) - (b.createdAt || 0); if (d) return d;
+    return String(a.id || '').localeCompare(String(b.id || ''));
+  });
+  return arr;
+}
+
+function recommendIndex(sorted) {
+  return (sorted && sorted.length) ? 0 : -1;
+}
+
+/* 清洗外部数据：非法条目丢弃，字段兜底，最多 TOPIC_MAX 条 */
+function sanitizeTopics(raw) {
+  if (!Array.isArray(raw)) return [];
+  var out = [];
+  for (var i = 0; i < raw.length && out.length < TOPIC_MAX; i++) {
+    var t = raw[i];
+    if (!t || typeof t !== 'object') continue;
+    var title = String(t.title == null ? '' : t.title).trim().replace(/\s+/g, ' ').slice(0, 60);
+    if (!title) continue;
+    var dims = [];
+    for (var d = 0; d < 5; d++) {
+      var v = Array.isArray(t.dims) ? t.dims[d] : 0;
+      dims.push(clampScore(v == null ? 0 : v));
+    }
+    out.push({
+      id: String(t.id || makeId(Date.now(), out.length)).slice(0, 40),
+      title: title,
+      note: String(t.note == null ? '' : t.note).trim().replace(/\s+/g, ' ').slice(0, 100),
+      dims: dims,
+      createdAt: isFinite(Number(t.createdAt)) ? Number(t.createdAt) : 0,
+      sample: !!t.sample
+    });
+  }
+  return out;
+}
+
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function fmtStamp(ms) {
+  var dt = new Date(ms);
+  return dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate())
+    + ' ' + pad2(dt.getHours()) + ':' + pad2(dt.getMinutes());
+}
+
+/* 导出 md 清单：确定性输出，同输入同结果 */
+function buildMarkdown(sorted, nowMs) {
+  var L = [];
+  var n = (sorted || []).length;
+  L.push('# 选题清单（topic-lite 导出）');
+  L.push('');
+  L.push('- 导出时间：' + fmtStamp(nowMs));
+  L.push('- 共 ' + n + ' 条 · 口径：痛点+新奇+证据+可拍性+时效（各 0–10 分，满分 50）· 同分先看时效');
+  L.push('- 注意：分数是主观打分，只管先后、不保效果；涉及的事实发布前请自行核实。');
+  L.push('');
+  if (!n) {
+    L.push('（墙上还没有选题）');
+    return L.join('\n');
+  }
+  L.push('## ★ 先做这条');
+  L.push('');
+  L.push('1. **' + sorted[0].title + '** —— ' + topicTotal(sorted[0].dims) + '/50');
+  L.push('   - 打分：痛点' + sorted[0].dims[0] + ' · 新奇' + sorted[0].dims[1] + ' · 证据' + sorted[0].dims[2] + ' · 可拍' + sorted[0].dims[3] + ' · 时效' + sorted[0].dims[4]);
+  if (sorted[0].note) L.push('   - 备注：' + sorted[0].note);
+  L.push('');
+  if (n > 1) {
+    L.push('## 其余候选（按总分排序）');
+    L.push('');
+    for (var i = 1; i < n; i++) {
+      var t = sorted[i];
+      L.push((i + 1) + '. **' + t.title + '** —— ' + topicTotal(t.dims) + '/50');
+      L.push('   - 打分：痛点' + t.dims[0] + ' · 新奇' + t.dims[1] + ' · 证据' + t.dims[2] + ' · 可拍' + t.dims[3] + ' · 时效' + t.dims[4]);
+      if (t.note) L.push('   - 备注：' + t.note);
+    }
+  }
+  return L.join('\n');
+}
+
+/* 3 条虚构样例（页面明示，样例自带 sample 标记） */
+var TOPIC_SAMPLES = [
+  { id: 's1', title: '小区快递柜超时收费，该谁说了算', note: '虚构样例：演示高分痛点题怎么排第一', dims: [9, 5, 6, 8, 8], createdAt: 1, sample: true },
+  { id: 's2', title: '老年手机课一期难求，社区教室坐不下', note: '虚构样例：演示可拍性拉分的题', dims: [8, 6, 5, 9, 7], createdAt: 2, sample: true },
+  { id: 's3', title: '便利店半夜聚满代驾司机，等单像开盲盒', note: '虚构样例：演示新奇分高但证据一般', dims: [7, 9, 5, 7, 6], createdAt: 3, sample: true }
+];
+
+if (typeof globalThis !== 'undefined') {
+  globalThis.__TOPIC_API__ = {
+    KEY: TOPIC_KEY, MAX: TOPIC_MAX, DIMS: TOPIC_DIMS,
+    clampScore: clampScore, total: topicTotal, makeId: makeId,
+    sort: sortTopics, recommend: recommendIndex,
+    sanitize: sanitizeTopics, markdown: buildMarkdown,
+    stamp: fmtStamp, SAMPLES: TOPIC_SAMPLES
+  };
+}
+</script>
+
+<script>
+/* ===== 界面层（依赖上面的 __TOPIC_API__） ===== */
+(function () {
+  var A = window.__TOPIC_API__;
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('form'), wall = $('wall'), fTitle = $('fTitle'), fNote = $('fNote');
+  var fErr = $('fErr'), pTotal = $('pTotal'), copyMsg = $('copyMsg');
+  var sliders = [];
+
+  /* 渲染五根滑杆 */
+  var dimsBox = $('dims');
+  A.DIMS.forEach(function (d, i) {
+    var div = document.createElement('div');
+    div.className = 'dim';
+    div.innerHTML =
+      '<div class="dim-head"><b>' + d.name + '</b><span class="val" id="v' + i + '">6</span></div>' +
+      '<input type="range" id="r' + i + '" min="0" max="10" step="1" value="6" aria-label="' + d.name + '打分">' +
+      '<div class="hint">' + d.hint + '</div>';
+    dimsBox.appendChild(div);
+  });
+
+  function getFormDims() {
+    return sliders.map(function (r) { return A.clampScore(r.value); });
+  }
+  function refreshPreview() {
+    var dims = getFormDims();
+    sliders.forEach(function (r, i) { $('v' + i).textContent = dims[i]; });
+    pTotal.textContent = A.total(dims);
+  }
+  sliders = A.DIMS.map(function (d, i) { return $('r' + i); });
+  sliders.forEach(function (r) { r.addEventListener('input', refreshPreview); });
+  refreshPreview();
+
+  /* 存取 localStorage */
+  function load() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(A.KEY) || 'null');
+      var list = A.sanitize(raw && raw.topics);
+      if (raw && Array.isArray(raw.topics) && list.length !== raw.topics.length) save(list);
+      return list;
+    } catch (e) { return []; }
+  }
+  function save(list) {
+    try {
+      localStorage.setItem(A.KEY, JSON.stringify({ v: 1, savedAt: Date.now(), topics: list }));
+    } catch (e) { /* 存不了就只在本次会话内用 */ }
+  }
+  var topics = load();
+  if (!topics.length && !localStorage.getItem(A.KEY)) topics = A.SAMPLES.slice();
+
+  /* 渲染选题墙 */
+  function render() {
+    var sorted = A.sort(topics);
+    var rec = A.recommend(sorted);
+    save(topics);
+    wall.innerHTML = '';
+    if (!sorted.length) {
+      wall.innerHTML = '<div class="empty-wall">墙上还没有选题。左边登记一条，五根滑杆拖完点「贴上墙」。</div>';
+      return;
+    }
+    sorted.forEach(function (t, i) {
+      var el = document.createElement('article');
+      el.className = 'tcard' + (i === rec ? ' first' : '');
+      var chips = t.dims.map(function (v, d) {
+        return '<span>' + A.DIMS[d].name + ' ' + v + '</span>';
+      }).join('');
+      el.innerHTML =
+        '<div class="rankline">' +
+          '<span class="rank-no">' + (i + 1) + '</span>' +
+          '<h3 class="tname"></h3>' +
+          (t.sample ? '<span class="tag-sample">虚构样例</span>' : '') +
+          (i === rec ? '<span class="stamp">先做这条</span>' : '') +
+          '<span class="total"><b>' + A.total(t.dims) + '</b><i>/50</i></span>' +
+        '</div>' +
+        (t.note ? '<p class="tnote"></p>' : '') +
+        '<div class="dimchips">' + chips + '</div>' +
+        '<div class="card-foot"><span class="ctime">' + (t.sample ? '虚构样例 · 未计时' : '录入 ' + A.stamp(t.createdAt || Date.now())) + '</span>' +
+        '<button class="del" type="button" data-id="' + t.id + '">取下</button></div>';
+      el.querySelector('.tname').textContent = t.title;
+      if (t.note) el.querySelector('.tnote').textContent = t.note;
+      wall.appendChild(el);
+    });
+  }
+
+  wall.addEventListener('click', function (e) {
+    var btn = e.target.closest('.del');
+    if (!btn) return;
+    topics = topics.filter(function (t) { return t.id !== btn.getAttribute('data-id'); });
+    render();
+  });
+
+  /* 添加 */
+  $('btnAdd').addEventListener('click', function () {
+    var title = fTitle.value.trim();
+    if (!title) { fErr.textContent = '先写选题那一句话，再贴上墙。'; fTitle.focus(); return; }
+    if (topics.length >= A.MAX) { fErr.textContent = '墙上贴满 50 条了，先取下几条旧的。'; return; }
+    topics.push({
+      id: A.makeId(Date.now(), topics.length),
+      title: title.slice(0, 60),
+      note: fNote.value.trim().slice(0, 100),
+      dims: getFormDims(),
+      createdAt: Date.now(),
+      sample: false
+    });
+    fErr.textContent = '';
+    fTitle.value = ''; fNote.value = '';
+    render();
+    fTitle.focus();
+  });
+
+  /* 清空示例 */
+  $('btnClear').addEventListener('click', function () {
+    var hasSample = topics.some(function (t) { return t.sample; });
+    topics = hasSample ? topics.filter(function (t) { return !t.sample; }) : [];
+    render();
+    fErr.textContent = '';
+  });
+
+  /* 导出 md */
+  function currentMd() {
+    return A.markdown(A.sort(topics), Date.now());
+  }
+  $('btnMd').addEventListener('click', function () {
+    var blob = new Blob(['\ufeff' + currentMd()], { type: 'text/markdown;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '选题清单-' + A.stamp(Date.now()).replace(/[-: ]/g, '') + '.md';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 800);
+    copyMsg.textContent = '已下载到浏览器默认下载目录。';
+  });
+  $('btnCopy').addEventListener('click', function () {
+    var md = currentMd();
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = md;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); copyMsg.textContent = '已复制到剪贴板。'; }
+      catch (e) { copyMsg.textContent = '复制失败，请用「导出 md 清单」。'; }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(md).then(function () {
+        copyMsg.textContent = '已复制到剪贴板。';
+      }, fallback);
+    } else fallback();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

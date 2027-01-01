@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>办事清单（大字版）</title>
+<style>
+  :root { --fs: 22px; --tap: 72px; --ink: #111; --bg: #FFFDF5; --line: #1b1b1b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
+  body { font-size: var(--fs); line-height: 1.65; font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif; padding-bottom: 28px; }
+  .bar { display: flex; align-items: center; gap: 12px; padding: 10px 16px 6px; flex-wrap: wrap; }
+  h1 { font-size: 1.5em; margin: 0; flex: 1 1 auto; }
+  .toolbtn { min-height: 56px; font-size: 0.9em; padding: 6px 14px; border-radius: 14px; border: 3px solid var(--line); background: #fff; color: var(--ink); font-weight: 700; cursor: pointer; }
+  main, #detail { padding: 6px 16px 0; }
+  .lead { font-size: 1em; margin: 8px 0 14px; }
+  .cards { display: flex; flex-direction: column; gap: 14px; }
+  .card { display: flex; align-items: center; width: 100%; min-height: var(--tap); text-align: left; gap: 12px; padding: 14px 16px; border: 3px solid var(--line); border-radius: 18px; background: #fff; color: var(--ink); cursor: pointer; }
+  .card .icon { font-size: 1.7em; line-height: 1; flex: 0 0 auto; }
+  .card .txt { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+  .card .ctitle { font-size: 1.35em; font-weight: 800; }
+  .card .csub { font-size: 0.85em; color: #444; }
+  .card .arrow { font-size: 0.85em; color: #555; flex: 0 0 auto; }
+  #detail h2 { font-size: 1.55em; margin: 10px 0 2px; }
+  #detail .sub { margin: 0 0 12px; color: #444; font-size: 0.95em; }
+  #detail .localnote { margin: 0 0 4px; font-size: 0.82em; color: #7a4c00; background: #FFF3C4; border: 2px solid #E6C34C; border-radius: 12px; padding: 8px 12px; }
+  #detail h3 { font-size: 1.05em; margin: 18px 0 6px; }
+  ul, ol { margin: 0; padding-left: 1.4em; }
+  li { margin: 6px 0; font-size: 1.1em; }
+  .info p { margin: 10px 0; font-size: 1.02em; }
+  .back { display: block; width: 100%; min-height: var(--tap); margin-top: 14px; font-size: 1.15em; font-weight: 800; border: 3px solid var(--line); border-radius: 18px; background: #FFF3C4; color: var(--ink); cursor: pointer; }
+  .back.second { background: #fff; }
+  footer { margin: 26px 16px 0; padding-top: 10px; border-top: 2px dashed #999; font-size: 0.78em; color: #555; }
+  [hidden] { display: none !important; }
+  @media print {
+    .bar, .cards, .lead, .back, footer .noprint { display: none !important; }
+    body { font-size: 16pt; background: #fff; }
+    #detail[hidden] { display: block !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <h1>办事清单（大字版）</h1>
+    <button id="fontBtn" class="toolbtn" type="button">字太小？点这里变大</button>
+  </div>
+
+  <main id="home">
+    <p class="lead">点你要办的事，马上告诉你：带什么、去哪、怎么办。</p>
+    <div class="cards">
+      <button class="card" type="button" data-id="pension_auth" aria-label="养老金认证"><span class="icon" aria-hidden="true">🧓</span><span class="txt"><span class="ctitle">养老金认证</span><span class="csub">每年一次，忘了会停发</span></span><span class="arrow" aria-hidden="true">点这里 ›</span></button>
+      <button class="card" type="button" data-id="yibao" aria-label="住院报销"><span class="icon" aria-hidden="true">🏥</span><span class="txt"><span class="ctitle">住院报销</span><span class="csub">出院以后，带这些去医保窗口</span></span><span class="arrow" aria-hidden="true">点这里 ›</span></button>
+      <button class="card" type="button" data-id="elder_subsidy" aria-label="高龄补贴"><span class="icon" aria-hidden="true">🎂</span><span class="txt"><span class="ctitle">高龄补贴</span><span class="csub">到年龄可以申请（各地不同）</span></span><span class="arrow" aria-hidden="true">点这里 ›</span></button>
+      <button class="card" type="button" data-id="id_card" aria-label="换身份证"><span class="icon" aria-hidden="true">🪪</span><span class="txt"><span class="ctitle">换身份证</span><span class="csub">到期前 3 个月就能换</span></span><span class="arrow" aria-hidden="true">点这里 ›</span></button>
+      <button class="card" type="button" data-id="utilities" aria-label="交水电费"><span class="icon" aria-hidden="true">💡</span><span class="txt"><span class="ctitle">交水电费</span><span class="csub">不会用手机，就让家人帮你交</span></span><span class="arrow" aria-hidden="true">点这里 ›</span></button>
+      <button class="card" type="button" data-id="social_card_lost" aria-label="社保卡丢了"><span class="icon" aria-hidden="true">💳</span><span class="txt"><span class="ctitle">社保卡丢了</span><span class="csub">先挂失，再补办</span></span><span class="arrow" aria-hidden="true">点这里 ›</span></button>
+      <button class="card" type="button" data-id="yibao_yidi" aria-label="医保异地备案"><span class="icon" aria-hidden="true">🚌</span><span class="txt"><span class="ctitle">医保异地备案</span><span class="csub">在外地看病，先备案才好直接结算</span></span><span class="arrow" aria-hidden="true">点这里 ›</span></button>
+      <button class="card" type="button" data-id="pension_card_change" aria-label="换退休金卡"><span class="icon" aria-hidden="true">🏦</span><span class="txt"><span class="ctitle">换退休金卡</span><span class="csub">退休金打进哪张卡，换卡别断粮</span></span><span class="arrow" aria-hidden="true">点这里 ›</span></button>
+      <button class="card" type="button" data-id="bus_card" aria-label="公交卡年审"><span class="icon" aria-hidden="true">🚏</span><span class="txt"><span class="ctitle">公交卡年审</span><span class="csub">老年卡每年审一次，忘了刷不了车</span></span><span class="arrow" aria-hidden="true">点这里 ›</span></button>
+      <button class="card" type="button" data-id="phone_broadband" aria-label="话费宽带报修"><span class="icon" aria-hidden="true">📞</span><span class="txt"><span class="ctitle">话费宽带报修</span><span class="csub">手机停机、宽带断了，这样报修</span></span><span class="arrow" aria-hidden="true">点这里 ›</span></button>
+      <button class="card" type="button" data-id="utilities_transfer" aria-label="水电燃气过户"><span class="icon" aria-hidden="true">🏠</span><span class="txt"><span class="ctitle">水电燃气过户</span><span class="csub">房子换了人，水电燃气也要过户</span></span><span class="arrow" aria-hidden="true">点这里 ›</span></button>
+      <button class="card" type="button" data-id="bank_card_lost" aria-label="银行卡挂失"><span class="icon" aria-hidden="true">🚨</span><span class="txt"><span class="ctitle">银行卡挂失</span><span class="csub">先电话挂失冻结，再补新卡</span></span><span class="arrow" aria-hidden="true">点这里 ›</span></button>
+    </div>
+  </main>
+
+  <section id="detail" hidden aria-live="polite"></section>
+
+  <footer>
+    <p>本清单是示例，各地要求可能不一样；办之前打 12345 或问社区确认一下。</p>
+  </footer>
+
+<script>
+(function () {
+  var TASKS = {"pension_auth": {"id": "pension_auth", "icon": "🧓", "title": "养老金认证", "subtitle": "每年一次，忘了会停发", "have": ["身份证", "社保卡（或手机里的电子社保卡）", "手机（要露脸）"], "not_have": ["户口本", "银行卡", "复印件"], "steps": ["打开“电子社保卡”小程序（微信或支付宝都行）", "点“社保待遇领取资格认证”", "对着手机眨眨眼，等出现“认证成功”"], "where": "自己手机上就能办；不会就去社区，让工作人员帮你点", "time": "约 3 分钟", "help": "让孩子帮你办：用“代他人认证”", "voice": "每年要做一次养老金认证。带上身份证和社保卡，自己手机上点三步就能办。出现“认证成功”就是办好了。不会就找社区帮忙。", "local_note": "各地要求不同，以当地 12345 或窗口为准"}, "yibao": {"id": "yibao", "icon": "🏥", "title": "住院报销", "subtitle": "出院以后，带这些去医保窗口", "have": ["身份证", "社保卡", "出院小结（医院给的）", "费用清单和发票", "本人银行卡（收钱用）"], "not_have": ["病历本", "户口本"], "steps": ["出院时让医院开好“出院小结”和费用清单", "带上东西去当地医保窗口（或医保局）", "交材料、签字，问清多久到账"], "where": "当地医保窗口；有的医院出院时能直接报", "time": "约 20 分钟", "help": "让家人陪你去，材料多", "voice": "住院报销，出院以后办。要带身份证、社保卡、出院小结、费用清单和发票，还有本人的银行卡。带上东西去当地医保窗口，交材料签字就行。", "local_note": "各地要求不同，以当地 12345 或窗口为准"}, "elder_subsidy": {"id": "elder_subsidy", "icon": "🎂", "title": "高龄补贴", "subtitle": "到年龄可以申请（各地不同）", "have": ["身份证", "户口本", "本人银行卡", "一张 1 寸照片"], "not_have": ["社保卡"], "steps": ["先问社区：“高龄补贴怎么办？”", "填一张申请表（社区会给）", "交身份证、户口本、银行卡复印件"], "where": "户口所在地的社区（居委会）", "time": "约 15 分钟", "help": "可以让子女代办：带上子女身份证", "voice": "高龄补贴，到年龄可以去社区申请。带上身份证、户口本、银行卡和一张一寸照片。先去社区问一句，填张表，交上去就好。", "local_note": "各地要求不同，以当地 12345 或窗口为准"}, "id_card": {"id": "id_card", "icon": "🪪", "title": "换身份证", "subtitle": "到期前 3 个月就能换", "have": ["旧身份证", "户口本", "本人到场（要拍照）"], "not_have": ["照片（现场拍）", "复印件"], "steps": ["去派出所户籍窗口或政务大厅", "拍照、按指纹、签字", "交工本费、拿回执单，按回执上的时间取证"], "where": "派出所户籍窗口 / 政务服务中心", "time": "约 30 分钟", "help": "在外地也能换：带居住证去现住地派出所", "voice": "身份证到期前三个月就能换。带旧身份证和户口本，本人要去拍照按指纹。交工本费，拿回执单，按回执上的时间拿新证。", "local_note": "各地要求不同，以当地 12345 或窗口为准"}, "utilities": {"id": "utilities", "icon": "💡", "title": "交水电费", "subtitle": "不会用手机，就让家人帮你交", "have": ["户号（账单上有）", "手机（付钱用）"], "not_have": ["身份证", "银行卡（绑了微信就行）"], "steps": ["打开微信或支付宝，点“生活缴费”", "选水费或电费，输入户号", "付钱，看到“缴费成功”"], "where": "手机上；也能去银行柜台或供电营业厅", "time": "约 2 分钟", "help": "最好让孩子帮你交，别点陌生链接", "voice": "交水电费，让家人帮你。打开微信或者支付宝，点生活缴费，选水费或者电费，输入账单上的户号，付钱就好。千万别点陌生人发来的链接。", "local_note": "各地要求不同，以当地 12345 或窗口为准"}, "social_card_lost": {"id": "social_card_lost", "icon": "💳", "title": "社保卡丢了", "subtitle": "先挂失，再补办", "have": ["身份证", "手机"], "not_have": ["户口本"], "steps": ["先打 12333 挂失（或用电子社保卡挂失）", "带身份证去社保大厅或合作银行", "交工本费，拿回执；新卡到了去激活"], "where": "社保大厅 / 合作银行网点", "time": "约 30 分钟", "help": "不会打电话，就让家人陪你一起去", "voice": "社保卡丢了别急。第一步，先打一二三三三挂失。第二步，带身份证去社保大厅或者合作银行补办。交工本费，拿回执单，新卡到了记得去激活。", "local_note": "各地要求不同，以当地 12345 或窗口为准"}, "yibao_yidi": {"id": "yibao_yidi", "icon": "🚌", "title": "医保异地备案", "subtitle": "在外地看病，先备案才好直接结算", "have": ["身份证", "社保卡", "要住的地址（说清在哪住）"], "not_have": ["户口本", "照片"], "steps": ["手机装“国家医保服务平台”小程序", "点“异地备案”，选你要住的城市", "提交后等结果，以页面提示为准"], "where": "手机上就能办；不会办去医保窗口，家人可代办", "time": "约 5 分钟", "help": "让子女帮你点；备案过了在外地看病才好直接刷", "voice": "去外地看病前，先做医保异地备案。用手机的国家医保服务平台小程序，点异地备案，选你要住的城市，提交等结果。办好以后在外地看病才好直接结算。不会办就去医保窗口。", "local_note": "各地要求不同，以当地 12345 或窗口为准"}, "pension_card_change": {"id": "pension_card_change", "icon": "🏦", "title": "换退休金卡", "subtitle": "退休金打进哪张卡，换卡别断粮", "have": ["身份证", "旧的银行卡", "社保卡（有的地方退休金发社保卡）"], "not_have": ["照片", "复印件"], "steps": ["先问社区：退休金发到哪张卡", "带身份证和旧卡去发卡银行柜台", "说“换卡”，新卡号再报给社区或社保窗口"], "where": "发卡银行柜台；换好卡号要告诉社区或社保窗口", "time": "约 30 分钟", "help": "先问清换卡会不会影响退休金进账，再动手换", "voice": "退休金发在哪张卡，就换哪张卡。先问社区退休金发到哪，带身份证和旧卡去银行柜台换。新卡号一定要再报给社区或者社保窗口，不然退休金进不了账。", "local_note": "各地要求不同，以当地 12345 或窗口为准"}, "bus_card": {"id": "bus_card", "icon": "🚏", "title": "公交卡年审", "subtitle": "老年卡每年审一次，忘了刷不了车", "have": ["老年卡（敬老卡）", "身份证"], "not_have": ["照片", "复印件"], "steps": ["先问社区或公交客服：年审在哪办", "带老年卡和身份证去网点（有的城市手机能办）", "年审完刷卡试一下，能用才算成"], "where": "公交卡服务网点或社区；有的城市手机上也能年审", "time": "约 10 分钟", "help": "不确定要不要年审？刷卡试试就知道", "voice": "老年公交卡每年要年审。先问社区或者公交客服在哪办，带老年卡和身份证去网点。有的城市手机上就能办。年审完刷卡试一下，能用才算办好了。", "local_note": "各地要求不同，以当地 12345 或窗口为准"}, "phone_broadband": {"id": "phone_broadband", "icon": "📞", "title": "话费宽带报修", "subtitle": "手机停机、宽带断了，这样报修", "have": ["手机号码", "宽带户号（合同或账单上有）"], "not_have": ["身份证", "银行卡"], "steps": ["话费问题：找你手机卡运营商的客服", "宽带报修：找装宽带的营业厅或师傅", "记下工单号，修好了打电话确认"], "where": "打官方客服电话就行；也可以去营业厅", "time": "电话约 5 分钟", "help": "认准官方客服，别信陌生来电说“你卡出问题了”", "voice": "手机停机或者宽带断了，先找官方客服。话费问题找手机卡运营商，宽带报修找装宽带的营业厅。说清哪里坏了，记下工单号，修好了再打电话确认。别信陌生来电。", "local_note": "各地要求不同，以当地 12345 或窗口为准"}, "utilities_transfer": {"id": "utilities_transfer", "icon": "🏠", "title": "水电燃气过户", "subtitle": "房子换了人，水电燃气也要过户", "have": ["房产证或购房合同", "双方身份证", "最近一期缴费单"], "not_have": ["户口本", "照片"], "steps": ["先打客服问清“过户要带什么”", "双方约时间，一起去营业厅办", "改好户名留回执；燃气水电分开办"], "where": "燃气、水、电各自的营业厅（三件事分开办）", "time": "约 30 分钟", "help": "材料多，让家人或中介陪你一起去", "voice": "房子换了人，水电燃气也要过户。先打各家公司客服问要带什么，一般要房产证、双方身份证和最近缴费单。双方约时间一起去营业厅，改好户名留好回执。", "local_note": "各地要求不同，以当地 12345 或窗口为准"}, "bank_card_lost": {"id": "bank_card_lost", "icon": "🚨", "title": "银行卡挂失", "subtitle": "先电话挂失冻结，再补新卡", "have": ["身份证", "想得起卡号更好（记不住没关系）"], "not_have": ["旧卡（丢了也能挂失）", "户口本"], "steps": ["马上打卡背面的客服电话挂失", "带身份证去银行柜台补新卡", "新卡号报给绑了缴费的部门"], "where": "先电话挂失；补卡去同一家银行的柜台", "time": "电话几分钟，柜台约 20 分钟", "help": "卡丢了也想不起哪家银行？查手机短信里的扣款提示", "voice": "银行卡丢了，先打银行客服电话挂失，把卡冻住，钱就安全了。然后带身份证去同一家银行柜台补新卡。新卡号要报给绑了水电费缴费的部门，不然扣不了款。", "local_note": "各地要求不同，以当地 12345 或窗口为准"}};
+  var SETTINGS = {"font_steps": [22, 26, 30], "max_cards": 12};
+  var home = document.getElementById("home");
+  var detail = document.getElementById("detail");
+  var fontBtn = document.getElementById("fontBtn");
+  var sizes = SETTINGS.font_steps || [22, 26, 30];
+  var idx = 0;
+
+  function applyFont(i) {
+    idx = ((i % sizes.length) + sizes.length) % sizes.length;
+    document.documentElement.style.setProperty("--fs", sizes[idx] + "px");
+    fontBtn.textContent = idx === sizes.length - 1 ? "字够大了（点这里变小）" : "字太小？点这里变大";
+    try { localStorage.setItem("easylist_font_idx", String(idx)); } catch (e) {}
+  }
+  fontBtn.addEventListener("click", function () { applyFont(idx + 1); });
+  try {
+    var saved = parseInt(localStorage.getItem("easylist_font_idx") || "0", 10);
+    if (!isNaN(saved) && saved >= 0 && saved < sizes.length) applyFont(saved); else applyFont(0);
+  } catch (e) { applyFont(0); }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+
+  function show(id) {
+    var t = TASKS[id];
+    if (!t) return;
+    detail.innerHTML = "";
+    detail.appendChild(el("h2", null, t.title));
+    if (t.subtitle) detail.appendChild(el("p", "sub", t.subtitle));
+    if (t.local_note) detail.appendChild(el("p", "localnote", "⚠ " + t.local_note));
+    detail.appendChild(el("h3", null, "✅ 要带这些"));
+    var ul = el("ul", "have");
+    t.have.forEach(function (x) { ul.appendChild(el("li", null, x)); });
+    detail.appendChild(ul);
+    if (t.not_have && t.not_have.length) {
+      detail.appendChild(el("h3", null, "❌ 不用带"));
+      var ul2 = el("ul", "nothave");
+      t.not_have.forEach(function (x) { ul2.appendChild(el("li", null, x)); });
+      detail.appendChild(ul2);
+    }
+    detail.appendChild(el("h3", null, "👉 怎么办"));
+    var ol = el("ol", "steps");
+    t.steps.forEach(function (x) { ol.appendChild(el("li", null, x)); });
+    detail.appendChild(ol);
+    var info = el("div", "info");
+    if (t.where) info.appendChild(el("p", null, "📍 去哪：" + t.where));
+    if (t.time) info.appendChild(el("p", null, "⏱ 多久：" + t.time));
+    if (t.help) info.appendChild(el("p", null, "👪 找人帮：" + t.help));
+    detail.appendChild(info);
+
+    var readBtn = el("button", "back", "🔊 读给我听");
+    readBtn.type = "button";
+    readBtn.addEventListener("click", function () {
+      if (!("speechSynthesis" in window)) { alert("这个浏览器不能读，请让家人念给您听。"); return; }
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(t.voice || (t.title + "。" + t.steps.join("。")));
+      u.lang = "zh-CN"; u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    });
+    detail.appendChild(readBtn);
+
+    var printBtn = el("button", "back second", "🖨 打印这张清单");
+    printBtn.type = "button";
+    printBtn.addEventListener("click", function () { window.print(); });
+    detail.appendChild(printBtn);
+
+    var back = el("button", "back second", "← 返回");
+    back.type = "button";
+    back.addEventListener("click", function () {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      detail.hidden = true; home.hidden = false; detail.innerHTML = "";
+      window.scrollTo(0, 0);
+    });
+    detail.appendChild(back);
+
+    home.hidden = true; detail.hidden = false;
+    window.scrollTo(0, 0);
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".card"), function (b) {
+    b.addEventListener("click", function () { show(b.getAttribute("data-id")); });
+  });
+})();
+</script>
+</body>
+</html>

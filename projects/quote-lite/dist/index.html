@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>金句卡台 · quote-lite（离线本地工具）</title>
+<style>
+/* ============================================================
+   DESIGN TOKEN —— 气质：印刷卡片车间（卡纸米绒 + 黑墨 + 一点朱砂）。
+   方角、细线、左对齐；朱红只给印章和明示条，画布区让版式自己说话。
+   禁：渐变、毛玻璃、胶囊圆角、emoji 图标、阴影堆叠、发光。
+   ============================================================ */
+:root{
+  --bg:#ece6d8;         /* 车间台面 */
+  --card:#f9f5ea;       /* 卡纸 */
+  --ink:#1b1812;
+  --ink-2:#3c382e;
+  --muted:#6b6558;
+  --faint:#8d8676;
+  --line:#d8d1bd;
+  --line-strong:#a49a82;
+  --seal:#b3382c;       /* 朱砂：印章 / 明示条专用 */
+  --ok:#2e6e46;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);line-height:1.6;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Roboto,sans-serif;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:30px 20px 64px}
+a{color:inherit}
+
+/* ---------- 头部 ---------- */
+.eyebrow{font-size:12px;letter-spacing:.18em;color:var(--muted);font-weight:700;font-family:var(--mono)}
+h1{font-size:24px;line-height:1.3;margin:8px 0 6px;font-weight:800;letter-spacing:.01em}
+.lead{margin:0;color:var(--ink-2);font-size:14px;max-width:780px}
+.lead b{color:var(--ink)}
+.notice{
+  margin:16px 0 0;padding:12px 16px;background:var(--seal);color:#fdf6ec;
+  border-left:6px solid var(--ink);font-size:13.5px;font-weight:600;line-height:1.65;
+}
+.notice b{font-weight:800}
+
+/* ---------- 工作区两栏 ---------- */
+.workspace{display:flex;gap:22px;margin-top:22px;align-items:flex-start}
+.controls{width:332px;flex:none;background:var(--card);border:1px solid var(--line-strong);padding:18px 18px 20px}
+.stage{flex:1;min-width:0}
+
+.fld{margin-bottom:16px}
+.fld:last-child{margin-bottom:0}
+.fld > label,.fld > .lbl{display:block;font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:6px;letter-spacing:.02em}
+.fld .hint{font-size:12px;color:var(--faint);margin-top:5px}
+input[type=text],textarea{
+  width:100%;font:inherit;font-size:15px;padding:8px 10px;color:var(--ink);
+  background:#fff;border:1px solid var(--line-strong);border-radius:0;outline:none;resize:vertical;
+}
+textarea{line-height:1.5}
+input[type=text]:focus,textarea:focus{border-color:var(--ink);outline:2px solid var(--seal);outline-offset:1px}
+
+/* 分段按钮：尺寸 */
+.seg{display:flex;gap:0;border:1px solid var(--line-strong);width:max-content;max-width:100%}
+.seg button{
+  font:inherit;font-size:13px;font-weight:600;padding:7px 13px;cursor:pointer;
+  background:#fff;border:none;border-right:1px solid var(--line-strong);color:var(--ink-2);
+}
+.seg button:last-child{border-right:none}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:700}
+.seg button:focus-visible{outline:2px solid var(--seal);outline-offset:-3px}
+
+/* 版式四宫格 */
+.layouts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.layout{
+  font:inherit;text-align:left;cursor:pointer;padding:9px 10px;background:#fff;
+  border:1px solid var(--line-strong);
+}
+.layout .nm{font-size:13px;font-weight:700;color:var(--ink);display:block}
+.layout .note{font-size:11.5px;color:var(--faint);margin-top:4px;line-height:1.45;display:block}
+.layout[aria-pressed="true"]{border:2px solid var(--ink);padding:8px 9px;background:var(--card)}
+.layout:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
+
+/* 滑杆 */
+.slider-row{display:flex;align-items:center;gap:10px}
+input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:4px;background:var(--line-strong);outline:none}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:18px;height:18px;background:var(--ink);
+  border:3px solid var(--seal);cursor:pointer;border-radius:0;
+}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;background:var(--ink);border:3px solid var(--seal);cursor:pointer;border-radius:0}
+input[type=range]:focus-visible{outline:2px solid var(--seal);outline-offset:4px}
+.val{font-family:var(--mono);font-size:13px;font-weight:700;min-width:64px;text-align:right;color:var(--ink)}
+
+/* 动作区 */
+.actions{display:flex;gap:8px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.actions button{font:inherit;cursor:pointer;border-radius:0}
+#btnExport{
+  flex:1;font-size:15px;font-weight:800;padding:11px 14px;
+  background:var(--seal);border:2px solid var(--ink);color:#fdf6ec;letter-spacing:.04em;
+}
+#btnExport:hover{filter:brightness(.94)}
+#btnReset{font-size:13px;font-weight:600;padding:11px 14px;background:#fff;border:1px solid var(--line-strong);color:var(--ink-2)}
+#btnReset:hover{border-color:var(--ink);color:var(--ink)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* ---------- 舞台 ---------- */
+.meta{
+  font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:8px;
+  display:flex;flex-wrap:wrap;gap:4px 16px;
+}
+.meta b{color:var(--ink);font-weight:700}
+#mainCanvas{
+  display:block;width:100%;height:auto;background:#f8f3e6;
+  border:1px solid var(--line-strong);
+}
+
+/* ---------- 页尾 ---------- */
+.foot{margin-top:30px;border-top:2px solid var(--line-strong);padding-top:14px;font-size:12.5px;color:var(--muted)}
+.foot code{font-family:var(--mono);font-size:12px;background:#e6dfcd;padding:1px 5px}
+
+/* ---------- 移动端 ---------- */
+@media (max-width:860px){
+  .wrap{padding:20px 14px 48px}
+  h1{font-size:20px}
+  .workspace{display:block}
+  .controls{width:auto;margin-bottom:18px}
+}
+@media (max-width:430px){
+  .layouts{grid-template-columns:1fr}
+  .actions{flex-wrap:wrap}
+  .meta{gap:4px 10px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">QUOTE LITE · 本地离线工具</div>
+    <h1>金句卡台：一句话 + 一个署名，出一张印刷气质的卡片</h1>
+    <p class="lead">填金句和署名，四套版式（素笺纸卡 / 报章摘抄 / 墨底拓印 / 竖排签条）、两档尺寸（竖版 1080×1440、方版 1080×1080）、字号行距两根滑杆实时改排版，<b>导出 PNG 在你电脑本地用 canvas 画出来</b>，不经任何服务器。全程不联网、不上传。</p>
+    <div class="notice">
+      <b>先看这行：本页预填的金句和署名是虚构样例</b>，只用来演示四套版式的排版效果，不是任何真实引言。导出前请换成你自己的金句和署名；样例状态下卡片右下角会盖「样」字朱印提醒你。
+    </div>
+  </header>
+
+  <div class="workspace">
+
+    <!-- ============ 左栏：控制 ============ -->
+    <section class="controls" aria-label="金句卡参数">
+      <div class="fld">
+        <label for="quoteInput">金句（建议 ≤ 60 字，可多段）</label>
+        <textarea id="quoteInput" rows="3" maxlength="200">行情不会天天有，复盘可以天天做。</textarea>
+        <div class="hint">太长会自动缩字号硬排，一两行最好看。</div>
+      </div>
+
+      <div class="fld">
+        <label for="authorInput">署名 / 出处（落款用）</label>
+        <input type="text" id="authorInput" maxlength="40" value="老树 · 样例署名（虚构）">
+      </div>
+
+      <div class="fld">
+        <span class="lbl">版式（4 套）</span>
+        <div class="layouts" id="layoutGrid" role="group" aria-label="版式方案"></div>
+      </div>
+
+      <div class="fld">
+        <span class="lbl">尺寸</span>
+        <div class="seg" id="sizeSeg" role="group" aria-label="画布尺寸">
+          <button type="button" data-size="0" aria-pressed="true">竖版 1080×1440</button>
+          <button type="button" data-size="1" aria-pressed="false">方版 1080×1080</button>
+        </div>
+      </div>
+
+      <div class="fld">
+        <label for="fsRange">字号</label>
+        <div class="slider-row">
+          <input type="range" id="fsRange" min="0" max="100" step="1" value="35" aria-label="字号比例">
+          <span class="val" id="fsVal">—</span>
+        </div>
+      </div>
+
+      <div class="fld">
+        <label for="lhRange">行距</label>
+        <div class="slider-row">
+          <input type="range" id="lhRange" min="0" max="100" step="1" value="45" aria-label="行距比例">
+          <span class="val" id="lhVal">—</span>
+        </div>
+        <div class="hint">竖排签条里，行距管的是字距和列距。</div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="btnExport">导出 PNG</button>
+        <button type="button" id="btnReset">回到样例</button>
+      </div>
+    </section>
+
+    <!-- ============ 右栏：预览 ============ -->
+    <section class="stage" aria-label="预览">
+      <div class="meta">
+        <span>画布 <b id="metaSize">—</b></span>
+        <span>版式 <b id="metaLayout">—</b></span>
+        <span>字号 <b id="metaFs">—</b></span>
+        <span>行距 <b id="metaLh">—</b></span>
+      </div>
+      <canvas id="mainCanvas" width="1080" height="1440">你的浏览器不支持 canvas，请换 Edge 或 Chrome。</canvas>
+    </section>
+
+  </div>
+
+  <div class="foot">
+    <p style="margin:0 0 6px">导出文件名格式：<code>quote-版式-尺寸-宽x高.png</code>，落到浏览器默认下载目录。想加版式或改样例，记事本打开本文件搜 <code>LAYOUTS</code> / <code>DEFAULTS</code>，保存刷新即生效。测试：<code>node test/run-tests.js</code>；截图：<code>node scripts/screenshot.js</code>。</p>
+    <p style="margin:0">quote-lite · 零依赖 · 零外链 · 零 API · 断网可用 · 本文件不收集任何数据</p>
+  </div>
+</div>
+
+<script id="quote-core">
+/* ============ 纯逻辑层：测试直接跑这一段（无 DOM、无 canvas 依赖） ============ */
+(function () {
+  'use strict';
+
+  /* 4 套版式：印刷卡片车间——同一句话，四种印刷脾气 */
+  var LAYOUTS = [
+    { id:'paper', name:'素笺纸卡', note:'居中楷体 + 双线框，最正经的一张' },
+    { id:'news',  name:'报章摘抄', note:'宋体左排 + 栏头双线，像报纸剪下来' },
+    { id:'ink',   name:'墨底拓印', note:'墨底金字 + 朱砂印，适合压轴金句' },
+    { id:'slip',  name:'竖排签条', note:'竖排自右向左 + 落款小印，书签脾气' }
+  ];
+
+  /* 2 档尺寸：竖版对手机壁纸/视频号，方版对信息流九宫格 */
+  var SIZES = [
+    { id:'port', name:'竖版 1080×1440', W:1080, H:1440, note:'手机竖图 / 视频封面' },
+    { id:'sq',   name:'方版 1080×1080', W:1080, H:1080, note:'九宫格 / 头条方图' }
+  ];
+
+  /* 默认样例（虚构——页首明示条已声明，样例状态卡片会盖「样」字印） */
+  var DEFAULTS = { quote:'行情不会天天有，复盘可以天天做。', author:'老树 · 样例署名（虚构）' };
+
+  function clamp01(v) { var n = Number(v); if (isNaN(n)) n = 0; return Math.min(100, Math.max(0, n)) / 100; }
+
+  /* 字号滑杆 0~100 → 画布短边的 5.5%~17% */
+  function fontPxFor(v, base) {
+    return Math.round(base * (0.055 + clamp01(v) * 0.115));
+  }
+
+  /* 行距滑杆 0~100 → 1.30~2.10（竖排时另有字距/列距映射） */
+  function lineHeightFor(v) {
+    return Math.round((1.30 + clamp01(v) * 0.80) * 100) / 100;
+  }
+
+  /* 中文逐字、英文成词的自动换行；measure 注入以便脱离 canvas 测试 */
+  function wrapText(text, maxW, measure) {
+    var out = [];
+    var paras = String(text == null ? '' : text).split(/\n+/);
+    for (var p = 0; p < paras.length; p++) {
+      var t = paras[p].replace(/\s+/g, ' ').trim();
+      if (!t) continue;
+      var tokens = t.match(/[\u2E80-\u9FFF\uF900-\uFAFF\u3000-\u303F\uFF00-\uFFEF\u2014\u2018\u2019\u201C\u201D]|[A-Za-z0-9$%.,:+\-]+|\s/g) || [];
+      var line = '', pendingBreak = false;
+      for (var i = 0; i < tokens.length; i++) {
+        var tk = tokens[i];
+        if (tk === ' ') { if (line) pendingBreak = true; continue; }
+        if (line && pendingBreak) {
+          if (measure(line + ' ' + tk) <= maxW) { line += ' ' + tk; pendingBreak = false; continue; }
+          out.push(line); line = tk; pendingBreak = false;
+          if (measure(line) > maxW) line = hardSplit(line, maxW, measure, out);
+          continue;
+        }
+        var cand = line + tk;
+        if (measure(cand) <= maxW) { line = cand; continue; }
+        if (!line) { line = hardSplit(tk, maxW, measure, out); }
+        else { out.push(line); line = hardSplit(tk, maxW, measure, out); }
+      }
+      if (line) out.push(line);
+    }
+    return out;
+  }
+  /* 单 token 超宽时的逐字硬切；返回残留行 */
+  function hardSplit(tk, maxW, measure, out) {
+    var unit = '';
+    for (var c = 0; c < tk.length; c++) {
+      if (!unit || measure(unit + tk[c]) <= maxW) { unit += tk[c]; }
+      else { out.push(unit); unit = tk[c]; }
+    }
+    return unit;
+  }
+
+  /* 横排版式的留白口径（占画布比例） */
+  var GEOM = {
+    paper: { padRatio:0.10, topRatio:0.10, bottomRatio:0.14, centered:true },
+    news:  { padRatio:0.09, topRatio:0.17, bottomRatio:0.13, centered:false },
+    ink:   { padRatio:0.11, topRatio:0.12, bottomRatio:0.16, centered:true }
+  };
+
+  /* 横排版式收敛：内容超高按 0.92 逐轮缩字号 */
+  function layoutQuote(opts) {
+    var quote = String(opts.quote == null ? '' : opts.quote).trim() || '（在左侧填入金句）';
+    var author = String(opts.author == null ? '' : opts.author).trim() || '佚名';
+    var W = opts.W, H = opts.H, layoutId = opts.layoutId;
+    var base = Math.min(W, H);
+    var fs0 = fontPxFor(opts.fontV, base);
+    var lh = lineHeightFor(opts.lineV);
+    var MIN_FS = Math.max(26, Math.round(base * 0.045));
+    if (layoutId === 'slip') return layoutSlip(quote, author, W, H, fs0, lh, opts.lineV, MIN_FS);
+    var g = GEOM[layoutId] || GEOM.paper;
+    var pad = Math.round(W * g.padRatio);
+    var maxW = W - pad * 2;
+    var avail = H * (1 - g.topRatio - g.bottomRatio);
+    var measureAt = opts.measureAt;
+    var fs = fs0, res = null;
+    for (var guard = 0; guard < 40; guard++) {
+      var measure = measureAt(fs);
+      var lines = wrapText(quote, maxW, measure);
+      if (!lines.length) lines = [''];
+      var authorFs = Math.max(20, Math.round(fs * 0.34));
+      var authorLines = wrapText(author, Math.round(maxW * 0.9), measureAt(authorFs));
+      var quoteH = lines.length * fs * lh;
+      var authorH = authorLines.length * authorFs * 1.7;
+      var gap = Math.round(fs * 0.6);
+      var content = quoteH + gap + authorH;
+      res = { kind:'h', layoutId: layoutId, fs: fs, lh: lh, lines: lines,
+              authorFs: authorFs, authorLines: authorLines, pad: pad,
+              top: Math.round(g.centered ? (H * g.topRatio + Math.max(0, avail - content) / 2)
+                                          : H * g.topRatio),
+              quoteH: Math.round(quoteH), authorH: Math.round(authorH), gap: gap,
+              fits: content <= avail, overflow: content > avail };
+      if (content <= avail) break;
+      if (fs <= MIN_FS) break;
+      fs = Math.max(MIN_FS, Math.floor(fs * 0.92));
+    }
+    return res;
+  }
+
+  function chunkChars(s, n) {
+    var out = [];
+    for (var i = 0; i < s.length; i += n) out.push(s.slice(i, i + n));
+    return out;
+  }
+
+  /* 竖排签条：自右向左分列，行距滑杆转成字距/列距 */
+  function layoutSlip(quote, author, W, H, fs0, lh, lineV, MIN_FS) {
+    var padH = Math.round(W * 0.10), padTop = Math.round(H * 0.10), padBot = Math.round(H * 0.13);
+    var availH = H - padTop - padBot;
+    var maxColsW = W - padH * 2;
+    var chars = quote.replace(/\s+/g, '');
+    var fs = fs0, res = null;
+    for (var guard = 0; guard < 40; guard++) {
+      var charStep = Math.round(fs * (1.02 + clamp01(lineV) * 0.5) * 100) / 100;
+      var colStep = Math.round(fs * (1.28 + clamp01(lineV) * 0.6) * 100) / 100;
+      var charsPerCol = Math.max(2, Math.floor(availH / charStep));
+      var colCount = Math.max(1, Math.ceil(chars.length / charsPerCol));
+      var authorFs = Math.max(18, Math.round(fs * 0.5));
+      var authorChars = author.replace(/\s+/g, '');
+      var authorPerCol = Math.max(2, Math.floor((availH - authorFs * 2.2) / (authorFs * 1.28)));
+      var authorColCount = Math.max(1, Math.ceil(authorChars.length / authorPerCol));
+      var colsW = colCount * colStep + authorColCount * colStep * 0.9 + fs * 0.4;
+      res = { kind:'v', layoutId:'slip', fs: fs, lh: lh, charStep: charStep, colStep: colStep,
+              cols: chunkChars(chars, charsPerCol), authorCols: chunkChars(authorChars, authorPerCol),
+              authorFs: authorFs, padH: padH, padTop: padTop,
+              fits: colsW <= maxColsW, overflow: colsW > maxColsW };
+      if (colsW <= maxColsW) break;
+      if (fs <= MIN_FS) break;
+      fs = Math.max(MIN_FS, Math.floor(fs * 0.92));
+    }
+    return res;
+  }
+
+  /* 样例判定：金句和署名都还是预填样例时，卡片盖「样」字朱印 */
+  function isDefaultSample(quote, author) {
+    return String(quote || '').trim() === DEFAULTS.quote && String(author || '').trim() === DEFAULTS.author;
+  }
+
+  /* 印章字：样例盖「样」，署名取第一个汉字，否则盖「印」 */
+  function sealCharFor(author, sample) {
+    if (sample) return '样';
+    var m = String(author || '').match(/[\u4E00-\u9FFF]/);
+    return m ? m[0] : '印';
+  }
+
+  /* 导出文件名清洗 */
+  function sanitizeFilename(name) {
+    return String(name || 'quote').replace(/[\\/:*?"<>|\s]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || 'quote';
+  }
+  function exportName(layoutId, sizeId, W, H) {
+    return sanitizeFilename('quote-' + layoutId + '-' + sizeId + '-' + W + 'x' + H) + '.png';
+  }
+
+  var __QUOTE_API__ = { LAYOUTS: LAYOUTS, SIZES: SIZES, DEFAULTS: DEFAULTS,
+    fontPxFor: fontPxFor, lineHeightFor: lineHeightFor, wrapText: wrapText,
+    layoutQuote: layoutQuote, isDefaultSample: isDefaultSample,
+    sealCharFor: sealCharFor, sanitizeFilename: sanitizeFilename, exportName: exportName };
+  if (typeof globalThis !== 'undefined') globalThis.__QUOTE_API__ = __QUOTE_API__;
+  if (typeof window !== 'undefined') window.__QUOTE_API__ = __QUOTE_API__;
+})();
+</script>
+
+<script>
+/* ============ UI 层：canvas 绘制与交互（测试不跑这段） ============ */
+(function () {
+  'use strict';
+  var A = window.__QUOTE_API__;
+  if (!A || typeof document === 'undefined') return;
+
+  var LA = A.LAYOUTS, SZ = A.SIZES;
+  var state = { layout: 0, size: 0, fontV: 35, lineV: 45 };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $('mainCanvas'), ctx = cv.getContext('2d');
+
+  var KAI = '"KaiTi","STKaiti","BiauKai","Noto Serif SC","Source Han Serif SC","SimSun",serif';
+  var SONG = '"SimSun","NSimSun","Songti SC","Noto Serif SC","Source Han Serif SC",serif';
+  var INK = '#1b1812', PAPER = '#f8f3e6', NEWS_P = '#f7f1e2', INK_BG = '#221c15', SLIP_P = '#f7f2e6';
+  var SEAL = '#b3382c', GOLD = '#c9a865';
+
+  function measureFactory(fs, font, weight) {
+    ctx.font = (weight || '400') + ' ' + fs + 'px ' + font;
+    return function (s) { return ctx.measureText(s).width; };
+  }
+
+  /* 逐字加空隙的居中排版（印刷字距） */
+  function spacedText(c, text, cx, y, gap) {
+    var total = 0, i;
+    for (i = 0; i < text.length; i++) total += c.measureText(text[i]).width + gap;
+    total -= gap;
+    var x = cx - total / 2;
+    for (i = 0; i < text.length; i++) { c.fillText(text[i], x, y); x += c.measureText(text[i]).width + gap; }
+  }
+
+  function renderLayoutButtons() {
+    var box = $('layoutGrid'); box.innerHTML = '';
+    LA.forEach(function (l, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'layout'; b.setAttribute('data-layout', String(i));
+      b.setAttribute('aria-pressed', i === state.layout ? 'true' : 'false');
+      b.innerHTML = '<span class="nm">' + l.name + '</span><span class="note">' + l.note + '</span>';
+      b.addEventListener('click', function () { state.layout = i; render(); });
+      box.appendChild(b);
+    });
+  }
+
+  /* ---------- 版式一：素笺纸卡 ---------- */
+  function drawPaper(W, H, m, sample) {
+    ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.strokeRect(36, 36, W - 72, H - 72);
+    ctx.lineWidth = 1; ctx.strokeRect(50, 50, W - 100, H - 100);
+    var base = Math.min(W, H);
+    /* 菱形小饰 */
+    ctx.save(); ctx.translate(W / 2, m.top - Math.round(base * 0.045));
+    ctx.rotate(Math.PI / 4); ctx.fillStyle = INK; ctx.fillRect(-6, -6, 12, 12); ctx.restore();
+    /* 金句 */
+    ctx.textAlign = 'center'; ctx.fillStyle = INK;
+    ctx.font = '400 ' + m.fs + 'px ' + KAI;
+    var y = m.top + m.fs * 0.88;
+    m.lines.forEach(function (line) { ctx.fillText(line, W / 2, y); y += m.fs * m.lh; });
+    /* 短横线 */
+    var ruleY = m.top + m.quoteH + Math.round(m.gap * 0.55);
+    ctx.fillRect(W / 2 - base * 0.08, ruleY, base * 0.16, 3);
+    /* 署名 */
+    ctx.font = '400 ' + m.authorFs + 'px ' + KAI; ctx.fillStyle = '#6f675a';
+    ctx.fillText('—— ' + m.authorLines.join(' '), W / 2, ruleY + m.gap * 0.9 + m.authorFs);
+    /* 底部小字 */
+    ctx.font = '400 16px ' + KAI;
+    if (sample) { ctx.fillStyle = SEAL; spacedText(ctx, '样例·虚构', W / 2, H - 64, 10); }
+    else { ctx.fillStyle = '#8a8272'; spacedText(ctx, '金句卡·本地手打', W / 2, H - 64, 8); }
+  }
+
+  /* ---------- 版式二：报章摘抄 ---------- */
+  function drawNews(W, H, m, sample) {
+    ctx.fillStyle = NEWS_P; ctx.fillRect(0, 0, W, H);
+    var pad = m.pad;
+    /* 栏头双线 */
+    var y0 = Math.round(H * 0.075);
+    ctx.fillStyle = INK;
+    ctx.fillRect(pad, y0, W - pad * 2, 4);
+    ctx.fillRect(pad, y0 + 66, W - pad * 2, 1);
+    ctx.font = '700 34px ' + SONG;
+    ctx.textAlign = 'center'; ctx.fillStyle = INK;
+    spacedText(ctx, '金句摘抄', W / 2, y0 + 52, 14);
+    if (sample) {
+      ctx.font = '400 18px ' + SONG; ctx.fillStyle = SEAL; ctx.textAlign = 'right';
+      ctx.fillText('样例 · 虚构', W - pad, y0 + 30);
+    }
+    /* 金句左排 */
+    ctx.textAlign = 'left'; ctx.fillStyle = '#17150f';
+    ctx.font = '400 ' + m.fs + 'px ' + SONG;
+    var y = m.top + m.fs * 0.92;
+    m.lines.forEach(function (line) { ctx.fillText(line, pad, y); y += m.fs * m.lh; });
+    /* 署名 */
+    var ay = m.top + m.quoteH + m.gap;
+    ctx.fillStyle = '#7a7263'; ctx.fillRect(pad, ay, W - pad * 2, 1);
+    ctx.font = '400 ' + m.authorFs + 'px ' + SONG; ctx.fillStyle = '#3c382e';
+    ctx.textAlign = 'right';
+    ctx.fillText('—— ' + m.authorLines.join(' '), W - pad, ay + m.authorFs * 1.9);
+    /* 页脚 */
+    ctx.fillStyle = INK; ctx.fillRect(pad, H - 92, W - pad * 2, 2);
+    ctx.font = '400 16px ' + SONG; ctx.textAlign = 'center';
+    if (sample) { ctx.fillStyle = SEAL; spacedText(ctx, '样例卡片·内容虚构·本地生成', W / 2, H - 56, 6); }
+    else { ctx.fillStyle = '#7a7263'; spacedText(ctx, '金句卡台·本地手打·零外链', W / 2, H - 56, 6); }
+  }
+
+  /* ---------- 版式三：墨底拓印 ---------- */
+  function drawInk(W, H, m, sample) {
+    ctx.fillStyle = INK_BG; ctx.fillRect(0, 0, W, H);
+    var base = Math.min(W, H);
+    /* 四角裁切线 */
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 2;
+    var inset = 30, L = 26;
+    [[inset, inset, 1, 1], [W - inset, inset, -1, 1], [inset, H - inset, 1, -1], [W - inset, H - inset, -1, -1]]
+      .forEach(function (c) {
+        ctx.beginPath();
+        ctx.moveTo(c[0], c[1] + c[3] * L); ctx.lineTo(c[0], c[1]); ctx.lineTo(c[0] + c[2] * L, c[1]);
+        ctx.stroke();
+      });
+    /* 上下金线 */
+    ctx.fillStyle = GOLD;
+    ctx.fillRect(W / 2 - base * 0.06, m.top - Math.round(base * 0.035), base * 0.12, 2);
+    /* 金句 */
+    ctx.textAlign = 'center'; ctx.fillStyle = '#f1e9d6';
+    ctx.font = '400 ' + m.fs + 'px ' + KAI;
+    var y = m.top + m.fs * 0.88;
+    m.lines.forEach(function (line) { ctx.fillText(line, W / 2, y); y += m.fs * m.lh; });
+    /* 署名 */
+    ctx.font = '400 ' + m.authorFs + 'px ' + KAI; ctx.fillStyle = '#a3987f';
+    ctx.fillText('—— ' + m.authorLines.join(' '), W / 2, m.top + m.quoteH + m.gap * 0.9 + m.authorFs);
+    ctx.fillStyle = GOLD;
+    ctx.fillRect(W / 2 - base * 0.06, m.top + m.quoteH + m.authorH + m.gap * 1.5, base * 0.12, 2);
+    /* 朱砂印 */
+    var s = Math.round(base * 0.085), sx = W - m.pad - s, sy = H - m.pad - s;
+    ctx.fillStyle = SEAL; ctx.fillRect(sx, sy, s, s);
+    ctx.strokeStyle = '#fdf6ec'; ctx.lineWidth = 2; ctx.strokeRect(sx + 10, sy + 10, s - 20, s - 20);
+    ctx.fillStyle = '#fdf6ec'; ctx.textAlign = 'center';
+    ctx.font = '700 ' + Math.round(s * 0.5) + 'px ' + KAI;
+    ctx.fillText(A.sealCharFor($('authorInput').value, sample), sx + s / 2, sy + s / 2 + s * 0.18);
+    /* 底部小字 */
+    ctx.font = '400 16px ' + KAI;
+    if (sample) { ctx.fillStyle = GOLD; spacedText(ctx, '样例·虚构', W / 2, H - m.pad - s / 2, 10); }
+    else { ctx.fillStyle = '#7d7159'; spacedText(ctx, '金句卡·本地手打', W / 2, H - m.pad - s / 2, 8); }
+  }
+
+  /* ---------- 版式四：竖排签条 ---------- */
+  function drawSlip(W, H, m, sample) {
+    ctx.fillStyle = SLIP_P; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.strokeRect(30, 30, W - 60, H - 60);
+    ctx.lineWidth = 1; ctx.strokeRect(44, 44, W - 88, H - 88);
+    ctx.textAlign = 'center'; ctx.fillStyle = INK;
+    var colX = function (i) { return W - m.padH - (i + 1) * m.colStep + m.colStep * 0.45; };
+    /* 金句竖排，自右向左 */
+    ctx.font = '400 ' + m.fs + 'px ' + KAI;
+    m.cols.forEach(function (col, i) {
+      var x = colX(i), y = m.padTop + m.fs * 0.85;
+      for (var c = 0; c < col.length; c++) { ctx.fillText(col[c], x, y); y += m.charStep; }
+    });
+    /* 落款竖排（低一字起） */
+    var aX0 = colX(m.cols.length - 1) - m.colStep * 0.9;
+    ctx.font = '400 ' + m.authorFs + 'px ' + KAI; ctx.fillStyle = '#6f675a';
+    var aY = m.padTop + m.fs * 0.85 + m.authorFs * 2.2;
+    var lastBottom = aY;
+    m.authorCols.forEach(function (col, j) {
+      var x = aX0 - j * m.colStep * 0.9, y = aY;
+      for (var c = 0; c < col.length; c++) { ctx.fillText(col[c], x, y); y += m.authorFs * 1.28; }
+      if (y > lastBottom) lastBottom = y;
+    });
+    /* 落款小印 */
+    var s = Math.round(Math.min(W, H) * 0.05);
+    var sx = aX0 - s / 2, sy = lastBottom + 8;
+    ctx.fillStyle = SEAL; ctx.fillRect(sx, sy, s, s);
+    ctx.strokeStyle = '#fdf6ec'; ctx.lineWidth = 1.5; ctx.strokeRect(sx + 6, sy + 6, s - 12, s - 12);
+    ctx.fillStyle = '#fdf6ec';
+    ctx.font = '700 ' + Math.round(s * 0.5) + 'px ' + KAI;
+    ctx.fillText(A.sealCharFor($('authorInput').value, sample), sx + s / 2, sy + s / 2 + s * 0.18);
+    /* 底部小字 */
+    ctx.font = '400 14px ' + KAI;
+    if (sample) { ctx.fillStyle = SEAL; spacedText(ctx, '样例·虚构', W / 2, H - 62, 8); }
+    else { ctx.fillStyle = '#8a8272'; spacedText(ctx, '金句卡·本地手打', W / 2, H - 62, 6); }
+  }
+
+  var DRAW = { paper: drawPaper, news: drawNews, ink: drawInk, slip: drawSlip };
+
+  function drawMain() {
+    var size = SZ[state.size], lay = LA[state.layout];
+    cv.width = size.W; cv.height = size.H;
+    var W = size.W, H = size.H;
+    var base = Math.min(W, H);
+    var fs = A.fontPxFor(state.fontV, base);
+    var measureAt = function (px) {
+      var font = lay.id === 'news' ? SONG : KAI;
+      return measureFactory(px, font, lay.id === 'news' ? '400' : '400');
+    };
+    var m = A.layoutQuote({
+      quote: $('quoteInput').value, author: $('authorInput').value,
+      layoutId: lay.id, W: W, H: H, fontV: state.fontV, lineV: state.lineV, measureAt: measureAt
+    });
+    var sample = A.isDefaultSample($('quoteInput').value, $('authorInput').value);
+    DRAW[lay.id](W, H, m, sample);
+
+    $('metaSize').textContent = W + '×' + H;
+    $('metaLayout').textContent = lay.name;
+    $('metaFs').textContent = m.fs + ' px';
+    $('metaLh').textContent = m.kind === 'v'
+      ? ('字距 ' + m.charStep.toFixed(2))
+      : ('×' + m.lh.toFixed(2));
+    $('fsVal').textContent = fs + ' px';
+    $('lhVal').textContent = m.kind === 'v'
+      ? ('字距 ' + m.charStep.toFixed(2))
+      : ('×' + A.lineHeightFor(state.lineV).toFixed(2));
+  }
+
+  function render() {
+    document.querySelectorAll('#sizeSeg button').forEach(function (b, i) {
+      b.setAttribute('aria-pressed', i === state.size ? 'true' : 'false');
+    });
+    document.querySelectorAll('.layout').forEach(function (b, i) {
+      b.setAttribute('aria-pressed', i === state.layout ? 'true' : 'false');
+    });
+    drawMain();
+  }
+
+  /* 事件 */
+  $('quoteInput').addEventListener('input', render);
+  $('authorInput').addEventListener('input', render);
+  $('fsRange').addEventListener('input', function () { state.fontV = Number(this.value); render(); });
+  $('lhRange').addEventListener('input', function () { state.lineV = Number(this.value); render(); });
+  document.querySelectorAll('#sizeSeg button').forEach(function (b, i) {
+    b.addEventListener('click', function () { state.size = i; render(); });
+  });
+  $('btnReset').addEventListener('click', function () {
+    $('quoteInput').value = A.DEFAULTS.quote;
+    $('authorInput').value = A.DEFAULTS.author;
+    state = { layout: 0, size: 0, fontV: 35, lineV: 45 };
+    $('fsRange').value = 35; $('lhRange').value = 45;
+    renderLayoutButtons(); render();
+  });
+  $('btnExport').addEventListener('click', function () {
+    cv.toBlob(function (blob) {
+      if (!blob) return;
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = A.exportName(LA[state.layout].id, SZ[state.size].id, SZ[state.size].W, SZ[state.size].H);
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    }, 'image/png');
+  });
+
+  renderLayoutButtons(); render();
+})();
+</script>
+</body>
+</html>
