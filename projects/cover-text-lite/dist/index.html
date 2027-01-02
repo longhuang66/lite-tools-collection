@@ -16,7 +16,7 @@
   --ink:#17150f;
   --ink-2:#3c3a32;
   --muted:#6b685c;
-  --faint:#8a8678;
+  --faint:#6a6454;
   --line:#d8d2c0;
   --line-strong:#a8a08a;
   --accent:#e8b400;     /* 大字报黄（动作/选中专用） */
@@ -65,7 +65,7 @@ input[type=text]:focus,textarea:focus{border-color:var(--ink);outline:2px solid 
 /* 分段按钮：尺寸 */
 .seg{display:flex;gap:0;border:1px solid var(--line-strong);width:max-content;max-width:100%}
 .seg button{
-  font:inherit;font-size:13px;font-weight:600;padding:7px 13px;cursor:pointer;
+  font:inherit;font-size:13px;font-weight:600;padding:10px 13px;cursor:pointer;
   background:#fff;border:none;border-right:1px solid var(--line-strong);color:var(--ink-2);
 }
 .seg button:last-child{border-right:none}
@@ -81,7 +81,7 @@ input[type=text]:focus,textarea:focus{border-color:var(--ink);outline:2px solid 
 .swatch .chipline{display:flex;align-items:center;gap:8px}
 .swatch .dot{width:26px;height:18px;flex:none;border:1px solid rgba(0,0,0,.28)}
 .swatch .nm{font-size:13px;font-weight:700;color:var(--ink)}
-.swatch .note{font-size:11.5px;color:var(--faint);margin-top:4px;line-height:1.45;display:block}
+.swatch .note{font-size:12px;color:var(--faint);margin-top:4px;line-height:1.45;display:block}
 .swatch[aria-pressed="true"]{border:2px solid var(--ink);padding:8px 9px;background:var(--card)}
 .swatch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
@@ -100,7 +100,7 @@ input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4
 .toggle{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .toggle .lbl{margin:0}
 .toggle button{
-  font:inherit;font-size:13px;font-weight:700;padding:6px 14px;cursor:pointer;
+  font:inherit;font-size:13px;font-weight:700;padding:9px 14px;cursor:pointer;
   border:1px solid var(--line-strong);background:#fff;color:var(--ink-2);
 }
 .toggle button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--accent)}
@@ -135,7 +135,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .thumb{width:360px;max-width:100%}
 .thumb.small{width:180px}
 .thumb canvas{display:block;width:100%;height:auto;border:1px solid var(--line-strong);background:#fff}
-.thumb .cap{font-size:11.5px;color:var(--faint);margin-top:5px;font-family:var(--mono)}
+.thumb .cap{font-size:12px;color:var(--faint);margin-top:5px;font-family:var(--mono)}
 .thumb .verdict{font-size:12.5px;font-weight:700;margin-top:3px}
 .verdict.ok{color:var(--ok)}
 .verdict.warn{color:var(--warn)}
@@ -143,7 +143,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
 /* ---------- 页尾 ---------- */
 .foot{margin-top:30px;border-top:2px solid var(--line-strong);padding-top:14px;font-size:12.5px;color:var(--muted)}
-.foot code{font-family:var(--mono);font-size:12px;background:#e9e4d6;padding:1px 5px}
+.foot code{font-family:var(--mono);font-size:12px;background:#e9e4d6;color:#56524a;padding:1px 5px}
 
 /* ---------- 移动端 ---------- */
 @media (max-width:860px){
@@ -155,6 +155,25 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   .thumb.small{width:180px}
   .actions{position:static}
 }
+</style>
+<style>
+/* 2027-01-01 触控修复：主要按钮/输入/下拉 ≥44px */
+button,select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]){min-height:44px}
+input[type=range]{height:44px}
+a[href]{min-height:44px;display:inline-flex;align-items:center}
+</style>
+<style>
+.sl-lab{background:#FCFBF6;border:2px solid #1E5B4F;border-radius:10px;padding:14px 16px;margin:0 0 18px;
+  font-size:15px;line-height:1.65;color:#1A211D;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
+.sl-lab h2{margin:0 0 4px;font-size:19px;line-height:1.35;color:#14543E}
+.sl-lab .sl-sub{margin:0 0 10px;font-size:13px;color:#4B5563}
+.sl-btns{display:flex;flex-wrap:wrap;gap:8px}
+.sl-btns button{min-height:48px;padding:10px 14px;font-size:15px;font-weight:700;line-height:1.4;
+  border:1.5px solid #1E5B4F;border-radius:8px;background:#fff;color:#14543E;cursor:pointer;box-sizing:border-box}
+.sl-btns button.active{background:#1E5B4F;color:#fff}
+.sl-watch{margin:10px 0 0;padding:8px 10px;background:#E7F3EA;border-left:4px solid #1E5B4F;font-weight:700;color:#14543E}
+.sl-out{margin:8px 0 0;padding:10px 12px;background:#fff;border:1px solid #C9C7BF;border-radius:6px;white-space:pre-wrap;color:#1A211D}
+.sl-restore{margin-top:10px}
 </style>
 </head>
 <body>
@@ -521,6 +540,69 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   });
 
   renderSwatches(); render();
+})();
+</script>
+<script>
+(function(){
+  var CFG = {"what":"把一句标题/副标题离线排成黄黑大字报、白底红字、深夜行情屏、墨绿板报四种封面并导出 PNG。","samples":[{"name":"样例1·学生考试周","fields":{"mainTitle":"期末周别硬熬","subTitle":"样例文案 · 三小时分段复习法"},"result":"主标题「期末周别硬熬」、副标题「样例文案 · 三小时分段复习法」已填入；右侧封面预览按所选版式（1400×933 横版 / 1080×1440 竖版）与字号实时重绘，配色、描边、导出 PNG 按钮均可用。","watch":"短主标题+副标题在大字报版式下的换行与字号留白，适合信息流一眼看清。"},{"name":"样例2·财经夜报","fields":{"mainTitle":"复盘比预测值钱","subTitle":"老树 · 2026-12-31 收盘后原创"},"result":"主标题「复盘比预测值钱」、副标题「老树 · 2026-12-31 收盘后原创」已填入；封面预览实时更新，可切「深夜行情屏」或「白底红字财经」配色再导出 PNG。","watch":"同一标题切换配色与横竖版后的可读性，以及署名副标题的落位。"},{"name":"样例3·边界超长标题+空副标题","fields":{"mainTitle":"这是一句特别特别长的封面标题用来测试自动换行和字号缩放会不会把画布撑破或者溢出到边距外面去","subTitle":""},"result":"超长主标题（44 字）+ 空白副标题已填入；封面预览按字号自动换行，画布不越界，副标题留空不显示占位文字；可拖动字号滑块对比 40 与更大字号的效果。","watch":"极端长标题与空副标题的换行、边距和字号下限处理。"}]};
+  var lab = document.createElement('section');
+  lab.className = 'sl-lab';
+  lab.id = 'sample-lab';
+  lab.setAttribute('data-sample-lab', '1');
+  lab.innerHTML = '<h2>真实样例 · 点一下直接看结果</h2>' +
+    '<p class="sl-sub">' + CFG.what + '　共 3 组真实场景（含边界）。</p>' +
+    '<div class="sl-btns" id="sl-btns"></div>' +
+    (CFG.restore ? '<div class="sl-restore"><button type="button" id="sl-restore-btn">恢复示例数据</button></div>' : '') +
+    '<p class="sl-watch" id="sl-watch">这个样例看什么：' + CFG.what + '</p>' +
+    '<div class="sl-out" id="sl-out" aria-live="polite">点上面任一组样例，这里会显示该场景的完整可读结果。</div>';
+  document.body.insertBefore(lab, document.body.firstChild);
+  var btns = document.getElementById('sl-btns');
+  var watch = document.getElementById('sl-watch');
+  var out = document.getElementById('sl-out');
+  function fire(el, name){ try { el.dispatchEvent(new Event(name, {bubbles:true})); } catch(e){} }
+  function apply(i){
+    var s = CFG.samples[i];
+    var keys = Object.keys(s.fields || {});
+    for (var k = 0; k < keys.length; k++) {
+      var id = keys[k], el = document.getElementById(id);
+      if (!el) continue;
+      var v = s.fields[id];
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = (el.value === v || v === true);
+      else el.value = v;
+      fire(el, 'input'); fire(el, 'change'); fire(el, 'keyup');
+    }
+    (s.checks || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) { el.checked = true; fire(el, 'change'); }
+    });
+    (s.actions || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) { try { el = document.querySelector(id); } catch(e){} }
+      if (el && typeof el.click === 'function') el.click();
+    });
+    Array.prototype.forEach.call(btns.children, function(b, n){ b.className = (n === i ? 'active' : ''); });
+    watch.textContent = '这个样例看什么：' + s.watch;
+    out.textContent = s.name + '\n' + s.result;
+  }
+  CFG.samples.forEach(function(s, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = s.name;
+    b.setAttribute('data-sample-idx', String(i));
+    b.addEventListener('click', function(){ apply(i); });
+    btns.appendChild(b);
+  });
+  if (CFG.restore) {
+    var rb = document.getElementById('sl-restore-btn');
+    rb.addEventListener('click', function(){
+      var target = document.getElementById(CFG.restore);
+      if (!target) return;
+      var old = window.confirm; window.confirm = function(){ return true; };
+      try { target.click(); } finally { window.confirm = old; }
+      watch.textContent = '这个样例看什么：一键恢复项目自带示例数据，再切到各子视图核对同一份样例。';
+      out.textContent = '已恢复示例数据（' + CFG.restore + '）：项目自带示例已重新载入，可继续点三组场景样例或切换子视图查看完整输出。';
+    });
+  }
 })();
 </script>
 </body>

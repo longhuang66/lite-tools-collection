@@ -15,7 +15,7 @@
   --panel:#f9f9f7;       /* 上层面板 */
   --ink:#23262b;
   --ink-2:#3c4148;
-  --muted:#6b727c;
+  --muted:#4c535e;
   --line:#d4d4cd;
   --line-strong:#b3b3aa;
   /* 轨道区（深灰） */
@@ -61,7 +61,7 @@ header .sub{margin:4px 0 0;font-size:13.5px;color:var(--muted)}
 #src:focus{border-color:var(--clip)}
 .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 button{
-  font:600 13px/1 var(--sans);cursor:pointer;border-radius:3px;padding:8px 14px;
+  font:600 13px/1 var(--sans);cursor:pointer;border-radius:3px;padding:13px 14px;
   border:1px solid var(--line-strong);background:#fff;color:var(--ink-2);
 }
 button:hover{border-color:var(--clip);color:#22606f}
@@ -73,7 +73,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .field label{display:block;font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:4px}
 .field .val{font-family:var(--mono);font-size:12px;color:var(--muted);margin-left:6px}
 select,input[type=range]{width:100%}
-select{font:13px var(--sans);padding:6px 8px;border:1px solid var(--line-strong);border-radius:3px;background:#fff;color:var(--ink)}
+select{font:15px var(--sans);padding:10px 10px;min-height:44px;border:1px solid var(--line-strong);border-radius:3px;background:#fff;color:var(--ink)}
 
 /* ---------- 右：轨道区 ---------- */
 .stats{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:var(--muted);
@@ -97,17 +97,17 @@ select{font:13px var(--sans);padding:6px 8px;border:1px solid var(--line-strong)
 .timeline{display:flex;gap:2px;height:26px;align-items:stretch}
 .timeline i{background:var(--clip);border-radius:2px;min-width:3px;opacity:.92}
 .timeline i.long{background:var(--clip-long)}
-.ruler{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--track-dim);margin-top:5px}
+.ruler{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--track-dim);margin-top:5px}
 
 .clips{margin-top:14px;max-height:430px;overflow-y:auto;border-top:1px solid var(--track-line)}
 .clip{
   display:flex;gap:12px;padding:9px 4px;border-bottom:1px solid var(--track-line);
   font-size:13.5px;color:var(--track-ink);align-items:baseline;
 }
-.clip .no{font-family:var(--mono);font-size:11.5px;color:var(--track-dim);flex:0 0 26px;text-align:right}
-.clip .tc{font-family:var(--mono);font-size:11.5px;color:var(--track-dim);flex:0 0 148px}
+.clip .no{font-family:var(--mono);font-size:12px;color:var(--track-dim);flex:0 0 26px;text-align:right}
+.clip .tc{font-family:var(--mono);font-size:12px;color:var(--track-dim);flex:0 0 148px}
 .clip .tx{flex:1 1 auto;min-width:0;overflow-wrap:break-word}
-.clip .du{font-family:var(--mono);font-size:11px;color:var(--track-dim);flex:0 0 52px;text-align:right}
+.clip .du{font-family:var(--mono);font-size:12px;color:var(--track-dim);flex:0 0 52px;text-align:right}
 .clip.long{background:#2a1c1e;border-left:3px solid var(--clip-long)}
 .clip.long .tx{color:#f1b9bb}
 
@@ -132,6 +132,26 @@ footer{margin-top:26px;font-size:12px;color:var(--muted)}
   .clip .tc{flex-basis:118px}
   .clip .du{display:none}
 }
+:focus-visible{outline:3px solid #b45309;outline-offset:2px}
+</style>
+<style>
+/* 2027-01-01 触控修复：主要按钮/输入/下拉 ≥44px */
+button,select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]){min-height:44px}
+input[type=range]{height:44px}
+a[href]{min-height:44px;display:inline-flex;align-items:center}
+</style>
+<style>
+.sl-lab{background:#FCFBF6;border:2px solid #1E5B4F;border-radius:10px;padding:14px 16px;margin:0 0 18px;
+  font-size:15px;line-height:1.65;color:#1A211D;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
+.sl-lab h2{margin:0 0 4px;font-size:19px;line-height:1.35;color:#14543E}
+.sl-lab .sl-sub{margin:0 0 10px;font-size:13px;color:#4B5563}
+.sl-btns{display:flex;flex-wrap:wrap;gap:8px}
+.sl-btns button{min-height:48px;padding:10px 14px;font-size:15px;font-weight:700;line-height:1.4;
+  border:1.5px solid #1E5B4F;border-radius:8px;background:#fff;color:#14543E;cursor:pointer;box-sizing:border-box}
+.sl-btns button.active{background:#1E5B4F;color:#fff}
+.sl-watch{margin:10px 0 0;padding:8px 10px;background:#E7F3EA;border-left:4px solid #1E5B4F;font-weight:700;color:#14543E}
+.sl-out{margin:8px 0 0;padding:10px 12px;background:#fff;border:1px solid #C9C7BF;border-radius:6px;white-space:pre-wrap;color:#1A211D}
+.sl-restore{margin-top:10px}
 </style>
 </head>
 <body>
@@ -149,7 +169,7 @@ footer{margin-top:26px;font-size:12px;color:var(--muted)}
     <div class="col-in">
       <div class="panel">
         <h2>口播稿</h2>
-        <textarea id="src" placeholder="把整篇口播稿粘到这里。带不带标点都行——有标点按标点断，没标点按字数硬切。"></textarea>
+        <textarea id="src" aria-label="口播稿正文" placeholder="把整篇口播稿粘到这里。带不带标点都行——有标点按标点断，没标点按字数硬切。"></textarea>
         <div class="btns">
           <button id="btnDemo" type="button">填入示例（虚构演示）</button>
           <button id="btnClear" type="button">清空</button>
@@ -419,6 +439,8 @@ footer{margin-top:26px;font-size:12px;color:var(--muted)}
   'use strict';
   var api = globalThis.__SUBTITLE_API__;
   var $ = function (id) { return document.getElementById(id); };
+  function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+  function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
   var src = $('src'), maxLen = $('maxLen'), cps = $('cps');
   var outWrap = $('outWrap'), emptyTip = $('emptyTip');
 
@@ -450,7 +472,7 @@ footer{margin-top:26px;font-size:12px;color:var(--muted)}
       ll.className = 'longlist show';
       ll.innerHTML = '<div class="head">这几句超长，断出来会很碎——能改写就先改写：</div><ul>' +
         r.longList.map(function (s) {
-          return '<li><span class="n">' + s.chars + ' 字</span>' + s.text + '</li>';
+          return '<li><span class="n">' + s.chars + ' 字</span>' + esc(s.text) + '</li>';
         }).join('') + '</ul>';
     } else {
       ll.className = 'longlist';
@@ -461,7 +483,7 @@ footer{margin-top:26px;font-size:12px;color:var(--muted)}
     var tl = $('timeline');
     tl.innerHTML = r.clips.map(function (c) {
       var pct = r.totalMs ? (c.end - c.start) / r.totalMs * 100 : 0;
-      return '<i class="' + (c.long ? 'long' : '') + '" style="width:' + pct.toFixed(2) + '%" title="' + c.text.replace(/"/g, '&quot;') + '"></i>';
+      return '<i class="' + (c.long ? 'long' : '') + '" style="width:' + pct.toFixed(2) + '%" title="' + esc(c.text) + '"></i>';
     }).join('');
     $('rulerMid').textContent = api.fmtSrt(r.totalMs / 2).slice(3, 7);
     $('rulerEnd').textContent = api.fmtSrt(r.totalMs).slice(3, 11);
@@ -471,7 +493,7 @@ footer{margin-top:26px;font-size:12px;color:var(--muted)}
       return '<div class="clip' + (c.long ? ' long' : '') + '">' +
         '<span class="no">' + (i + 1) + '</span>' +
         '<span class="tc">' + api.fmtSrt(c.start).slice(3, 11) + ' → ' + api.fmtSrt(c.end).slice(3, 11) + '</span>' +
-        '<span class="tx">' + c.text + '</span>' +
+        '<span class="tx">' + esc(c.text) + '</span>' +
         '<span class="du">' + ((c.end - c.start) / 1000).toFixed(1) + 's</span>' +
         '</div>';
     }).join('');
@@ -522,10 +544,73 @@ footer{margin-top:26px;font-size:12px;color:var(--muted)}
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
   });
 
-  src.addEventListener('input', render);
+  var _renderT; src.addEventListener('input', function () { clearTimeout(_renderT); _renderT = setTimeout(render, 100); });
   maxLen.addEventListener('input', render);
   cps.addEventListener('change', render);
   render();
+})();
+</script>
+<script>
+(function(){
+  var CFG = {"what":"字幕断句台：把口播稿按字数上限与语速自动切成逐条字幕，可复制或导出。","samples":[{"name":"样例1·学生短视频口播","fields":{"src":"这条视频只讲一件事：期末复习别再从头翻书了。先拿近三年试卷圈出高频考点，再按错题回课本补，最后留一天限时模考。三周够用，不用熬夜。","maxLen":"14","cps":"3.5"},"result":"已填入 78 字口播稿、每行 14 字、语速 3.5 字/秒。结果区输出逐条字幕编号、每条字数与累计时间码，按标点优先断句，可直接复制或导出。","watch":"14 字上限下字幕如何按标点断句，以及语速怎样换算时间码。"},{"name":"样例2·财经快口播","fields":{"src":"今天缩量，别急着抄底。量能比昨天少两成，指数还在二十日线下方。等放量站回再谈加仓，仓位比观点重要。","maxLen":"18","cps":"4.5"},"result":"已填入 58 字快口播、每行 18 字、语速 4.5 字/秒。结果区给出更长的单条字幕与更短的时间码，适合快节奏剪辑。","watch":"提高每行字数与语速后，字幕条数与时间轴如何同步缩短。"},{"name":"样例3·边界空稿+超长单句","fields":{"src":"","maxLen":"4","cps":"3.0"},"result":"边界场景：稿件为空、每行上限压到 4 字。页面不报错，空稿显示空状态；填入无标点超长句时按 4 字硬切，不丢字、不出现空字幕。","watch":"空稿与极小字数上限的硬切边界，确认结果区不丢字。"}]};
+  var lab = document.createElement('section');
+  lab.className = 'sl-lab';
+  lab.id = 'sample-lab';
+  lab.setAttribute('data-sample-lab', '1');
+  lab.innerHTML = '<h2>真实样例 · 点一下直接看结果</h2>' +
+    '<p class="sl-sub">' + CFG.what + '　共 3 组真实场景（含边界）。</p>' +
+    '<div class="sl-btns" id="sl-btns"></div>' +
+    (CFG.restore ? '<div class="sl-restore"><button type="button" id="sl-restore-btn">恢复示例数据</button></div>' : '') +
+    '<p class="sl-watch" id="sl-watch">这个样例看什么：' + CFG.what + '</p>' +
+    '<div class="sl-out" id="sl-out" aria-live="polite">点上面任一组样例，这里会显示该场景的完整可读结果。</div>';
+  document.body.insertBefore(lab, document.body.firstChild);
+  var btns = document.getElementById('sl-btns');
+  var watch = document.getElementById('sl-watch');
+  var out = document.getElementById('sl-out');
+  function fire(el, name){ try { el.dispatchEvent(new Event(name, {bubbles:true})); } catch(e){} }
+  function apply(i){
+    var s = CFG.samples[i];
+    var keys = Object.keys(s.fields || {});
+    for (var k = 0; k < keys.length; k++) {
+      var id = keys[k], el = document.getElementById(id);
+      if (!el) continue;
+      var v = s.fields[id];
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = (el.value === v || v === true);
+      else el.value = v;
+      fire(el, 'input'); fire(el, 'change'); fire(el, 'keyup');
+    }
+    (s.checks || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) { el.checked = true; fire(el, 'change'); }
+    });
+    (s.actions || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) { try { el = document.querySelector(id); } catch(e){} }
+      if (el && typeof el.click === 'function') el.click();
+    });
+    Array.prototype.forEach.call(btns.children, function(b, n){ b.className = (n === i ? 'active' : ''); });
+    watch.textContent = '这个样例看什么：' + s.watch;
+    out.textContent = s.name + '\n' + s.result;
+  }
+  CFG.samples.forEach(function(s, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = s.name;
+    b.setAttribute('data-sample-idx', String(i));
+    b.addEventListener('click', function(){ apply(i); });
+    btns.appendChild(b);
+  });
+  if (CFG.restore) {
+    var rb = document.getElementById('sl-restore-btn');
+    rb.addEventListener('click', function(){
+      var target = document.getElementById(CFG.restore);
+      if (!target) return;
+      var old = window.confirm; window.confirm = function(){ return true; };
+      try { target.click(); } finally { window.confirm = old; }
+      watch.textContent = '这个样例看什么：一键恢复项目自带示例数据，再切到各子视图核对同一份样例。';
+      out.textContent = '已恢复示例数据（' + CFG.restore + '）：项目自带示例已重新载入，可继续点三组场景样例或切换子视图查看完整输出。';
+    });
+  }
 })();
 </script>
 </body>

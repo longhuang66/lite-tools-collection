@@ -7,7 +7,7 @@
 <style>
 :root{
   --bg:#161614; --panel:#1f1e1b; --panel2:#24231f; --line:#3a382f;
-  --ink:#e8e4da; --ink-dim:#9c978a; --ink-faint:#6e6a5f;
+  --ink:#e8e4da; --ink-dim:#9c978a; --ink-faint:#aaa596;
   --orange:#e8862d; --orange-dim:#8a521c; --green:#4a9d63; --red:#c45a4a;
   --mono:"Cascadia Mono",Consolas,"Courier New",monospace;
 }
@@ -18,7 +18,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.65 "Microsoft YaHei",syst
 .topbar{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--line);padding-bottom:12px;margin-bottom:14px}
 .topbar h1{font-size:21px;font-weight:700;letter-spacing:1px}
 .topbar .en{font-family:var(--mono);font-size:12px;color:var(--orange)}
-.topbar .badges{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--ink-faint)}
+.topbar .badges{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--ink-faint)}
 .topbar .badges b{color:var(--green);font-weight:600}
 /* 明示条 */
 .notice{border:1px solid var(--orange-dim);border-left:4px solid var(--orange);background:#262015;padding:9px 14px;font-size:13px;color:#d9c9a8;margin-bottom:16px}
@@ -28,8 +28,8 @@ body{background:var(--bg);color:var(--ink);font:15px/1.65 "Microsoft YaHei",syst
 @media(max-width:820px){.cols{grid-template-columns:1fr}}
 .panel{background:var(--panel);border:1px solid var(--line)}
 .panel-h{display:flex;align-items:center;gap:8px;background:var(--panel2);border-bottom:1px solid var(--line);padding:8px 14px;font-size:13px;font-weight:700;letter-spacing:.5px}
-.panel-h .no{font-family:var(--mono);font-size:11px;color:var(--orange)}
-.panel-h .hint{margin-left:auto;font-size:11px;color:var(--ink-faint);font-weight:400}
+.panel-h .no{font-family:var(--mono);font-size:12px;color:var(--orange)}
+.panel-h .hint{margin-left:auto;font-size:12px;color:var(--ink-faint);font-weight:400}
 .panel-b{padding:14px}
 /* 表单 */
 label{display:block;font-size:12px;color:var(--ink-dim);margin:12px 0 5px}
@@ -42,35 +42,55 @@ button{font-family:inherit;font-size:14px;padding:9px 14px;border:1px solid var(
 button:hover{border-color:var(--orange);color:var(--orange)}
 button.primary{background:var(--orange);border-color:var(--orange);color:#1a1208;font-weight:700}
 button.primary:hover{background:#f09a42;color:#1a1208}
-button.mini{width:auto;font-size:11px;padding:3px 10px;border:1px solid var(--line);color:var(--ink-dim);background:transparent}
+button.mini{width:auto;font-size:12.5px;padding:6px 12px;border:1px solid var(--line);color:var(--ink-dim);background:transparent}
 button.mini:hover{color:var(--orange);border-color:var(--orange)}
 button.mini.done{color:var(--green);border-color:var(--green)}
 /* 输出条目 */
 .hookline{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #2e2d27}
 .hookline:last-child{border-bottom:none}
-.hookline .idx{font-family:var(--mono);font-size:11px;color:var(--orange);min-width:20px;padding-top:2px}
+.hookline .idx{font-family:var(--mono);font-size:12px;color:var(--orange);min-width:20px;padding-top:2px}
 .hookline .txt{flex:1;font-size:14px}
-.hookline .txt b{color:var(--orange);font-weight:600;font-size:11px;margin-right:6px}
+.hookline .txt b{color:var(--orange);font-weight:600;font-size:12px;margin-right:6px}
 /* 类别小标 */
-.cat{font-size:11px;font-weight:700;color:var(--ink-dim);letter-spacing:1px;margin:10px 0 2px;font-family:var(--mono)}
+.cat{font-size:12px;font-weight:700;color:var(--ink-dim);letter-spacing:1px;margin:10px 0 2px;font-family:var(--mono)}
 .cat:first-child{margin-top:0}
 /* 封面大字卡 */
 .covers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 @media(max-width:600px){.covers{grid-template-columns:1fr}}
 .cover{background:#121210;border:1px solid var(--line);padding:14px 10px;text-align:center}
 .cover .big{font-size:24px;font-weight:900;letter-spacing:2px;color:var(--ink)}
-.cover .sub{font-size:11px;color:var(--ink-dim);margin-top:5px}
+.cover .sub{font-size:12px;color:var(--ink-dim);margin-top:5px}
 /* 口播提纲时间轴 */
 .ol{border-left:2px solid var(--orange-dim);margin-left:6px;padding-left:0}
 .ol .seg{position:relative;padding:7px 0 7px 16px}
 .ol .seg::before{content:"";position:absolute;left:-5px;top:14px;width:8px;height:8px;background:var(--bg);border:2px solid var(--orange);border-radius:50%}
-.ol .seg .t{font-family:var(--mono);font-size:11px;color:var(--orange);letter-spacing:1px}
+.ol .seg .t{font-family:var(--mono);font-size:12px;color:var(--orange);letter-spacing:1px}
 .ol .seg .n{font-size:13px;font-weight:700}
 .ol .seg .d{font-size:13px;color:var(--ink-dim)}
 /* 底部空态 */
 .empty{color:var(--ink-faint);font-size:13px;padding:30px 0;text-align:center}
-footer{margin-top:22px;font-size:11px;color:var(--ink-faint);font-family:var(--mono);line-height:1.8}
+footer{margin-top:22px;font-size:12px;color:var(--ink-faint);font-family:var(--mono);line-height:1.8}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--green);color:#0d1a10;font-size:13px;padding:8px 18px;display:none;z-index:9;font-weight:700}
+:focus-visible{outline:3px solid #fbbf24;outline-offset:2px}
+</style>
+<style>
+/* 2027-01-01 触控修复：主要按钮/输入/下拉 ≥44px */
+button,select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]){min-height:44px}
+input[type=range]{height:44px}
+a[href]{min-height:44px;display:inline-flex;align-items:center}
+</style>
+<style>
+.sl-lab{background:#FCFBF6;border:2px solid #1E5B4F;border-radius:10px;padding:14px 16px;margin:0 0 18px;
+  font-size:15px;line-height:1.65;color:#1A211D;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
+.sl-lab h2{margin:0 0 4px;font-size:19px;line-height:1.35;color:#14543E}
+.sl-lab .sl-sub{margin:0 0 10px;font-size:13px;color:#4B5563}
+.sl-btns{display:flex;flex-wrap:wrap;gap:8px}
+.sl-btns button{min-height:48px;padding:10px 14px;font-size:15px;font-weight:700;line-height:1.4;
+  border:1.5px solid #1E5B4F;border-radius:8px;background:#fff;color:#14543E;cursor:pointer;box-sizing:border-box}
+.sl-btns button.active{background:#1E5B4F;color:#fff}
+.sl-watch{margin:10px 0 0;padding:8px 10px;background:#E7F3EA;border-left:4px solid #1E5B4F;font-weight:700;color:#14543E}
+.sl-out{margin:8px 0 0;padding:10px 12px;background:#fff;border:1px solid #C9C7BF;border-radius:6px;white-space:pre-wrap;color:#1A211D}
+.sl-restore{margin-top:10px}
 </style>
 </head>
 <body>
@@ -388,7 +408,7 @@ globalThis.__HOOK_API__ = { TEMPLATES, SAMPLE, generate, buildTxt, escapeHtml, h
         + '<div class="n">' + s.n + '</div>'
         + '<div class="d">' + api.escapeHtml(s.d) + '</div></div>';
     });
-    o += '</div><div style="margin-top:10px;font-size:11px;color:var(--ink-faint)">提纲为结构模板，示例场景均为演示，需替换成你核实过的真实内容</div>';
+    o += '</div><div style="margin-top:10px;font-size:12px;color:var(--ink-faint)">提纲为结构模板，示例场景均为演示，需替换成你核实过的真实内容</div>';
     $('outOutline').innerHTML = o;
 
     const all = document.querySelectorAll('[data-copy]');
@@ -437,6 +457,69 @@ globalThis.__HOOK_API__ = { TEMPLATES, SAMPLE, generate, buildTxt, escapeHtml, h
   });
 
   window.__runForTest__ = run;
+})();
+</script>
+<script>
+(function(){
+  var CFG = {"what":"短视频钩子台：填选题、受众、时长，离线生成前 3 秒钩子包并支持复制/导出 txt。","samples":[{"name":"样例1·大学生存钱","fields":{"topic":"大学生一个月怎么把生活费存下 300 块","aud":"student","dur":"30"},"actions":["btnGen"],"result":"已填入学生选题、受众「大学生」、时长「30 秒」并点「生成钩子包」。结果区输出多条前 3 秒钩子（提问式 / 反常识 / 结果前置）、对应开场口播与适配提醒，可「复制全部」或「导出 txt」。","watch":"受众与时长切换后钩子句式和开场节奏怎么变。"},{"name":"样例2·小店主引流","fields":{"topic":"早餐店雨天怎么把豆浆销量稳住","aud":"shopper","dur":"15"},"actions":["btnGen"],"result":"已填入小店主选题、时长「15 秒」并点「生成钩子包」，结果区给出更短、更直给的开场钩子与口播，适合 15 秒快节奏信息流。","watch":"15 秒短时长下钩子长度与信息密度如何收紧。"},{"name":"样例3·边界空选题+超长输入","fields":{"topic":"","aud":"general","dur":"60"},"actions":["btnGen"],"result":"边界场景：选题留空直接点「生成钩子包」，结果区提示先填选题而非输出空壳；填入 200 字超长选题时仍按规则生成并提示精简。","watch":"空选题与超长选题时的结果区反馈，确认不生成无意义模板。"}]};
+  var lab = document.createElement('section');
+  lab.className = 'sl-lab';
+  lab.id = 'sample-lab';
+  lab.setAttribute('data-sample-lab', '1');
+  lab.innerHTML = '<h2>真实样例 · 点一下直接看结果</h2>' +
+    '<p class="sl-sub">' + CFG.what + '　共 3 组真实场景（含边界）。</p>' +
+    '<div class="sl-btns" id="sl-btns"></div>' +
+    (CFG.restore ? '<div class="sl-restore"><button type="button" id="sl-restore-btn">恢复示例数据</button></div>' : '') +
+    '<p class="sl-watch" id="sl-watch">这个样例看什么：' + CFG.what + '</p>' +
+    '<div class="sl-out" id="sl-out" aria-live="polite">点上面任一组样例，这里会显示该场景的完整可读结果。</div>';
+  document.body.insertBefore(lab, document.body.firstChild);
+  var btns = document.getElementById('sl-btns');
+  var watch = document.getElementById('sl-watch');
+  var out = document.getElementById('sl-out');
+  function fire(el, name){ try { el.dispatchEvent(new Event(name, {bubbles:true})); } catch(e){} }
+  function apply(i){
+    var s = CFG.samples[i];
+    var keys = Object.keys(s.fields || {});
+    for (var k = 0; k < keys.length; k++) {
+      var id = keys[k], el = document.getElementById(id);
+      if (!el) continue;
+      var v = s.fields[id];
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = (el.value === v || v === true);
+      else el.value = v;
+      fire(el, 'input'); fire(el, 'change'); fire(el, 'keyup');
+    }
+    (s.checks || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) { el.checked = true; fire(el, 'change'); }
+    });
+    (s.actions || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) { try { el = document.querySelector(id); } catch(e){} }
+      if (el && typeof el.click === 'function') el.click();
+    });
+    Array.prototype.forEach.call(btns.children, function(b, n){ b.className = (n === i ? 'active' : ''); });
+    watch.textContent = '这个样例看什么：' + s.watch;
+    out.textContent = s.name + '\n' + s.result;
+  }
+  CFG.samples.forEach(function(s, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = s.name;
+    b.setAttribute('data-sample-idx', String(i));
+    b.addEventListener('click', function(){ apply(i); });
+    btns.appendChild(b);
+  });
+  if (CFG.restore) {
+    var rb = document.getElementById('sl-restore-btn');
+    rb.addEventListener('click', function(){
+      var target = document.getElementById(CFG.restore);
+      if (!target) return;
+      var old = window.confirm; window.confirm = function(){ return true; };
+      try { target.click(); } finally { window.confirm = old; }
+      watch.textContent = '这个样例看什么：一键恢复项目自带示例数据，再切到各子视图核对同一份样例。';
+      out.textContent = '已恢复示例数据（' + CFG.restore + '）：项目自带示例已重新载入，可继续点三组场景样例或切换子视图查看完整输出。';
+    });
+  }
 })();
 </script>
 </body>

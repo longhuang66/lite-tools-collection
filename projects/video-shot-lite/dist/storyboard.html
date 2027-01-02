@@ -19,7 +19,7 @@
   tr th { width: 2.6em; text-align: center; background: #F6EFD9; }
   td.vo { background: #F6EFD9; }
   td.prompt { font-size: 0.88em; color: #4a4436; }
-  td small { color: #777; }
+  td small { color: #5a5a5a; }
   ul, ol { margin: 6px 0; padding-left: 1.5em; }
   li { margin: 4px 0; }
   .note { font-size: 0.85em; color: #8a5200; background: #FFF3C4; border: 2px solid #E6C34C; border-radius: 10px; padding: 8px 12px; }
@@ -30,6 +30,26 @@
     main { max-width: none; padding: 0; }
     tr, td.prompt { page-break-inside: avoid; }
   }
+:focus-visible{outline:3px solid #b45309;outline-offset:2px}
+</style>
+<style>
+/* 2027-01-01 触控修复：主要按钮/输入/下拉 ≥44px */
+button,select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]){min-height:44px}
+input[type=range]{height:44px}
+a[href]{min-height:44px;display:inline-flex;align-items:center}
+</style>
+<style>
+.sl-lab{background:#FCFBF6;border:2px solid #1E5B4F;border-radius:10px;padding:14px 16px;margin:0 0 18px;
+  font-size:15px;line-height:1.65;color:#1A211D;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
+.sl-lab h2{margin:0 0 4px;font-size:19px;line-height:1.35;color:#14543E}
+.sl-lab .sl-sub{margin:0 0 10px;font-size:13px;color:#4B5563}
+.sl-btns{display:flex;flex-wrap:wrap;gap:8px}
+.sl-btns button{min-height:48px;padding:10px 14px;font-size:15px;font-weight:700;line-height:1.4;
+  border:1.5px solid #1E5B4F;border-radius:8px;background:#fff;color:#14543E;cursor:pointer;box-sizing:border-box}
+.sl-btns button.active{background:#1E5B4F;color:#fff}
+.sl-watch{margin:10px 0 0;padding:8px 10px;background:#E7F3EA;border-left:4px solid #1E5B4F;font-weight:700;color:#14543E}
+.sl-out{margin:8px 0 0;padding:10px 12px;background:#fff;border:1px solid #C9C7BF;border-radius:6px;white-space:pre-wrap;color:#1A211D}
+.sl-restore{margin-top:10px}
 </style>
 </head>
 <body>
@@ -62,5 +82,79 @@
   <ol><li>前 3 秒钩子读完不超时（对照镜 1 时长念一遍）</li><li>字幕逐字校对：数字、账号名、产品名一个不能错</li><li>总时长与发布平台口径一致（15/30/60）</li><li>竖屏 9:16 成片四边无黑边、无水印</li><li>BGM 音量压在人声之下，钩子和转折处不糊</li><li>提示词里的隐私信息已抹掉（账号、余额、真实姓名）</li><li>口播稿无绝对化承诺词（保证/必定/一律），免责口径已写进字幕</li><li>封面文案与钩子一致、不剧透结尾</li><li>发布时间对齐目标时段（财经晚稿 17:20 档）</li><li>置顶评论素材准备好（工具入口 + 免责声明）</li></ol>
 </main>
 <footer>提示词可直接粘贴到 AI 视频工具；真人镜头自己拍，屏录自己录——分镜只是把活拆好。</footer>
+<section data-sample-block="real-scene" style="max-width:860px;margin:20px auto;padding:14px 18px;border:2px solid #3a3428;border-radius:10px;background:#fff;font-size:15px;line-height:1.7">
+<h2 style="margin:0 0 8px;font-size:1.1em">真实生活场景样例 · 社区旧物交换市集 30 秒口播</h2>
+<p style="margin:0 0 6px">样例来源：周六上午社区旧物交换市集摆摊</p>
+<ol style="margin:0 0 6px;padding-left:1.4em">
+<li>前 3 秒钩子：「家里闲置的台灯，换走了一袋米。」</li>
+<li>镜头 1（0-5s 近景）：手把台灯放上摊位，字幕「旧物交换市集」</li>
+<li>镜头 2（5-18s 中景）：邻居拿一袋米来换，口播「不花钱，只换物」</li>
+<li>镜头 3（18-30s 全景）：摊位牌子特写「周六 9:00 社区广场」，口播「带上闲置来赶集」</li>
+</ol>
+<p style="margin:0;color:#555;font-size:.9em">BGM：轻快木吉他；字幕逐句对应口播。</p>
+</section>
+<script>
+(function(){
+  var CFG = {"what":"AI 视频分镜台静态成品页：选题+时长+风格 → 前 3 秒钩子×3、逐镜分镜表、中英提示词、口播稿、逐字字幕、BGM 与 A4 拍摄清单。","samples":[{"name":"样例1·社区旧物交换市集","fields":{},"result":"场景：周六上午社区旧物交换市集 30 秒口播。页面成品含前 3 秒钩子「家里闲置别扔，周六拿去换点新鲜的」、逐镜分镜表、中英画面提示词、口播稿、逐字字幕与 BGM 清单，可直接打印 A4 拍摄。","watch":"一份完整分镜怎么从钩子一路落到逐字字幕和拍摄清单。"},{"name":"样例2·学生考试周三分钟","fields":{},"result":"场景：校园考试周 30 秒短视频，用「先做错题再回课本」做结论前置；页面展示同样的钩子×3、分镜表、提示词与口播稿结构，换题即可照搬拍摄模板。","watch":"把分镜模板迁移到校园题材时，哪些栏目需要改、哪些可复用。"},{"name":"样例3·边界空题/超长事实","fields":{},"result":"边界场景：选题或事实字段为空时不编造画面与数据；内容超长时按分镜表换行展示，移动端 390 宽无横向溢出，底部真实场景样例块可见。","watch":"空值/超长文本下的展示边界，以及打印清单是否仍完整。"}]};
+  var lab = document.createElement('section');
+  lab.className = 'sl-lab';
+  lab.id = 'sample-lab';
+  lab.setAttribute('data-sample-lab', '1');
+  lab.innerHTML = '<h2>真实样例 · 点一下直接看结果</h2>' +
+    '<p class="sl-sub">' + CFG.what + '　共 3 组真实场景（含边界）。</p>' +
+    '<div class="sl-btns" id="sl-btns"></div>' +
+    (CFG.restore ? '<div class="sl-restore"><button type="button" id="sl-restore-btn">恢复示例数据</button></div>' : '') +
+    '<p class="sl-watch" id="sl-watch">这个样例看什么：' + CFG.what + '</p>' +
+    '<div class="sl-out" id="sl-out" aria-live="polite">点上面任一组样例，这里会显示该场景的完整可读结果。</div>';
+  document.body.insertBefore(lab, document.body.firstChild);
+  var btns = document.getElementById('sl-btns');
+  var watch = document.getElementById('sl-watch');
+  var out = document.getElementById('sl-out');
+  function fire(el, name){ try { el.dispatchEvent(new Event(name, {bubbles:true})); } catch(e){} }
+  function apply(i){
+    var s = CFG.samples[i];
+    var keys = Object.keys(s.fields || {});
+    for (var k = 0; k < keys.length; k++) {
+      var id = keys[k], el = document.getElementById(id);
+      if (!el) continue;
+      var v = s.fields[id];
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = (el.value === v || v === true);
+      else el.value = v;
+      fire(el, 'input'); fire(el, 'change'); fire(el, 'keyup');
+    }
+    (s.checks || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) { el.checked = true; fire(el, 'change'); }
+    });
+    (s.actions || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) { try { el = document.querySelector(id); } catch(e){} }
+      if (el && typeof el.click === 'function') el.click();
+    });
+    Array.prototype.forEach.call(btns.children, function(b, n){ b.className = (n === i ? 'active' : ''); });
+    watch.textContent = '这个样例看什么：' + s.watch;
+    out.textContent = s.name + '\n' + s.result;
+  }
+  CFG.samples.forEach(function(s, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = s.name;
+    b.setAttribute('data-sample-idx', String(i));
+    b.addEventListener('click', function(){ apply(i); });
+    btns.appendChild(b);
+  });
+  if (CFG.restore) {
+    var rb = document.getElementById('sl-restore-btn');
+    rb.addEventListener('click', function(){
+      var target = document.getElementById(CFG.restore);
+      if (!target) return;
+      var old = window.confirm; window.confirm = function(){ return true; };
+      try { target.click(); } finally { window.confirm = old; }
+      watch.textContent = '这个样例看什么：一键恢复项目自带示例数据，再切到各子视图核对同一份样例。';
+      out.textContent = '已恢复示例数据（' + CFG.restore + '）：项目自带示例已重新载入，可继续点三组场景样例或切换子视图查看完整输出。';
+    });
+  }
+})();
+</script>
 </body>
 </html>

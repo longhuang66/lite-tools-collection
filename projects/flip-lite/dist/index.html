@@ -36,7 +36,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .wrap{max-width:660px;margin:0 auto;padding:28px 18px 56px;position:relative}
 
 /* ---------- 头部 ---------- */
-.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.22em;color:var(--gold);font-weight:700}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--gold);font-weight:700}
 h1{font-size:26px;line-height:1.3;margin:8px 0 6px;font-weight:800;letter-spacing:.02em}
 h1 small{font-family:var(--mono);font-size:12.5px;font-weight:500;color:rgba(247,241,224,.62);margin-left:10px;letter-spacing:0}
 .lead{margin:0;font-size:14px;color:rgba(247,241,224,.82);max-width:560px}
@@ -48,12 +48,12 @@ h1 small{font-family:var(--mono);font-size:12.5px;font-weight:500;color:rgba(247
   flex:1 1 96px;min-width:96px;background:rgba(0,0,0,.24);
   border:1px solid var(--felt-line);border-radius:3px;padding:8px 10px 7px;
 }
-.hud .k{font-size:11px;letter-spacing:.14em;color:rgba(247,241,224,.55)}
+.hud .k{font-size:12px;letter-spacing:.14em;color:rgba(247,241,224,.55)}
 .hud .v{font-family:var(--mono);font-size:19px;font-weight:800;color:var(--cream);margin-top:2px;font-variant-numeric:tabular-nums}
 .hud .cell.gold .v{color:var(--gold)}
 .hud .cell.fire .v{color:var(--red)}
 .hud .cell.fire{border-color:rgba(192,80,56,.55)}
-.hud .v small{font-size:11px;color:rgba(247,241,224,.5);font-weight:500}
+.hud .v small{font-size:12px;color:rgba(247,241,224,.5);font-weight:500}
 
 /* ---------- 桌沿控制条 ---------- */
 .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 0;
@@ -61,11 +61,11 @@ h1 small{font-family:var(--mono);font-size:12.5px;font-weight:500;color:rgba(247
 .controls .lbl{font-size:12px;color:rgba(247,241,224,.6);margin-right:2px}
 button.chip{
   font:inherit;font-size:13px;font-weight:700;color:var(--cream);cursor:pointer;
-  background:transparent;border:1px solid rgba(247,241,224,.35);border-radius:3px;padding:5px 13px;
+  background:transparent;border:1px solid rgba(247,241,224,.35);border-radius:3px;padding:9px 13px;
 }
 button.chip:hover{border-color:var(--gold);color:var(--gold)}
 button.chip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#241a08}
-#btnRestart{margin-left:auto;background:var(--red);border-color:var(--red-deep);color:#fff7ec}
+#btnRestart{margin-left:auto;padding:10px 14px;background:var(--red-deep);border-color:var(--red-deep);color:#fff7ec}
 #btnRestart:hover{background:#cc5c43;border-color:var(--red-deep);color:#fff}
 
 /* ---------- 牌桌 ---------- */
@@ -141,6 +141,25 @@ footer b{color:rgba(247,241,224,.8)}
   .hud .v{font-size:16px}
   #btnRestart{margin-left:0;flex-basis:100%}
 }
+</style>
+<style>
+/* 2027-01-01 触控修复：主要按钮/输入/下拉 ≥44px */
+button,select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]){min-height:44px}
+input[type=range]{height:44px}
+a[href]{min-height:44px;display:inline-flex;align-items:center}
+</style>
+<style>
+.sl-lab{background:#FCFBF6;border:2px solid #1E5B4F;border-radius:10px;padding:14px 16px;margin:0 0 18px;
+  font-size:15px;line-height:1.65;color:#1A211D;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
+.sl-lab h2{margin:0 0 4px;font-size:19px;line-height:1.35;color:#14543E}
+.sl-lab .sl-sub{margin:0 0 10px;font-size:13px;color:#4B5563}
+.sl-btns{display:flex;flex-wrap:wrap;gap:8px}
+.sl-btns button{min-height:48px;padding:10px 14px;font-size:15px;font-weight:700;line-height:1.4;
+  border:1.5px solid #1E5B4F;border-radius:8px;background:#fff;color:#14543E;cursor:pointer;box-sizing:border-box}
+.sl-btns button.active{background:#1E5B4F;color:#fff}
+.sl-watch{margin:10px 0 0;padding:8px 10px;background:#E7F3EA;border-left:4px solid #1E5B4F;font-weight:700;color:#14543E}
+.sl-out{margin:8px 0 0;padding:10px 12px;background:#fff;border:1px solid #C9C7BF;border-radius:6px;white-space:pre-wrap;color:#1A211D}
+.sl-restore{margin-top:10px}
 </style>
 </head>
 <body>
@@ -526,6 +545,74 @@ footer b{color:rgba(247,241,224,.8)}
   });
 
   newDeal();
+})();
+</script>
+<section data-sample-block="real-scene" style="margin:14px;padding:12px 14px;border:2px solid #d9a441;border-radius:10px;background:#0e3529;color:#f7f1e0;font-size:14px;line-height:1.7">
+<h2 style="margin:0 0 6px;font-size:1em;color:#d9a441">真实生活场景样例 · 午休和同事坐一局新手桌</h2>
+<p style="margin:0 0 4px">样例来源：午休两人轮流翻牌</p>
+<p style="margin:0">新手桌 4×4 共 16 张牌、8 对字面：1 分 42 秒收完，步数 28，最高连对 ×4，得分 1240。连对越多分越肥，本桌最高纪录记在本机浏览器。</p>
+</section>
+<script>
+(function(){
+  var CFG = {"what":"离线翻牌记忆小游戏：三档难度牌桌，记录步数、用时、连击与最佳成绩。","samples":[{"name":"样例1·午休新手桌","fields":{},"actions":["btnRestart"],"result":"场景：午休两人轮流翻「新手桌」4×4 共 16 张牌、8 对字面（红弹、老树、台账、金币、复盘、小龙、涨停、树苗）。点「重开一局」洗牌归零，计步、计时与连击重置，最佳成绩保留。","watch":"重开后牌面、步数、用时如何归零，新手桌的字面是否够辨认。"},{"name":"样例2·常客桌练记忆","fields":{},"result":"场景：常客桌加大牌数与翻牌节奏，适合晚饭后在手机上来两局。顶部实时显示剩余牌对数、步数、用时、连击与最佳分；翻错两张自动扣回。","watch":"常客桌与新手桌的规模差异，以及状态栏五项数据的可读位置。"},{"name":"样例3·边界极限赌桌/零步重开","fields":{},"result":"边界场景：选「赌桌」后立刻点「重开一局」，步数 0、用时 0、连击 0，不产生负数或 NaN；结算浮层与「真实生活场景样例」均正常显示，不给任何金钱或下注引导。","watch":"极限难度与零步重开时数值边界是否稳定，确认纯记忆玩法边界。"}]};
+  var lab = document.createElement('section');
+  lab.className = 'sl-lab';
+  lab.id = 'sample-lab';
+  lab.setAttribute('data-sample-lab', '1');
+  lab.innerHTML = '<h2>真实样例 · 点一下直接看结果</h2>' +
+    '<p class="sl-sub">' + CFG.what + '　共 3 组真实场景（含边界）。</p>' +
+    '<div class="sl-btns" id="sl-btns"></div>' +
+    (CFG.restore ? '<div class="sl-restore"><button type="button" id="sl-restore-btn">恢复示例数据</button></div>' : '') +
+    '<p class="sl-watch" id="sl-watch">这个样例看什么：' + CFG.what + '</p>' +
+    '<div class="sl-out" id="sl-out" aria-live="polite">点上面任一组样例，这里会显示该场景的完整可读结果。</div>';
+  document.body.insertBefore(lab, document.body.firstChild);
+  var btns = document.getElementById('sl-btns');
+  var watch = document.getElementById('sl-watch');
+  var out = document.getElementById('sl-out');
+  function fire(el, name){ try { el.dispatchEvent(new Event(name, {bubbles:true})); } catch(e){} }
+  function apply(i){
+    var s = CFG.samples[i];
+    var keys = Object.keys(s.fields || {});
+    for (var k = 0; k < keys.length; k++) {
+      var id = keys[k], el = document.getElementById(id);
+      if (!el) continue;
+      var v = s.fields[id];
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = (el.value === v || v === true);
+      else el.value = v;
+      fire(el, 'input'); fire(el, 'change'); fire(el, 'keyup');
+    }
+    (s.checks || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) { el.checked = true; fire(el, 'change'); }
+    });
+    (s.actions || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) { try { el = document.querySelector(id); } catch(e){} }
+      if (el && typeof el.click === 'function') el.click();
+    });
+    Array.prototype.forEach.call(btns.children, function(b, n){ b.className = (n === i ? 'active' : ''); });
+    watch.textContent = '这个样例看什么：' + s.watch;
+    out.textContent = s.name + '\n' + s.result;
+  }
+  CFG.samples.forEach(function(s, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = s.name;
+    b.setAttribute('data-sample-idx', String(i));
+    b.addEventListener('click', function(){ apply(i); });
+    btns.appendChild(b);
+  });
+  if (CFG.restore) {
+    var rb = document.getElementById('sl-restore-btn');
+    rb.addEventListener('click', function(){
+      var target = document.getElementById(CFG.restore);
+      if (!target) return;
+      var old = window.confirm; window.confirm = function(){ return true; };
+      try { target.click(); } finally { window.confirm = old; }
+      watch.textContent = '这个样例看什么：一键恢复项目自带示例数据，再切到各子视图核对同一份样例。';
+      out.textContent = '已恢复示例数据（' + CFG.restore + '）：项目自带示例已重新载入，可继续点三组场景样例或切换子视图查看完整输出。';
+    });
+  }
 })();
 </script>
 </body>

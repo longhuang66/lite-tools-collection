@@ -16,7 +16,7 @@
   --ink:#1b1812;
   --ink-2:#3c382e;
   --muted:#6b6558;
-  --faint:#8d8676;
+  --faint:#6c6452;
   --line:#d8d1bd;
   --line-strong:#a49a82;
   --seal:#b3382c;       /* 朱砂：印章 / 明示条专用 */
@@ -62,7 +62,7 @@ input[type=text]:focus,textarea:focus{border-color:var(--ink);outline:2px solid 
 /* 分段按钮：尺寸 */
 .seg{display:flex;gap:0;border:1px solid var(--line-strong);width:max-content;max-width:100%}
 .seg button{
-  font:inherit;font-size:13px;font-weight:600;padding:7px 13px;cursor:pointer;
+  font:inherit;font-size:13px;font-weight:600;padding:11px 13px;cursor:pointer;
   background:#fff;border:none;border-right:1px solid var(--line-strong);color:var(--ink-2);
 }
 .seg button:last-child{border-right:none}
@@ -76,7 +76,7 @@ input[type=text]:focus,textarea:focus{border-color:var(--ink);outline:2px solid 
   border:1px solid var(--line-strong);
 }
 .layout .nm{font-size:13px;font-weight:700;color:var(--ink);display:block}
-.layout .note{font-size:11.5px;color:var(--faint);margin-top:4px;line-height:1.45;display:block}
+.layout .note{font-size:12px;color:var(--faint);margin-top:4px;line-height:1.45;display:block}
 .layout[aria-pressed="true"]{border:2px solid var(--ink);padding:8px 9px;background:var(--card)}
 .layout:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
 
@@ -116,7 +116,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
 /* ---------- 页尾 ---------- */
 .foot{margin-top:30px;border-top:2px solid var(--line-strong);padding-top:14px;font-size:12.5px;color:var(--muted)}
-.foot code{font-family:var(--mono);font-size:12px;background:#e6dfcd;padding:1px 5px}
+.foot code{font-family:var(--mono);font-size:12px;background:#e6dfcd;color:#554f42;padding:1px 5px}
 
 /* ---------- 移动端 ---------- */
 @media (max-width:860px){
@@ -130,6 +130,25 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   .actions{flex-wrap:wrap}
   .meta{gap:4px 10px}
 }
+</style>
+<style>
+/* 2027-01-01 触控修复：主要按钮/输入/下拉 ≥44px */
+button,select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]){min-height:44px}
+input[type=range]{height:44px}
+a[href]{min-height:44px;display:inline-flex;align-items:center}
+</style>
+<style>
+.sl-lab{background:#FCFBF6;border:2px solid #1E5B4F;border-radius:10px;padding:14px 16px;margin:0 0 18px;
+  font-size:15px;line-height:1.65;color:#1A211D;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
+.sl-lab h2{margin:0 0 4px;font-size:19px;line-height:1.35;color:#14543E}
+.sl-lab .sl-sub{margin:0 0 10px;font-size:13px;color:#4B5563}
+.sl-btns{display:flex;flex-wrap:wrap;gap:8px}
+.sl-btns button{min-height:48px;padding:10px 14px;font-size:15px;font-weight:700;line-height:1.4;
+  border:1.5px solid #1E5B4F;border-radius:8px;background:#fff;color:#14543E;cursor:pointer;box-sizing:border-box}
+.sl-btns button.active{background:#1E5B4F;color:#fff}
+.sl-watch{margin:10px 0 0;padding:8px 10px;background:#E7F3EA;border-left:4px solid #1E5B4F;font-weight:700;color:#14543E}
+.sl-out{margin:8px 0 0;padding:10px 12px;background:#fff;border:1px solid #C9C7BF;border-radius:6px;white-space:pre-wrap;color:#1A211D}
+.sl-restore{margin-top:10px}
 </style>
 </head>
 <body>
@@ -642,6 +661,69 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   });
 
   renderLayoutButtons(); render();
+})();
+</script>
+<script>
+(function(){
+  var CFG = {"what":"金句卡台：填一句金句和署名，选素笺/报章/墨底/竖排四种版式与尺寸，导出 PNG。","samples":[{"name":"样例1·复盘金句","fields":{"quoteInput":"行情不会天天有，复盘可以天天做。","authorInput":"老树 · 样例署名"},"result":"金句「行情不会天天有，复盘可以天天做。」+ 署名「老树 · 样例署名」已填入；右侧实时渲染所选版式，可切「墨底拓印」或「竖排签条」并导出 PNG。","watch":"短句在四种版式中的居中、落款与朱砂印位置。"},{"name":"样例2·学生自律金句","fields":{"quoteInput":"别把计划写满一页，先把手边这一件事做完。","authorInput":"木案 · 自习室便签"},"result":"金句「别把计划写满一页，先把手边这一件事做完。」+ 署名「木案 · 自习室便签」已填入；素笺纸卡与报章摘抄两种版式可直接对比导出。","watch":"略长的日常句子在竖排签条下是否换行，方版 1080×1080 是否更合适。"},{"name":"样例3·边界超长金句+空署名","fields":{"quoteInput":"这是一句用来测试卡片排版极限的超长金句，它包含足够多的汉字以便观察自动换行、字号缩放、行距滑块以及竖排模式下会不会把落款和印章挤出画布边界之外。","authorInput":""},"result":"超长金句（72 字）+ 空署名已填入；卡片按字号与行距自动重排，不溢出画布，署名留空时不显示落款占位；可拖字号/行距滑块微调。","watch":"极端长文本与空署名下的换行、边距及竖排模式稳定性。"}]};
+  var lab = document.createElement('section');
+  lab.className = 'sl-lab';
+  lab.id = 'sample-lab';
+  lab.setAttribute('data-sample-lab', '1');
+  lab.innerHTML = '<h2>真实样例 · 点一下直接看结果</h2>' +
+    '<p class="sl-sub">' + CFG.what + '　共 3 组真实场景（含边界）。</p>' +
+    '<div class="sl-btns" id="sl-btns"></div>' +
+    (CFG.restore ? '<div class="sl-restore"><button type="button" id="sl-restore-btn">恢复示例数据</button></div>' : '') +
+    '<p class="sl-watch" id="sl-watch">这个样例看什么：' + CFG.what + '</p>' +
+    '<div class="sl-out" id="sl-out" aria-live="polite">点上面任一组样例，这里会显示该场景的完整可读结果。</div>';
+  document.body.insertBefore(lab, document.body.firstChild);
+  var btns = document.getElementById('sl-btns');
+  var watch = document.getElementById('sl-watch');
+  var out = document.getElementById('sl-out');
+  function fire(el, name){ try { el.dispatchEvent(new Event(name, {bubbles:true})); } catch(e){} }
+  function apply(i){
+    var s = CFG.samples[i];
+    var keys = Object.keys(s.fields || {});
+    for (var k = 0; k < keys.length; k++) {
+      var id = keys[k], el = document.getElementById(id);
+      if (!el) continue;
+      var v = s.fields[id];
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = (el.value === v || v === true);
+      else el.value = v;
+      fire(el, 'input'); fire(el, 'change'); fire(el, 'keyup');
+    }
+    (s.checks || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) { el.checked = true; fire(el, 'change'); }
+    });
+    (s.actions || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) { try { el = document.querySelector(id); } catch(e){} }
+      if (el && typeof el.click === 'function') el.click();
+    });
+    Array.prototype.forEach.call(btns.children, function(b, n){ b.className = (n === i ? 'active' : ''); });
+    watch.textContent = '这个样例看什么：' + s.watch;
+    out.textContent = s.name + '\n' + s.result;
+  }
+  CFG.samples.forEach(function(s, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = s.name;
+    b.setAttribute('data-sample-idx', String(i));
+    b.addEventListener('click', function(){ apply(i); });
+    btns.appendChild(b);
+  });
+  if (CFG.restore) {
+    var rb = document.getElementById('sl-restore-btn');
+    rb.addEventListener('click', function(){
+      var target = document.getElementById(CFG.restore);
+      if (!target) return;
+      var old = window.confirm; window.confirm = function(){ return true; };
+      try { target.click(); } finally { window.confirm = old; }
+      watch.textContent = '这个样例看什么：一键恢复项目自带示例数据，再切到各子视图核对同一份样例。';
+      out.textContent = '已恢复示例数据（' + CFG.restore + '）：项目自带示例已重新载入，可继续点三组场景样例或切换子视图查看完整输出。';
+    });
+  }
 })();
 </script>
 </body>

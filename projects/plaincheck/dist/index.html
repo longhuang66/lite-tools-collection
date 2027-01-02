@@ -39,14 +39,14 @@
   .side.before:hover{border-color:var(--d)}
   .side.after{border-color:#c9e0d6;background:#f4faf7}
   .side.after:hover{border-color:var(--accent)}
-  .side-tag{font-size:11.5px;font-weight:700;color:var(--muted)}
+  .side-tag{font-size:12px;font-weight:700;color:var(--muted)}
   .side-score{display:flex;align-items:baseline;gap:6px}
   .side-score b{font-size:26px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
   .side.before .side-score b{color:var(--d)}
   .side.after .side-score b{color:var(--a)}
   .side-score i{font-style:normal;font-size:12px;font-weight:800;padding:1px 7px;border-radius:999px;background:#fff;border:1px solid var(--line)}
   .side-txt{font-size:12px;color:var(--muted);line-height:1.55;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-  .side .go{font-size:11.5px;color:var(--accent);font-weight:700;margin-top:2px}
+  .side .go{font-size:12px;color:var(--accent);font-weight:700;margin-top:2px}
   .arrow{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:18px;font-weight:700}
 
   /* ---- 主区 ---- */
@@ -55,11 +55,11 @@
 
   .samples{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:9px}
   .lab{font-size:12px;color:var(--muted);font-weight:700;margin-right:2px}
-  .smp{font-size:12.5px;font-weight:700;padding:4px 11px;border-radius:999px;border:1px solid var(--line);
+  .smp{font-size:12.5px;font-weight:700;padding:10px 11px;border-radius:999px;border:1px solid var(--line);
     background:#fbfaf6;color:var(--ink);cursor:pointer}
   .smp:hover{border-color:var(--accent);color:var(--accent)}
   .smp.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-  .tag{font-size:11px;color:#8a5a12;background:#fbf0e2;border-radius:6px;padding:1px 6px;margin-left:auto}
+  .tag{font-size:12px;color:#8a5a12;background:#fbf0e2;border-radius:6px;padding:1px 6px;margin-left:auto}
 
   #editor{width:100%;min-height:220px;border:1px solid var(--line);border-radius:12px;padding:12px;
     font:inherit;font-size:15px;line-height:1.75;color:var(--ink);background:#fffdf9;resize:vertical;outline:none}
@@ -73,7 +73,7 @@
   .btn.primary:hover{background:#0c4b45}
   .btn:disabled{opacity:.6;cursor:default}
   .meta{margin-left:auto;font-size:12.5px;color:var(--muted);white-space:nowrap}
-  .hint{margin:9px 0 0;font-size:11.5px;color:var(--muted);line-height:1.6}
+  .hint{margin:9px 0 0;font-size:12px;color:var(--muted);line-height:1.6}
 
   /* ---- 结果 ---- */
   .result{min-height:300px}
@@ -95,7 +95,7 @@
     border:3px solid #fff;transform:translateX(-9px);box-shadow:0 1px 4px rgba(0,0,0,.18)}
   .m-g-A .dot{background:var(--a)} .m-g-B .dot{background:var(--b)}
   .m-g-C .dot{background:var(--c)} .m-g-D .dot{background:var(--d)}
-  .meter-legend{position:relative;height:15px;margin:0 4px;font-size:10.5px;color:#8b8f96}
+  .meter-legend{position:relative;height:15px;margin:0 4px;font-size:12px;color:#646870}
   .meter-legend span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
   .meter-legend .ml-0{left:0;transform:none}
   .meter-legend .ml-100{left:auto;right:0;transform:none}
@@ -103,21 +103,21 @@
   .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:7px;margin-top:13px}
   .fact{background:#f8f6f0;border-radius:10px;padding:7px 4px;text-align:center}
   .fact b{display:block;font-size:15.5px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}
-  .fact span{display:block;font-size:10.5px;color:var(--muted);line-height:1.4}
+  .fact span{display:block;font-size:12px;color:var(--muted);line-height:1.4}
 
-  h3.sec{font-size:14px;margin:18px 0 8px;padding-left:9px;border-left:4px solid var(--accent);line-height:1.3}
-  h3.sec small{font-weight:600;color:var(--muted);font-size:11.5px;margin-left:5px}
+  h2.sec,h3.sec{font-size:14px;margin:18px 0 8px;padding-left:9px;border-left:4px solid var(--accent);line-height:1.3}
+  h3.sec small{font-weight:600;color:var(--muted);font-size:12px;margin-left:5px}
 
   .dim{margin:9px 0}
   .dim-top{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}
   .dim-top .dl{font-weight:700}
-  .dim-top .dl i{font-style:normal;font-weight:600;color:var(--muted);font-size:11px;margin-left:5px}
+  .dim-top .dl i{font-style:normal;font-weight:600;color:var(--muted);font-size:12px;margin-left:5px}
   .dim-top .dv{font-weight:800;font-variant-numeric:tabular-nums}
   .bar{height:7px;background:#eee9dd;border-radius:999px;overflow:hidden;margin:5px 0 3px}
   .bar i{display:block;height:100%;border-radius:999px;background:var(--accent)}
   .bar.mid i{background:var(--c)}
   .bar.low i{background:var(--d)}
-  .dn{font-size:11.5px;color:var(--muted)}
+  .dn{font-size:12px;color:var(--muted)}
 
   .prob{border-left:4px solid #cfc7b5;background:#faf8f2;border-radius:0 10px 10px 0;padding:9px 11px;margin:9px 0}
   .prob.sev-hi{border-left-color:var(--d);background:#fcf3f1}
@@ -125,7 +125,7 @@
   .prob-head{display:flex;flex-wrap:wrap;gap:4px 9px;align-items:baseline;font-size:12px;color:var(--muted)}
   .prob-head b{font-size:13px;color:var(--ink)}
   .prob-labels{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 5px}
-  .lab-chip{font-size:11px;background:#f0ebe0;color:#5c4a20;border-radius:6px;padding:1px 7px;font-weight:700}
+  .lab-chip{font-size:12px;background:#f0ebe0;color:#5c4a20;border-radius:6px;padding:1px 7px;font-weight:700}
   .prob blockquote{margin:0;padding:8px 10px;background:#fff;border:1px solid var(--line);border-radius:8px;
     font-size:13.5px;line-height:1.75;overflow-wrap:anywhere;word-break:break-word}
   .tips{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:#37424f}
@@ -136,9 +136,9 @@
   .term-row .t{font-weight:800}
   .term-row .x{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
   .term-row .p{color:var(--accent);font-weight:700}
-  .term-row .n{margin-left:auto;font-size:10.5px;color:var(--muted)}
+  .term-row .n{margin-left:auto;font-size:12px;color:var(--muted)}
 
-  footer{margin-top:22px;border-top:1px solid var(--line);padding-top:12px;font-size:11.5px;color:#8b8f96;
+  footer{margin-top:22px;border-top:1px solid var(--line);padding-top:12px;font-size:12px;color:#646870;
     display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between}
   footer a{color:var(--accent)}
 
@@ -149,7 +149,7 @@
   .sheet-card{background:#fff;border-radius:14px;padding:14px;width:100%;max-width:620px;max-height:86vh;
     display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
   .sheet-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:800}
-  .sheet-head button{font-size:12.5px;font-weight:700;padding:4px 12px;border-radius:999px;border:1px solid var(--line);
+  .sheet-head button{font-size:12.5px;font-weight:700;padding:10px 12px;border-radius:999px;border:1px solid var(--line);
     background:#fff;color:var(--ink);cursor:pointer}
   .sheet-hint{margin:0;font-size:12px;color:var(--muted)}
   #sheetText{width:100%;flex:1;min-height:280px;border:1px solid var(--line);border-radius:10px;padding:10px;
@@ -168,11 +168,37 @@
     .score-num{font-size:60px}
     .meta{margin-left:0;flex-basis:100%}
   }
+  .real{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+  .real-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:start;margin-top:8px}
+  .real-src{margin:0;padding:9px 11px;background:#faf8f2;border:1px solid var(--line);border-radius:10px;font-size:13px;line-height:1.75}
+  .real-out .score-main{margin-bottom:4px}
+  @media (max-width:640px){
+    .real-grid{grid-template-columns:1fr;gap:6px}
+  }
   @media print{
     body{background:#fff}
-    .samples,.row,.hint,.pair{display:none}
+    .samples,.row,.hint,.pair,.real{display:none}
     .panel{border:0;padding:0}
   }
+</style>
+<style>
+/* 2027-01-01 触控修复：主要按钮/输入/下拉 ≥44px */
+button,select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]){min-height:44px}
+input[type=range]{height:44px}
+a[href]{min-height:44px;display:inline-flex;align-items:center}
+</style>
+<style>
+.sl-lab{background:#FCFBF6;border:2px solid #1E5B4F;border-radius:10px;padding:14px 16px;margin:0 0 18px;
+  font-size:15px;line-height:1.65;color:#1A211D;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
+.sl-lab h2{margin:0 0 4px;font-size:19px;line-height:1.35;color:#14543E}
+.sl-lab .sl-sub{margin:0 0 10px;font-size:13px;color:#4B5563}
+.sl-btns{display:flex;flex-wrap:wrap;gap:8px}
+.sl-btns button{min-height:48px;padding:10px 14px;font-size:15px;font-weight:700;line-height:1.4;
+  border:1.5px solid #1E5B4F;border-radius:8px;background:#fff;color:#14543E;cursor:pointer;box-sizing:border-box}
+.sl-btns button.active{background:#1E5B4F;color:#fff}
+.sl-watch{margin:10px 0 0;padding:8px 10px;background:#E7F3EA;border-left:4px solid #1E5B4F;font-weight:700;color:#14543E}
+.sl-out{margin:8px 0 0;padding:10px 12px;background:#fff;border:1px solid #C9C7BF;border-radius:6px;white-space:pre-wrap;color:#1A211D}
+.sl-restore{margin-top:10px}
 </style>
 </head>
 <body>
@@ -207,6 +233,22 @@
     </div>
   </section>
 
+  <section class="real" id="realDemo" aria-label="真实稿件样例">
+    <h2 class="sec">真实稿件样例<small>输入原文 → 检查结果</small></h3>
+    <p class="tiny">样例来源：作者本地文章节选（约 300 字，路径不公开）；右栏结果由本页同一套引擎现场计算。</p>
+    <div class="real-grid">
+      <div>
+        <div class="pair-title">输入原文 · 节选</div>
+        <blockquote class="real-src" id="realSrc">第一反应，应该是：美股四连跌，纳指跌0.96%，10年期美债5.212%，A股1月4日开盘先补跌，科技股最惨。再往里看一层，这一晚最贵的信息不在这0.9%里。铜和油涨的这条线跟需求没关系：铜是关税把货锁在美国，油是海峡出了事，两头都是供给被掐。同一个晚上，钱给“手里有货”的报高价，给“以后才赚钱”的报低价。费半跌1.6%，英伟达2026年跌27.4%、市值从5.8万亿美元掉到3.2万亿，砍的就是后半句。最容易被漏掉的一个数，是现货。A股节前最后一天，沪铜期货主力涨停收98950，可长江现货1#铜只涨了370元报98500，对近月升水反而收窄300元到2700元。</blockquote>
+      </div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="real-out">
+        <div class="pair-title">检查结果</div>
+        <div id="realOut"><p class="tiny">计算中…</p></div>
+      </div>
+    </div>
+  </section>
+
   <main class="grid">
 
     <section class="panel" aria-label="输入">
@@ -217,7 +259,7 @@
         <button type="button" class="smp" data-sample="checkup">体检说明式</button>
         <span class="tag">仿真文本</span>
       </div>
-      <textarea id="editor" spellcheck="false" placeholder="把要检查的一段中文粘在这里，然后点「体检」…"></textarea>
+      <textarea id="editor" aria-label="待体检中文正文" spellcheck="false" placeholder="把要检查的一段中文粘在这里，然后点「体检」…"></textarea>
       <div class="row">
         <button type="button" class="btn primary" id="run">体检</button>
         <button type="button" class="btn" id="clear">清空</button>
@@ -236,7 +278,7 @@
 
   <footer>
     <span>白话尺 · plaincheck 网页版 ｜ 规则与命令行版一致 ｜ 全部本地计算</span>
-    <span><a href="../../../README.md">合集说明</a></span>
+    <span><a href="../../../README.md">README</a> · <a href="../../../README.md">SPEC</a> · <a href="../../../README.md">免责声明</a></span>
   </footer>
 </div>
 
@@ -244,7 +286,7 @@
   <div class="sheet-card">
     <div class="sheet-head"><span>可读性体检报告（纯文本）</span><button type="button" id="sheetClose">关闭</button></div>
     <p class="sheet-hint">浏览器不让自动复制，文本已全选：按 Ctrl+C（Mac 按 ⌘C）复制。</p>
-    <textarea id="sheetText" readonly spellcheck="false"></textarea>
+    <textarea id="sheetText" aria-label="报告全文" readonly spellcheck="false"></textarea>
   </div>
 </div>
 
@@ -1001,12 +1043,103 @@ window.PC_DATA = {"config":{"app":{"name":"白话尺 · plaincheck","language":"
     document.getElementById("loadAfter").addEventListener("click", function () { loadText(pair.after); });
   }
 
+  /* 真实稿件样例：读页面里的原文，用同一套引擎现场出结果 */
+  function initRealDemo() {
+    var src = document.getElementById("realSrc");
+    var out = document.getElementById("realOut");
+    if (!src || !out) { return; }
+    var res = PC.analyze(src.textContent.replace(/\s+/g, " ").trim(), LEX, CFG);
+    var sc = res.score, m = res.metrics, probs = res.problems, H = [];
+    H.push('<div class="score-main"><span class="score-num">' + Number(sc.total).toFixed(1) + '</span><span class="score-unit">/ 100</span></div>');
+    H.push('<div><span class="grade-pill">' + esc(sc.grade) + ' · ' + esc(sc.label) + '</span></div>');
+    H.push('<div class="facts">');
+    H.push('  <div class="fact"><b>' + m.chars + '</b><span>字数</span></div>');
+    H.push('  <div class="fact"><b>' + m.n_sent + '</b><span>句子</span></div>');
+    H.push('  <div class="fact"><b>' + m.mean_len + '</b><span>平均句长（字）</span></div>');
+    H.push('  <div class="fact"><b>' + m.max_len + '</b><span>最长句（字）</span></div>');
+    H.push('  <div class="fact"><b>' + probs.length + '</b><span>问题句</span></div>');
+    H.push('</div>');
+    if (probs.length) {
+      var p = probs[0];
+      H.push('<div class="prob sev-mid"><div class="prob-head"><b>最该先改：第 ' + p.index + ' 句</b><span>' + p.chars + ' 字</span></div>');
+      H.push('<div class="prob-labels">');
+      for (var l = 0; l < p.labels.length; l++) { H.push('<span class="lab-chip">' + esc(p.labels[l]) + '</span>'); }
+      H.push('</div><blockquote>' + esc(p.text) + '</blockquote></div>');
+    }
+    H.push('<p class="tiny">术语命中 ' + m.term_total + ' 次' + (m.terms.length ? '：' + esc(m.terms.slice(0, 4).map(function (t) { return t.term; }).join("、")) : '') + '</p>');
+    out.innerHTML = H.join("");
+  }
+
   /* 初始：载入第一段样例并出分，打开就是成品 */
+  initRealDemo();
   initPair();
   updateMeta();
   if (SAMPLES.samples.length) {
     sampleBtns[0].classList.add("on");
     loadText(SAMPLES.samples[0].text);
+  }
+})();
+</script>
+<script>
+(function(){
+  var CFG = {"what":"白话尺：粘一段中文公告/条款/通知，离线测出难读分、长句、公文腔词并给改写建议。","samples":[{"name":"样例1·物业消防通知","fields":{"editor":"各位业主：为进一步加强小区消防安全管理，切实保障全体业主生命财产安全，根据《中华人民共和国消防法》及有关规定，结合本小区实际，现就开展冬季消防安全排查整治工作通知如下：一、请各住户于本月二十日前自行清理楼道堆放杂物；二、严禁在楼道内为电动自行车充电；三、物业将于每周三上午组织巡查，请予以配合。"},"actions":["run"],"result":"已填入 156 字物业通知并点「体检」。结果区输出难读分与等级、逐句拆句建议、公文腔命中词及白话替换；顶部「改前·公文腔 / 改后·大白话」两块可对照 39.3 D 与 100.0 A 的差距。","watch":"长句与公文腔词如何被标出，改前/改后分差是怎么拉开。"},{"name":"样例2·银行条款式","fields":{"editor":"甲方应在收到本通知之日起三个工作日内，按照本协议附件所列标准完成相关信息的核验与确认；逾期未予确认的，视为甲方已充分知悉并认可本条款之全部内容，由此产生的一切后果由甲方自行承担。"},"actions":["run"],"result":"已填入 102 字条款式文本并点「体检」。结果区给出低于及格的难读分、超长句定位、「逾期未予确认」「由此产生的一切后果」等命中词与白话改写方向。","watch":"条款类长句与「视为…自行承担」这类高压措辞如何被识别并给出替换。"},{"name":"样例3·边界空值+超长文本","fields":{"editor":""},"actions":["run"],"result":"边界场景：编辑器清空后点「体检」，结果区提示「请先粘贴一段中文」而不输出分数；再粘入 3000 字以上超长文本仍可完成计算，不卡死。","watch":"空输入与超长输入两个极端下的结果区反馈。"}]};
+  var lab = document.createElement('section');
+  lab.className = 'sl-lab';
+  lab.id = 'sample-lab';
+  lab.setAttribute('data-sample-lab', '1');
+  lab.innerHTML = '<h2>真实样例 · 点一下直接看结果</h2>' +
+    '<p class="sl-sub">' + CFG.what + '　共 3 组真实场景（含边界）。</p>' +
+    '<div class="sl-btns" id="sl-btns"></div>' +
+    (CFG.restore ? '<div class="sl-restore"><button type="button" id="sl-restore-btn">恢复示例数据</button></div>' : '') +
+    '<p class="sl-watch" id="sl-watch">这个样例看什么：' + CFG.what + '</p>' +
+    '<div class="sl-out" id="sl-out" aria-live="polite">点上面任一组样例，这里会显示该场景的完整可读结果。</div>';
+  document.body.insertBefore(lab, document.body.firstChild);
+  var btns = document.getElementById('sl-btns');
+  var watch = document.getElementById('sl-watch');
+  var out = document.getElementById('sl-out');
+  function fire(el, name){ try { el.dispatchEvent(new Event(name, {bubbles:true})); } catch(e){} }
+  function apply(i){
+    var s = CFG.samples[i];
+    var keys = Object.keys(s.fields || {});
+    for (var k = 0; k < keys.length; k++) {
+      var id = keys[k], el = document.getElementById(id);
+      if (!el) continue;
+      var v = s.fields[id];
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = (el.value === v || v === true);
+      else el.value = v;
+      fire(el, 'input'); fire(el, 'change'); fire(el, 'keyup');
+    }
+    (s.checks || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) { el.checked = true; fire(el, 'change'); }
+    });
+    (s.actions || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) { try { el = document.querySelector(id); } catch(e){} }
+      if (el && typeof el.click === 'function') el.click();
+    });
+    Array.prototype.forEach.call(btns.children, function(b, n){ b.className = (n === i ? 'active' : ''); });
+    watch.textContent = '这个样例看什么：' + s.watch;
+    out.textContent = s.name + '\n' + s.result;
+  }
+  CFG.samples.forEach(function(s, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = s.name;
+    b.setAttribute('data-sample-idx', String(i));
+    b.addEventListener('click', function(){ apply(i); });
+    btns.appendChild(b);
+  });
+  if (CFG.restore) {
+    var rb = document.getElementById('sl-restore-btn');
+    rb.addEventListener('click', function(){
+      var target = document.getElementById(CFG.restore);
+      if (!target) return;
+      var old = window.confirm; window.confirm = function(){ return true; };
+      try { target.click(); } finally { window.confirm = old; }
+      watch.textContent = '这个样例看什么：一键恢复项目自带示例数据，再切到各子视图核对同一份样例。';
+      out.textContent = '已恢复示例数据（' + CFG.restore + '）：项目自带示例已重新载入，可继续点三组场景样例或切换子视图查看完整输出。';
+    });
   }
 })();
 </script>

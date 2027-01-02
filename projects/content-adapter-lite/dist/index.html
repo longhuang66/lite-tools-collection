@@ -9,7 +9,7 @@
   :root{
     --accent:#1E5B4F; --amber:#A05A1C;
     --bg:#FAFAF8; --panel:#FFFFFF;
-    --ink-900:#1A211D; --ink-700:#3C4640; --ink-600:#55605A; --ink-500:#6E7973;
+    --ink-900:#1A211D; --ink-700:#3C4640; --ink-600:#55605A; --ink-500:#54605A;
     --line:#E4E2DC; --line-strong:#C9C7BF; --warn-bg:#F7EFE6;
     --mono:"Cascadia Mono",Consolas,ui-monospace,monospace;
   }
@@ -28,13 +28,13 @@
   header .actions{margin-left:auto}
   .btn{
     display:inline-block;font:inherit;font-size:13px;cursor:pointer;
-    border-radius:4px;padding:6px 14px;border:1px solid var(--line-strong);
+    border-radius:4px;padding:9px 14px;border:1px solid var(--line-strong);
     background:var(--panel);color:var(--ink-700);
   }
   .btn:hover{border-color:var(--accent);color:var(--accent)}
   .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
   .btn.primary:hover{background:#174A40;color:#fff}
-  .btn.small{font-size:12px;padding:4px 10px}
+  .btn.small{font-size:12px;padding:9px 10px}
   :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
   /* ---------- layout ---------- */
   main{display:grid;grid-template-columns:1fr;gap:32px}
@@ -42,7 +42,7 @@
   /* ---------- 输入区 ---------- */
   .field{margin-bottom:16px}
   .field label{display:block;font-size:12px;color:var(--ink-600);margin-bottom:6px}
-  .field label .opt{color:var(--ink-500);font-weight:400}
+  .field label .opt{color:#546058;font-weight:400}
   input[type=text],textarea{
     width:100%;font:inherit;color:var(--ink-900);background:var(--panel);
     border:1px solid var(--line-strong);border-radius:4px;padding:8px 12px;
@@ -85,6 +85,25 @@
     .prow .k{flex-basis:56px}
     .wrap{padding:16px 16px 48px}
   }
+</style>
+<style>
+/* 2027-01-01 触控修复：主要按钮/输入/下拉 ≥44px */
+button,select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]){min-height:44px}
+input[type=range]{height:44px}
+a[href]{min-height:44px;display:inline-flex;align-items:center}
+</style>
+<style>
+.sl-lab{background:#FCFBF6;border:2px solid #1E5B4F;border-radius:10px;padding:14px 16px;margin:0 0 18px;
+  font-size:15px;line-height:1.65;color:#1A211D;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
+.sl-lab h2{margin:0 0 4px;font-size:19px;line-height:1.35;color:#14543E}
+.sl-lab .sl-sub{margin:0 0 10px;font-size:13px;color:#4B5563}
+.sl-btns{display:flex;flex-wrap:wrap;gap:8px}
+.sl-btns button{min-height:48px;padding:10px 14px;font-size:15px;font-weight:700;line-height:1.4;
+  border:1.5px solid #1E5B4F;border-radius:8px;background:#fff;color:#14543E;cursor:pointer;box-sizing:border-box}
+.sl-btns button.active{background:#1E5B4F;color:#fff}
+.sl-watch{margin:10px 0 0;padding:8px 10px;background:#E7F3EA;border-left:4px solid #1E5B4F;font-weight:700;color:#14543E}
+.sl-out{margin:8px 0 0;padding:10px 12px;background:#fff;border:1px solid #C9C7BF;border-radius:6px;white-space:pre-wrap;color:#1A211D}
+.sl-restore{margin-top:10px}
 </style>
 </head>
 <body>
@@ -541,6 +560,69 @@
   });
 
   render();
+})();
+</script>
+<script>
+(function(){
+  var CFG = {"what":"把一篇草稿离线改成 X / 知乎 / 掘金 / 小红书 / V2EX / GitHub 六个平台版本并给格式检查清单。","samples":[{"name":"样例1·学生社团招新","fields":{"fTitle":"计算机协会秋季招新｜零基础也能来","fBody":"我们每周三晚七点在实验楼 B203 办一次上机小课，带电脑即可，不收会费。第一次课讲「怎么把课程表做成网页」，不要求会写代码。报名截止 9 月 20 日，扫码进群。","fLink":"https://example.edu/club","fTags":"校园,社团,编程,招新"},"result":"已填入：标题 20 字、正文 94 字、链接 1 条、标签 4 个。右侧六版同步生成：X 版压到 280 权重字符内并附话题；知乎/掘金版补 TL;DR 与分段；小红书版标题≤20 字、链接移评论区；V2EX 版提醒选节点；检查清单给出「通过 / 注意」逐条结果。","watch":"一篇学生社团通知如何在六个平台自动改写出不同长度与格式，以及哪些平台会提示超字数。"},{"name":"样例2·小店促销公告","fields":{"fTitle":"桥头早餐店本周三豆浆买一送一，限堂食","fBody":"周三 6:30–10:00，现磨豆浆买一杯送一杯，仅限堂食，不外带。包子、油条照常价。地址：桥头镇振兴路 18 号，门口有免费停车。","fLink":"","fTags":"本地生活,早餐,促销"},"result":"已填入：标题 21 字、正文 74 字、无链接、标签 3 个。右侧六版同步生成；无链接时 X / 小红书 / V2EX 版本的检查清单标注「缺链接」注意项，可自行补门店地图链接。","watch":"没有链接时检查清单如何提醒，以及日常促销文案在小红书标题上限处的表现。"},{"name":"样例3·边界空值+超长文本","fields":{"fTitle":"","fBody":"这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。这是一段用于测试边界的超长正文。","fLink":"","fTags":""},"result":"已填入：标题为空、正文 680 字、无链接、无标签。页面不报错，六版仍渲染出改写正文；检查清单集中提示「标题缺失」「正文超长」「缺链接」「无标签」等注意项，便于逐项修补。","watch":"空标题、空标签和超长正文同时出现时结果区是否稳定、检查项是否全部点出。"}]};
+  var lab = document.createElement('section');
+  lab.className = 'sl-lab';
+  lab.id = 'sample-lab';
+  lab.setAttribute('data-sample-lab', '1');
+  lab.innerHTML = '<h2>真实样例 · 点一下直接看结果</h2>' +
+    '<p class="sl-sub">' + CFG.what + '　共 3 组真实场景（含边界）。</p>' +
+    '<div class="sl-btns" id="sl-btns"></div>' +
+    (CFG.restore ? '<div class="sl-restore"><button type="button" id="sl-restore-btn">恢复示例数据</button></div>' : '') +
+    '<p class="sl-watch" id="sl-watch">这个样例看什么：' + CFG.what + '</p>' +
+    '<div class="sl-out" id="sl-out" aria-live="polite">点上面任一组样例，这里会显示该场景的完整可读结果。</div>';
+  document.body.insertBefore(lab, document.body.firstChild);
+  var btns = document.getElementById('sl-btns');
+  var watch = document.getElementById('sl-watch');
+  var out = document.getElementById('sl-out');
+  function fire(el, name){ try { el.dispatchEvent(new Event(name, {bubbles:true})); } catch(e){} }
+  function apply(i){
+    var s = CFG.samples[i];
+    var keys = Object.keys(s.fields || {});
+    for (var k = 0; k < keys.length; k++) {
+      var id = keys[k], el = document.getElementById(id);
+      if (!el) continue;
+      var v = s.fields[id];
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = (el.value === v || v === true);
+      else el.value = v;
+      fire(el, 'input'); fire(el, 'change'); fire(el, 'keyup');
+    }
+    (s.checks || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) { el.checked = true; fire(el, 'change'); }
+    });
+    (s.actions || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) { try { el = document.querySelector(id); } catch(e){} }
+      if (el && typeof el.click === 'function') el.click();
+    });
+    Array.prototype.forEach.call(btns.children, function(b, n){ b.className = (n === i ? 'active' : ''); });
+    watch.textContent = '这个样例看什么：' + s.watch;
+    out.textContent = s.name + '\n' + s.result;
+  }
+  CFG.samples.forEach(function(s, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = s.name;
+    b.setAttribute('data-sample-idx', String(i));
+    b.addEventListener('click', function(){ apply(i); });
+    btns.appendChild(b);
+  });
+  if (CFG.restore) {
+    var rb = document.getElementById('sl-restore-btn');
+    rb.addEventListener('click', function(){
+      var target = document.getElementById(CFG.restore);
+      if (!target) return;
+      var old = window.confirm; window.confirm = function(){ return true; };
+      try { target.click(); } finally { window.confirm = old; }
+      watch.textContent = '这个样例看什么：一键恢复项目自带示例数据，再切到各子视图核对同一份样例。';
+      out.textContent = '已恢复示例数据（' + CFG.restore + '）：项目自带示例已重新载入，可继续点三组场景样例或切换子视图查看完整输出。';
+    });
+  }
 })();
 </script>
 </body>

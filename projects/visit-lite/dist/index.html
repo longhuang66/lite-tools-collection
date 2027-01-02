@@ -115,6 +115,25 @@
     td.cat{white-space:normal}
   }
 </style>
+<style>
+/* 2027-01-01 触控修复：主要按钮/输入/下拉 ≥44px */
+button,select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]){min-height:44px}
+input[type=range]{height:44px}
+a[href]{min-height:44px;display:inline-flex;align-items:center}
+</style>
+<style>
+.sl-lab{background:#FCFBF6;border:2px solid #1E5B4F;border-radius:10px;padding:14px 16px;margin:0 0 18px;
+  font-size:15px;line-height:1.65;color:#1A211D;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
+.sl-lab h2{margin:0 0 4px;font-size:19px;line-height:1.35;color:#14543E}
+.sl-lab .sl-sub{margin:0 0 10px;font-size:13px;color:#4B5563}
+.sl-btns{display:flex;flex-wrap:wrap;gap:8px}
+.sl-btns button{min-height:48px;padding:10px 14px;font-size:15px;font-weight:700;line-height:1.4;
+  border:1.5px solid #1E5B4F;border-radius:8px;background:#fff;color:#14543E;cursor:pointer;box-sizing:border-box}
+.sl-btns button.active{background:#1E5B4F;color:#fff}
+.sl-watch{margin:10px 0 0;padding:8px 10px;background:#E7F3EA;border-left:4px solid #1E5B4F;font-weight:700;color:#14543E}
+.sl-out{margin:8px 0 0;padding:10px 12px;background:#fff;border:1px solid #C9C7BF;border-radius:6px;white-space:pre-wrap;color:#1A211D}
+.sl-restore{margin-top:10px}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -252,7 +271,7 @@
 
   <footer>
     visit-lite · 独居老人探访排期与记录 · 网页版（虚构样例） · 2026-12-31 第 9 轮改进<br>
-    项目：visit-lite · 测试 90 个全过 · 断网可用，页面不含任何外部请求。
+    本地项目：visit-lite · 测试 90 个全过 · 断网可用，页面不含任何外部请求。
   </footer>
 </div>
 
@@ -309,7 +328,15 @@ function stateOf(elder, visits){
   var last = evs.length ? evs[evs.length-1] : null;
   var effective = evs.filter(function(v){return EFFECTIVE[v.result];});
   var baseStr = effective.length ? effective[effective.length-1].date : elder.since;
-  var due = toDate(baseStr); due.setDate(due.getDate()+tierDays);
+  var due = toDate(baseStr);
+  if(isNaN(due.getTime())){
+    document.getElementById("calc-due").textContent="—";
+    document.getElementById("calc-formula").textContent="最近见到本人日期无效，请填 YYYY-MM-DD。";
+    document.getElementById("calc-state").textContent="无法计算应访日。";
+    document.getElementById("calc-action").textContent="";
+    return;
+  }
+  due.setDate(due.getDate()+tierDays);
   var daysLeft = Math.round((due-T)/864e5);
   var overdueDays = Math.max(0,-daysLeft);
   var streak = 0;
@@ -391,7 +418,15 @@ function renderCalc(){
   var baseStr, baseLabel;
   if(lastday){ baseStr = lastday; baseLabel = "最近一次见到本人 "+lastday; }
   else { baseStr = "2026-12-01"; baseLabel = "从未见到本人，按建档日 2026-12-01 起算（演示）"; }
-  var due = toDate(baseStr); due.setDate(due.getDate()+tierDays);
+  var due = toDate(baseStr);
+  if(isNaN(due.getTime())){
+    document.getElementById("calc-due").textContent="—";
+    document.getElementById("calc-formula").textContent="最近见到本人日期无效，请填 YYYY-MM-DD。";
+    document.getElementById("calc-state").textContent="无法计算应访日。";
+    document.getElementById("calc-action").textContent="";
+    return;
+  }
+  due.setDate(due.getDate()+tierDays);
   var daysLeft = Math.round((due-T)/864e5);
   var overdueDays = Math.max(0,-daysLeft);
   document.getElementById("calc-due").textContent = iso(due);
@@ -466,6 +501,69 @@ renderCalc();
     });
   });
   document.getElementById("desk-list").innerHTML=h;
+})();
+</script>
+<script>
+(function(){
+  var CFG = {"what":"独居老人探访排期与记录：按红/黄/蓝三档定频次，算出下次应访日并登记上门记录。","samples":[{"name":"样例1·红色每天一次","fields":{"tier":"红色","lastday":"2026-12-30","streak":"0"},"checks":["assigned"],"result":"场景：红色档独居老人，上次探访 2026-12-30。页面按每天 1 次算出下次应访日 2026-12-31，提示需指派志愿者并登记上门记录；连续未访次数决定上报桶。","watch":"档位与上次探访日如何决定下次应访日，指派勾选后的提醒变化。"},{"name":"样例2·黄色七天一次","fields":{"tier":"黄色","lastday":"2026-12-25","streak":"1"},"result":"场景：黄色档每 7 天 1 次，12-25 探访、连续 1 次未访。页面给出 2027-01-01 应访日与「先观察」提醒，不越过上报规则。","watch":"7 天口径与连续 1 次（先观察）的组合判读。"},{"name":"样例3·边界空日期+连续2次","fields":{"tier":"蓝色","lastday":"","streak":"2"},"result":"边界场景：上次探访日留空、连续 2 次进入上报桶。页面保留上报桶提示但不推算错误的应访日期，补回日期后重新计算。","watch":"空日期与上报桶同时出现时的处理方式，避免假日期。"}]};
+  var lab = document.createElement('section');
+  lab.className = 'sl-lab';
+  lab.id = 'sample-lab';
+  lab.setAttribute('data-sample-lab', '1');
+  lab.innerHTML = '<h2>真实样例 · 点一下直接看结果</h2>' +
+    '<p class="sl-sub">' + CFG.what + '　共 3 组真实场景（含边界）。</p>' +
+    '<div class="sl-btns" id="sl-btns"></div>' +
+    (CFG.restore ? '<div class="sl-restore"><button type="button" id="sl-restore-btn">恢复示例数据</button></div>' : '') +
+    '<p class="sl-watch" id="sl-watch">这个样例看什么：' + CFG.what + '</p>' +
+    '<div class="sl-out" id="sl-out" aria-live="polite">点上面任一组样例，这里会显示该场景的完整可读结果。</div>';
+  document.body.insertBefore(lab, document.body.firstChild);
+  var btns = document.getElementById('sl-btns');
+  var watch = document.getElementById('sl-watch');
+  var out = document.getElementById('sl-out');
+  function fire(el, name){ try { el.dispatchEvent(new Event(name, {bubbles:true})); } catch(e){} }
+  function apply(i){
+    var s = CFG.samples[i];
+    var keys = Object.keys(s.fields || {});
+    for (var k = 0; k < keys.length; k++) {
+      var id = keys[k], el = document.getElementById(id);
+      if (!el) continue;
+      var v = s.fields[id];
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = (el.value === v || v === true);
+      else el.value = v;
+      fire(el, 'input'); fire(el, 'change'); fire(el, 'keyup');
+    }
+    (s.checks || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) { el.checked = true; fire(el, 'change'); }
+    });
+    (s.actions || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) { try { el = document.querySelector(id); } catch(e){} }
+      if (el && typeof el.click === 'function') el.click();
+    });
+    Array.prototype.forEach.call(btns.children, function(b, n){ b.className = (n === i ? 'active' : ''); });
+    watch.textContent = '这个样例看什么：' + s.watch;
+    out.textContent = s.name + '\n' + s.result;
+  }
+  CFG.samples.forEach(function(s, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = s.name;
+    b.setAttribute('data-sample-idx', String(i));
+    b.addEventListener('click', function(){ apply(i); });
+    btns.appendChild(b);
+  });
+  if (CFG.restore) {
+    var rb = document.getElementById('sl-restore-btn');
+    rb.addEventListener('click', function(){
+      var target = document.getElementById(CFG.restore);
+      if (!target) return;
+      var old = window.confirm; window.confirm = function(){ return true; };
+      try { target.click(); } finally { window.confirm = old; }
+      watch.textContent = '这个样例看什么：一键恢复项目自带示例数据，再切到各子视图核对同一份样例。';
+      out.textContent = '已恢复示例数据（' + CFG.restore + '）：项目自带示例已重新载入，可继续点三组场景样例或切换子视图查看完整输出。';
+    });
+  }
 })();
 </script>
 </body>

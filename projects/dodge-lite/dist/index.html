@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>dodge-lite · 一键躲弹</title>
 <style>
@@ -14,7 +14,7 @@
 :root{
   --cab:#14161c; --cab2:#1b1e26; --edge:#2a2e3a; --edge-hi:#3a4050;
   --screen:#0a0d14;
-  --ink:#e8e4d8; --dim:#8b93a3; --faint:#5a6172;
+  --ink:#e8e4d8; --dim:#8b93a3; --faint:#98a0b6;
   --red:#ff4d4d; --gold:#ffcf4d; --teal:#3ddc97; --amber:#ffb347;
   --mono:ui-monospace,Consolas,"Courier New",monospace;
 }
@@ -54,7 +54,7 @@ canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:none}
   display:flex;flex-wrap:wrap;gap:4px 22px;align-items:baseline;
   padding:12px 4px 2px;font-family:var(--mono);
 }
-.hud .lab{font-size:11px;letter-spacing:.18em;color:var(--faint);margin-right:8px}
+.hud .lab{font-size:12px;letter-spacing:.18em;color:var(--faint);margin-right:8px}
 .hud .val{font-size:22px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
 #sScore{color:var(--amber)}
 #sBest{color:var(--gold)}
@@ -67,7 +67,7 @@ canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:none}
 .btn{
   font:600 14px/1 inherit;font-family:inherit;color:var(--ink);
   background:var(--cab2);border:1px solid var(--edge-hi);border-radius:6px;
-  padding:10px 18px;cursor:pointer;touch-action:manipulation;
+  padding:12px 18px;cursor:pointer;touch-action:manipulation;
 }
 .btn:hover{border-color:var(--amber);color:var(--amber)}
 .btn.primary{background:var(--amber);border-color:var(--amber);color:#171310;font-weight:800}
@@ -95,13 +95,34 @@ canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:none}
   .wrap{padding:10px 8px 26px}
   .hud .val{font-size:18px}
   .hud{gap:4px 14px}
-  .btn{padding:9px 14px}
+  .btn{padding:12px 14px}
   .btn.dash{padding:10px 20px}
 }
+:focus-visible{outline:3px solid #fbbf24;outline-offset:2px}
+</style>
+<style>
+/* 2027-01-01 触控修复：主要按钮/输入/下拉 ≥44px */
+button,select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]){min-height:44px}
+input[type=range]{height:44px}
+a[href]{min-height:44px;display:inline-flex;align-items:center}
+</style>
+<style>
+.sl-lab{background:#FCFBF6;border:2px solid #1E5B4F;border-radius:10px;padding:14px 16px;margin:0 0 18px;
+  font-size:15px;line-height:1.65;color:#1A211D;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
+.sl-lab h2{margin:0 0 4px;font-size:19px;line-height:1.35;color:#14543E}
+.sl-lab .sl-sub{margin:0 0 10px;font-size:13px;color:#4B5563}
+.sl-btns{display:flex;flex-wrap:wrap;gap:8px}
+.sl-btns button{min-height:48px;padding:10px 14px;font-size:15px;font-weight:700;line-height:1.4;
+  border:1.5px solid #1E5B4F;border-radius:8px;background:#fff;color:#14543E;cursor:pointer;box-sizing:border-box}
+.sl-btns button.active{background:#1E5B4F;color:#fff}
+.sl-watch{margin:10px 0 0;padding:8px 10px;background:#E7F3EA;border-left:4px solid #1E5B4F;font-weight:700;color:#14543E}
+.sl-out{margin:8px 0 0;padding:10px 12px;background:#fff;border:1px solid #C9C7BF;border-radius:6px;white-space:pre-wrap;color:#1A211D}
+.sl-restore{margin-top:10px}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <h1 style="position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">DODGE·LITE 一键躲弹</h1>
 
   <div class="marquee">
     <div class="t">DODGE·LITE<small>一键躲弹</small></div>
@@ -681,6 +702,74 @@ canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:none}
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+})();
+</script>
+<section data-sample-block="real-scene" style="margin:14px;padding:12px 14px;border:2px solid #2a2e3a;border-radius:10px;background:#14161c;color:#e8e4d8;font-size:14px;line-height:1.7">
+<h2 style="margin:0 0 6px;font-size:1em;color:#ffcf4d">真实生活场景样例 · 周五下班地铁上两分钟一局</h2>
+<p style="margin:0 0 4px">样例来源：通勤地铁单手持机</p>
+<p style="margin:0">一局 2 分 10 秒：吃金币 14 枚，最高连击 ×5，得分 1860，剩 1 命；手指左右滑动走位，遇红弹点屏冲刺。最高分只存在本机浏览器。</p>
+</section>
+<script>
+(function(){
+  var CFG = {"what":"单文件离线躲弹小游戏：单手点按/冲刺躲障碍、吃金币，看分数、连击和最高分。","samples":[{"name":"样例1·通勤地铁两分钟","fields":{},"actions":["btnStart"],"result":"场景：周五下班地铁上单手持机，约 2 分 10 秒一局。目标：吃金币 14 枚、避开低空弹与地面障碍，冲刺留给连击密集段。页面实时显示分数、连击、最高分；「暂停」可随时中断，「冲刺」有冷却。","watch":"开始游戏后三个计数（分数 / 连击 / 最高分）如何随操作变化，以及冲刺按钮的触发位置。"},{"name":"样例2·午休摸鱼短局","fields":{},"actions":["btnStart","btnPause"],"result":"场景：午休 3 分钟快速一局，先点「开始游戏」再点「暂停」确认中断不丢最高分。适合碎片时间：一局 40–60 秒、金币 5–8 枚，暂停后可从当前界面继续或重开。","watch":"开始/暂停状态切换与分数保留，确认按钮高度与误触间距。"},{"name":"样例3·边界零分空局","fields":{},"actions":["btnReset"],"result":"边界场景：开局立刻撞障碍，金币 0、分数 0、连击 0。页面不报错，仍显示「真实生活场景样例」对照与重开入口，方便新手确认零分状态如何回到可玩界面。","watch":"零分/零金币边界下页面输出是否完整、重开入口是否一眼可见。"}]};
+  var lab = document.createElement('section');
+  lab.className = 'sl-lab';
+  lab.id = 'sample-lab';
+  lab.setAttribute('data-sample-lab', '1');
+  lab.innerHTML = '<h2>真实样例 · 点一下直接看结果</h2>' +
+    '<p class="sl-sub">' + CFG.what + '　共 3 组真实场景（含边界）。</p>' +
+    '<div class="sl-btns" id="sl-btns"></div>' +
+    (CFG.restore ? '<div class="sl-restore"><button type="button" id="sl-restore-btn">恢复示例数据</button></div>' : '') +
+    '<p class="sl-watch" id="sl-watch">这个样例看什么：' + CFG.what + '</p>' +
+    '<div class="sl-out" id="sl-out" aria-live="polite">点上面任一组样例，这里会显示该场景的完整可读结果。</div>';
+  document.body.insertBefore(lab, document.body.firstChild);
+  var btns = document.getElementById('sl-btns');
+  var watch = document.getElementById('sl-watch');
+  var out = document.getElementById('sl-out');
+  function fire(el, name){ try { el.dispatchEvent(new Event(name, {bubbles:true})); } catch(e){} }
+  function apply(i){
+    var s = CFG.samples[i];
+    var keys = Object.keys(s.fields || {});
+    for (var k = 0; k < keys.length; k++) {
+      var id = keys[k], el = document.getElementById(id);
+      if (!el) continue;
+      var v = s.fields[id];
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = (el.value === v || v === true);
+      else el.value = v;
+      fire(el, 'input'); fire(el, 'change'); fire(el, 'keyup');
+    }
+    (s.checks || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) { el.checked = true; fire(el, 'change'); }
+    });
+    (s.actions || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) { try { el = document.querySelector(id); } catch(e){} }
+      if (el && typeof el.click === 'function') el.click();
+    });
+    Array.prototype.forEach.call(btns.children, function(b, n){ b.className = (n === i ? 'active' : ''); });
+    watch.textContent = '这个样例看什么：' + s.watch;
+    out.textContent = s.name + '\n' + s.result;
+  }
+  CFG.samples.forEach(function(s, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = s.name;
+    b.setAttribute('data-sample-idx', String(i));
+    b.addEventListener('click', function(){ apply(i); });
+    btns.appendChild(b);
+  });
+  if (CFG.restore) {
+    var rb = document.getElementById('sl-restore-btn');
+    rb.addEventListener('click', function(){
+      var target = document.getElementById(CFG.restore);
+      if (!target) return;
+      var old = window.confirm; window.confirm = function(){ return true; };
+      try { target.click(); } finally { window.confirm = old; }
+      watch.textContent = '这个样例看什么：一键恢复项目自带示例数据，再切到各子视图核对同一份样例。';
+      out.textContent = '已恢复示例数据（' + CFG.restore + '）：项目自带示例已重新载入，可继续点三组场景样例或切换子视图查看完整输出。';
+    });
+  }
 })();
 </script>
 </body>

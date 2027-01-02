@@ -171,6 +171,25 @@ hr.soft{ border:0; border-top:1px solid var(--line); margin:26px 0 0; }
   .slots{ grid-template-columns:1fr; }
 }
 </style>
+<style>
+/* 2027-01-01 触控修复：主要按钮/输入/下拉 ≥44px */
+button,select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]){min-height:44px}
+input[type=range]{height:44px}
+a[href]{min-height:44px;display:inline-flex;align-items:center}
+</style>
+<style>
+.sl-lab{background:#FCFBF6;border:2px solid #1E5B4F;border-radius:10px;padding:14px 16px;margin:0 0 18px;
+  font-size:15px;line-height:1.65;color:#1A211D;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
+.sl-lab h2{margin:0 0 4px;font-size:19px;line-height:1.35;color:#14543E}
+.sl-lab .sl-sub{margin:0 0 10px;font-size:13px;color:#4B5563}
+.sl-btns{display:flex;flex-wrap:wrap;gap:8px}
+.sl-btns button{min-height:48px;padding:10px 14px;font-size:15px;font-weight:700;line-height:1.4;
+  border:1.5px solid #1E5B4F;border-radius:8px;background:#fff;color:#14543E;cursor:pointer;box-sizing:border-box}
+.sl-btns button.active{background:#1E5B4F;color:#fff}
+.sl-watch{margin:10px 0 0;padding:8px 10px;background:#E7F3EA;border-left:4px solid #1E5B4F;font-weight:700;color:#14543E}
+.sl-out{margin:8px 0 0;padding:10px 12px;background:#fff;border:1px solid #C9C7BF;border-radius:6px;white-space:pre-wrap;color:#1A211D}
+.sl-restore{margin-top:10px}
+</style>
 </head>
 <body>
 <div class="page">
@@ -270,10 +289,10 @@ hr.soft{ border:0; border-top:1px solid var(--line); margin:26px 0 0; }
     <h3>数据操作</h3>
     <div class="actions" style="margin-top:10px;">
       <button type="button" class="ghost" id="btnExport">导出 JSON 文件</button>
-      <button type="button" class="ghost" id="btnImport">导入 JSON 文件</button>
+      <button type="button" class="ghost" id="btnImport" aria-controls="fileIn">导入 JSON 文件</button>
       <button type="button" class="ghost" id="btnSample">载入示例</button>
       <button type="button" class="danger" id="btnClear">清空全部</button>
-      <input type="file" id="fileIn" accept=".json,application/json" class="hidden">
+      <input type="file" id="fileIn" aria-label="选择要导入的 JSON 文件" accept=".json,application/json" class="hidden">
     </div>
     <p class="fineprint">导入会覆盖当前数据；导出的文件含用药信息，请只存在自己电脑里，不要发到公开群或网盘。</p>
   </section>
@@ -345,7 +364,7 @@ hr.soft{ border:0; border-top:1px solid var(--line); margin:26px 0 0; }
   </div>
 
   <div class="disclaimer">重要：本页只整理你自己填进去的医嘱信息，不构成医疗建议，不能替代医生或药师的指导。请勿自行停药、换药或加量；漏服、不适或不确定时，先咨询医生或药师。</div>
-  <p class="fineprint no-print">打印设置：A4 纵向 · 勾选“背景图形”。数据保存在本机浏览器（localStorage），换电脑或换浏览器需要先导出再导入。</p>
+  <p class="fineprint no-print">打印设置：A4 纵向 · 勾选“背景图形”。数据保存在本机浏览器（localStorage），换电脑或换浏览器需要先导出再导入；请勿在共用电脑录入真实姓名、用药与复诊信息，用完建议导出后清空数据。</p>
 
 </div>
 <script>
@@ -407,11 +426,35 @@ var checks = {};
 var editingMed = null;   // null=新增, 否则 id
 var editingVisit = null;
 
+function normalizeState(d){
+  var out = { patient:{ name:"", sample:false, note:"" }, meds:[], visits:[] };
+  if(!d || typeof d !== "object") return out;
+  if(d.patient && typeof d.patient === "object") out.patient = d.patient;
+  out.meds = Array.isArray(d.meds) ? d.meds.filter(function(m){ return m && typeof m === "object" && typeof m.name === "string"; }).map(function(m){
+    return Object.assign({}, m, { times: Array.isArray(m.times) ? m.times : [], id: String(m.id || "") });
+  }) : [];
+  out.visits = Array.isArray(d.visits) ? d.visits.filter(function(v){ return v && typeof v === "object"; }).map(function(v){
+    return Object.assign({}, v, { bring: Array.isArray(v.bring) ? v.bring : [], questions: Array.isArray(v.questions) ? v.questions : [], id: String(v.id || "") });
+  }) : [];
+  return out;
+}
+function normalizeState(d){
+  var out = { patient:{ name:"", sample:false, note:"" }, meds:[], visits:[] };
+  if(!d || typeof d !== "object") return out;
+  if(d.patient && typeof d.patient === "object") out.patient = d.patient;
+  out.meds = Array.isArray(d.meds) ? d.meds.filter(function(m){ return m && typeof m === "object" && typeof m.name === "string"; }).map(function(m){
+    return Object.assign({}, m, { times: Array.isArray(m.times) ? m.times : [], id: String(m.id || "") });
+  }) : [];
+  out.visits = Array.isArray(d.visits) ? d.visits.filter(function(v){ return v && typeof v === "object"; }).map(function(v){
+    return Object.assign({}, v, { bring: Array.isArray(v.bring) ? v.bring : [], questions: Array.isArray(v.questions) ? v.questions : [], id: String(v.id || "") });
+  }) : [];
+  return out;
+}
 function loadData(){
   if(!store.ok) return;
   try{
     var raw = localStorage.getItem(DATA_KEY);
-    if(raw){ state = JSON.parse(raw); }
+    if(raw){ state = normalizeState(JSON.parse(raw)); }
   }catch(e){ state = { patient:{ name:"", sample:false, note:"" }, meds:[], visits:[] }; }
   try{
     checks = JSON.parse(localStorage.getItem(CHECK_KEY) || "{}");
@@ -814,11 +857,7 @@ function importJSON(file){
     try{
       var d = JSON.parse(reader.result);
       if(!d || !Array.isArray(d.meds)) throw new Error("格式不对");
-      state = {
-        patient: d.patient && typeof d.patient === "object" ? d.patient : { name:"", sample:false, note:"" },
-        meds: d.meds,
-        visits: Array.isArray(d.visits) ? d.visits : []
-      };
+      state = normalizeState(d);
       saveData(); renderAll(); say(true, "导入成功：共 " + state.meds.length + " 条药、" + state.visits.length + " 条复诊。");
     }catch(e){ say(false, "导入失败：" + e.message); }
   };
@@ -891,6 +930,69 @@ function boot(){
   }
 }
 boot();
+</script>
+<script>
+(function(){
+  var CFG = {"what":"家庭用药清单：一人一档记录药名、剂量、服用时间，打印每日吃药表与 7 天打卡、复诊提醒。","restore":"btnSample","samples":[{"name":"样例1·高血压老人早晚药","fields":{},"result":"场景：老人早晚各一次降压药，清单含药名、规格、用法、开始日期、7 天打卡格与复诊日期。顶部按钮可切「每天怎么吃 / 药一目了然 / 7 天打卡 / 复诊提醒 / 填写导出」，打 印按钮直接出 A4 页。","watch":"同一份家庭数据如何切成五种视图，以及「载入示例」恢复入口在哪里。"},{"name":"样例2·学生短期感冒药","fields":{},"result":"场景：大学生感冒 3 天短期用药，记录药名、每日次数与停药日，避免和室友混吃；清单不提供用药建议，只做家庭自填记录和打印核对。","watch":"短期用药与长期慢病记录在打卡/复诊视图中的呈现差别。"},{"name":"样例3·边界空清单","fields":{},"result":"边界场景：清空全部数据后进入任一视图，页面显示空状态提示与「载入示例」恢复入口，不报错、不输出虚构药名；打印前需先填写或恢复示例。","watch":"空清单与各子视图的兜底文案，以及一键恢复到示例数据的路径。"}]};
+  var lab = document.createElement('section');
+  lab.className = 'sl-lab';
+  lab.id = 'sample-lab';
+  lab.setAttribute('data-sample-lab', '1');
+  lab.innerHTML = '<h2>真实样例 · 点一下直接看结果</h2>' +
+    '<p class="sl-sub">' + CFG.what + '　共 3 组真实场景（含边界）。</p>' +
+    '<div class="sl-btns" id="sl-btns"></div>' +
+    (CFG.restore ? '<div class="sl-restore"><button type="button" id="sl-restore-btn">恢复示例数据</button></div>' : '') +
+    '<p class="sl-watch" id="sl-watch">这个样例看什么：' + CFG.what + '</p>' +
+    '<div class="sl-out" id="sl-out" aria-live="polite">点上面任一组样例，这里会显示该场景的完整可读结果。</div>';
+  document.body.insertBefore(lab, document.body.firstChild);
+  var btns = document.getElementById('sl-btns');
+  var watch = document.getElementById('sl-watch');
+  var out = document.getElementById('sl-out');
+  function fire(el, name){ try { el.dispatchEvent(new Event(name, {bubbles:true})); } catch(e){} }
+  function apply(i){
+    var s = CFG.samples[i];
+    var keys = Object.keys(s.fields || {});
+    for (var k = 0; k < keys.length; k++) {
+      var id = keys[k], el = document.getElementById(id);
+      if (!el) continue;
+      var v = s.fields[id];
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = (el.value === v || v === true);
+      else el.value = v;
+      fire(el, 'input'); fire(el, 'change'); fire(el, 'keyup');
+    }
+    (s.checks || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) { el.checked = true; fire(el, 'change'); }
+    });
+    (s.actions || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) { try { el = document.querySelector(id); } catch(e){} }
+      if (el && typeof el.click === 'function') el.click();
+    });
+    Array.prototype.forEach.call(btns.children, function(b, n){ b.className = (n === i ? 'active' : ''); });
+    watch.textContent = '这个样例看什么：' + s.watch;
+    out.textContent = s.name + '\n' + s.result;
+  }
+  CFG.samples.forEach(function(s, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = s.name;
+    b.setAttribute('data-sample-idx', String(i));
+    b.addEventListener('click', function(){ apply(i); });
+    btns.appendChild(b);
+  });
+  if (CFG.restore) {
+    var rb = document.getElementById('sl-restore-btn');
+    rb.addEventListener('click', function(){
+      var target = document.getElementById(CFG.restore);
+      if (!target) return;
+      var old = window.confirm; window.confirm = function(){ return true; };
+      try { target.click(); } finally { window.confirm = old; }
+      watch.textContent = '这个样例看什么：一键恢复项目自带示例数据，再切到各子视图核对同一份样例。';
+      out.textContent = '已恢复示例数据（' + CFG.restore + '）：项目自带示例已重新载入，可继续点三组场景样例或切换子视图查看完整输出。';
+    });
+  }
+})();
 </script>
 </body>
 </html>

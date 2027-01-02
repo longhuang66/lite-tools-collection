@@ -123,6 +123,25 @@
     th{white-space:normal}
   }
 </style>
+<style>
+/* 2027-01-01 触控修复：主要按钮/输入/下拉 ≥44px */
+button,select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]){min-height:44px}
+input[type=range]{height:44px}
+a[href]{min-height:44px;display:inline-flex;align-items:center}
+</style>
+<style>
+.sl-lab{background:#FCFBF6;border:2px solid #1E5B4F;border-radius:10px;padding:14px 16px;margin:0 0 18px;
+  font-size:15px;line-height:1.65;color:#1A211D;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
+.sl-lab h2{margin:0 0 4px;font-size:19px;line-height:1.35;color:#14543E}
+.sl-lab .sl-sub{margin:0 0 10px;font-size:13px;color:#4B5563}
+.sl-btns{display:flex;flex-wrap:wrap;gap:8px}
+.sl-btns button{min-height:48px;padding:10px 14px;font-size:15px;font-weight:700;line-height:1.4;
+  border:1.5px solid #1E5B4F;border-radius:8px;background:#fff;color:#14543E;cursor:pointer;box-sizing:border-box}
+.sl-btns button.active{background:#1E5B4F;color:#fff}
+.sl-watch{margin:10px 0 0;padding:8px 10px;background:#E7F3EA;border-left:4px solid #1E5B4F;font-weight:700;color:#14543E}
+.sl-out{margin:8px 0 0;padding:10px 12px;background:#fff;border:1px solid #C9C7BF;border-radius:6px;white-space:pre-wrap;color:#1A211D}
+.sl-restore{margin-top:10px}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -256,7 +275,7 @@
 
   <footer>
     repair-lite · 公共设施报修与进度公示 · 网页版（虚构样例） · 2026-12-31 第 10 轮改进<br>
-    项目：repair-lite · 测试 57 个全过 · 断网可用，页面不含任何外部请求。
+    本地项目：repair-lite · 测试 57 个全过 · 断网可用，页面不含任何外部请求。
   </footer>
 </div>
 
@@ -391,6 +410,12 @@ function renderCalc(){
     document.getElementById("calc-state").textContent="报修日是队列排序和提醒线的起点，必填。";
     document.getElementById("calc-action").textContent=""; return; }
   var createdD = toDate(created);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(created) || isNaN(createdD.getTime())){
+    box.className="stat alert"; document.getElementById("calc-days").textContent="—";
+    document.getElementById("calc-label").textContent="日期有问题"; document.getElementById("calc-formula").textContent="";
+    document.getElementById("calc-state").textContent="报修日不是有效日期（需 YYYY-MM-DD）。";
+    document.getElementById("calc-action").textContent=""; return;
+  }
   if(createdD > T){
     box.className="stat alert"; document.getElementById("calc-days").textContent="—";
     document.getElementById("calc-label").textContent="日期有问题";
@@ -464,6 +489,69 @@ renderCalc();
     document.getElementById("acc-cid").textContent = r.id+" · 待验收";
     document.getElementById("acc-title").textContent = r.location+" · "+r.title+"（虚构样例）";
     document.getElementById("acc-sub").textContent = "维修人："+r.assignee+" · 报修 "+r.created+" · "+(r.note||r.desc);
+  }
+})();
+</script>
+<script>
+(function(){
+  var CFG = {"what":"公共设施报修与进度公示：登记报修、按紧急程度设提醒线、公示派工与回访结果。","samples":[{"name":"样例1·楼道灯不亮","fields":{"prio":"普通","created":"2026-12-25","plan":"2026-12-30"},"result":"场景：楼道三层声控灯不亮，普通优先级（提醒线 5 天），12-25 登记、计划 12-30 完成。页面输出工单号、地点、优先级、提醒线与派工/回访状态。","watch":"优先级如何决定提醒线，计划日期与登记日期怎样对照。"},{"name":"样例2·消防栓漏水紧急","fields":{"prio":"紧急","created":"2026-12-31","plan":"2027-01-01"},"result":"场景：地下车库消防栓漏水，紧急优先级（提醒线 1 天），12-31 登记、次日计划处理。页面把紧急件前置并显示 1 天提醒线。","watch":"紧急件与普通件的排序和提醒线差异，方便先看高危项。"},{"name":"样例3·边界空日期","fields":{"prio":"普通","created":"","plan":""},"result":"边界场景：登记日期与计划日期均留空，页面不报错，不推算超期天数，明确提示日期缺失；补回日期后重新计算提醒线。","watch":"空日期时是否避免产生 NaN 或错误的超期判断。"}]};
+  var lab = document.createElement('section');
+  lab.className = 'sl-lab';
+  lab.id = 'sample-lab';
+  lab.setAttribute('data-sample-lab', '1');
+  lab.innerHTML = '<h2>真实样例 · 点一下直接看结果</h2>' +
+    '<p class="sl-sub">' + CFG.what + '　共 3 组真实场景（含边界）。</p>' +
+    '<div class="sl-btns" id="sl-btns"></div>' +
+    (CFG.restore ? '<div class="sl-restore"><button type="button" id="sl-restore-btn">恢复示例数据</button></div>' : '') +
+    '<p class="sl-watch" id="sl-watch">这个样例看什么：' + CFG.what + '</p>' +
+    '<div class="sl-out" id="sl-out" aria-live="polite">点上面任一组样例，这里会显示该场景的完整可读结果。</div>';
+  document.body.insertBefore(lab, document.body.firstChild);
+  var btns = document.getElementById('sl-btns');
+  var watch = document.getElementById('sl-watch');
+  var out = document.getElementById('sl-out');
+  function fire(el, name){ try { el.dispatchEvent(new Event(name, {bubbles:true})); } catch(e){} }
+  function apply(i){
+    var s = CFG.samples[i];
+    var keys = Object.keys(s.fields || {});
+    for (var k = 0; k < keys.length; k++) {
+      var id = keys[k], el = document.getElementById(id);
+      if (!el) continue;
+      var v = s.fields[id];
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = (el.value === v || v === true);
+      else el.value = v;
+      fire(el, 'input'); fire(el, 'change'); fire(el, 'keyup');
+    }
+    (s.checks || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) { el.checked = true; fire(el, 'change'); }
+    });
+    (s.actions || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) { try { el = document.querySelector(id); } catch(e){} }
+      if (el && typeof el.click === 'function') el.click();
+    });
+    Array.prototype.forEach.call(btns.children, function(b, n){ b.className = (n === i ? 'active' : ''); });
+    watch.textContent = '这个样例看什么：' + s.watch;
+    out.textContent = s.name + '\n' + s.result;
+  }
+  CFG.samples.forEach(function(s, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = s.name;
+    b.setAttribute('data-sample-idx', String(i));
+    b.addEventListener('click', function(){ apply(i); });
+    btns.appendChild(b);
+  });
+  if (CFG.restore) {
+    var rb = document.getElementById('sl-restore-btn');
+    rb.addEventListener('click', function(){
+      var target = document.getElementById(CFG.restore);
+      if (!target) return;
+      var old = window.confirm; window.confirm = function(){ return true; };
+      try { target.click(); } finally { window.confirm = old; }
+      watch.textContent = '这个样例看什么：一键恢复项目自带示例数据，再切到各子视图核对同一份样例。';
+      out.textContent = '已恢复示例数据（' + CFG.restore + '）：项目自带示例已重新载入，可继续点三组场景样例或切换子视图查看完整输出。';
+    });
   }
 })();
 </script>

@@ -30,7 +30,7 @@
   strong{color:var(--ink-strong)}
   .banner{
     margin-top:18px;padding:12px 16px;background:var(--warn-bg);
-    border:1px solid var(--warn-ink);color:var(--warn-ink);font-weight:700;
+    border:1px solid var(--warn-ink);color:#784f00;font-weight:700;
   }
   .meta{margin-top:10px;color:var(--ink-2);font-size:15px}
   /* 水牌 */
@@ -103,6 +103,25 @@
     .stat .num{font-size:32px}
   }
 </style>
+<style>
+/* 2027-01-01 触控修复：主要按钮/输入/下拉 ≥44px */
+button,select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]){min-height:44px}
+input[type=range]{height:44px}
+a[href]{min-height:44px;display:inline-flex;align-items:center}
+</style>
+<style>
+.sl-lab{background:#FCFBF6;border:2px solid #1E5B4F;border-radius:10px;padding:14px 16px;margin:0 0 18px;
+  font-size:15px;line-height:1.65;color:#1A211D;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
+.sl-lab h2{margin:0 0 4px;font-size:19px;line-height:1.35;color:#14543E}
+.sl-lab .sl-sub{margin:0 0 10px;font-size:13px;color:#4B5563}
+.sl-btns{display:flex;flex-wrap:wrap;gap:8px}
+.sl-btns button{min-height:48px;padding:10px 14px;font-size:15px;font-weight:700;line-height:1.4;
+  border:1.5px solid #1E5B4F;border-radius:8px;background:#fff;color:#14543E;cursor:pointer;box-sizing:border-box}
+.sl-btns button.active{background:#1E5B4F;color:#fff}
+.sl-watch{margin:10px 0 0;padding:8px 10px;background:#E7F3EA;border-left:4px solid #1E5B4F;font-weight:700;color:#14543E}
+.sl-out{margin:8px 0 0;padding:10px 12px;background:#fff;border:1px solid #C9C7BF;border-radius:6px;white-space:pre-wrap;color:#1A211D}
+.sl-restore{margin-top:10px}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -170,7 +189,7 @@
 
   <footer>
     meal-lite · 社区助餐预约与备餐清单 · 网页版（虚构样例） · 2026-12-31 第 6 轮改进<br>
-    项目：meal-lite · 测试 64 个全过 · 断网可用，页面不含任何外部请求。
+    本地项目：meal-lite · 测试 64 个全过 · 断网可用，页面不含任何外部请求。
   </footer>
 </div>
 
@@ -341,6 +360,69 @@ recalc();
   });
   h+='<p class="cancelled">取消记录：b12 马叔 C 套餐 整份（2027-01-03 前取消，不计入备餐）</p>';
   box.innerHTML=h;
+})();
+</script>
+<script>
+(function(){
+  var CFG = {"what":"社区助餐预约与备餐折算：按 A/B/C 三类人数与用餐次数算份数、备餐量及送餐分装。","samples":[{"name":"样例1·工作日午餐","fields":{"in-A":"3","in-B":"3","in-C":"3","in-Ah":"1","in-Bh":"2","in-Ch":"1","in-w":"3"},"result":"场景：社区助餐点周三 3 位 A 类、3 位 B 类、3 位 C 类老人用餐，分别 1/2/1 天，送餐 3 份。页面输出各类份数、合计份数、备餐折算与分装提示。","watch":"七个数字输入框如何汇总成备餐总表，A/B/C 折算差异在哪里。"},{"name":"样例2·周末集中送餐","fields":{"in-A":"8","in-B":"5","in-C":"2","in-Ah":"2","in-Bh":"2","in-Ch":"1","in-w":"12"},"result":"场景：周末集中送餐，A 类 8 人×2 天、B 类 5 人×2 天、C 类 2 人×1 天、送餐 12 份。页面给出加大后的备餐总量与分装/保温提醒。","watch":"较大数值下合计与备餐量是否同步放大，送餐份数是否独立计入。"},{"name":"样例3·边界全零空单","fields":{"in-A":"0","in-B":"0","in-C":"0","in-Ah":"0","in-Bh":"0","in-Ch":"0","in-w":"0"},"result":"边界场景：全部填 0（当天无人预约）。页面输出全 0 汇总且提示今日无需备餐，不出现除以零或 NaN。","watch":"极端零值下折算与汇总是否干净，确认没有除零错误。"}]};
+  var lab = document.createElement('section');
+  lab.className = 'sl-lab';
+  lab.id = 'sample-lab';
+  lab.setAttribute('data-sample-lab', '1');
+  lab.innerHTML = '<h2>真实样例 · 点一下直接看结果</h2>' +
+    '<p class="sl-sub">' + CFG.what + '　共 3 组真实场景（含边界）。</p>' +
+    '<div class="sl-btns" id="sl-btns"></div>' +
+    (CFG.restore ? '<div class="sl-restore"><button type="button" id="sl-restore-btn">恢复示例数据</button></div>' : '') +
+    '<p class="sl-watch" id="sl-watch">这个样例看什么：' + CFG.what + '</p>' +
+    '<div class="sl-out" id="sl-out" aria-live="polite">点上面任一组样例，这里会显示该场景的完整可读结果。</div>';
+  document.body.insertBefore(lab, document.body.firstChild);
+  var btns = document.getElementById('sl-btns');
+  var watch = document.getElementById('sl-watch');
+  var out = document.getElementById('sl-out');
+  function fire(el, name){ try { el.dispatchEvent(new Event(name, {bubbles:true})); } catch(e){} }
+  function apply(i){
+    var s = CFG.samples[i];
+    var keys = Object.keys(s.fields || {});
+    for (var k = 0; k < keys.length; k++) {
+      var id = keys[k], el = document.getElementById(id);
+      if (!el) continue;
+      var v = s.fields[id];
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = (el.value === v || v === true);
+      else el.value = v;
+      fire(el, 'input'); fire(el, 'change'); fire(el, 'keyup');
+    }
+    (s.checks || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) { el.checked = true; fire(el, 'change'); }
+    });
+    (s.actions || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) { try { el = document.querySelector(id); } catch(e){} }
+      if (el && typeof el.click === 'function') el.click();
+    });
+    Array.prototype.forEach.call(btns.children, function(b, n){ b.className = (n === i ? 'active' : ''); });
+    watch.textContent = '这个样例看什么：' + s.watch;
+    out.textContent = s.name + '\n' + s.result;
+  }
+  CFG.samples.forEach(function(s, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = s.name;
+    b.setAttribute('data-sample-idx', String(i));
+    b.addEventListener('click', function(){ apply(i); });
+    btns.appendChild(b);
+  });
+  if (CFG.restore) {
+    var rb = document.getElementById('sl-restore-btn');
+    rb.addEventListener('click', function(){
+      var target = document.getElementById(CFG.restore);
+      if (!target) return;
+      var old = window.confirm; window.confirm = function(){ return true; };
+      try { target.click(); } finally { window.confirm = old; }
+      watch.textContent = '这个样例看什么：一键恢复项目自带示例数据，再切到各子视图核对同一份样例。';
+      out.textContent = '已恢复示例数据（' + CFG.restore + '）：项目自带示例已重新载入，可继续点三组场景样例或切换子视图查看完整输出。';
+    });
+  }
 })();
 </script>
 </body>

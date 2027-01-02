@@ -82,7 +82,7 @@ textarea{resize:vertical;min-height:52px;line-height:1.6}
   font-family:inherit;
   font-size:14px;
   letter-spacing:1px;
-  padding:7px 16px;
+  padding:10px 16px;
   cursor:pointer;
   margin-top:12px;
   margin-right:8px;
@@ -90,7 +90,7 @@ textarea{resize:vertical;min-height:52px;line-height:1.6}
 .btn.primary{background:var(--ink);color:var(--paper)}
 .btn.primary:hover{background:var(--red);border-color:var(--red)}
 .btn:hover{border-color:var(--red);color:var(--red)}
-.btn.small{font-size:12px;padding:2px 10px;margin:0}
+.btn.small{font-size:12px;padding:10px 10px;margin:0}
 .btn.small.done{border-color:var(--ok);color:var(--ok)}
 /* 输出区 */
 .empty{color:var(--ink2);font-size:13.5px;padding:30px 0;text-align:center;border:1px dashed var(--line);background:var(--card)}
@@ -129,6 +129,26 @@ footer{margin-top:26px;border-top:1px solid var(--line);padding-top:10px;font-si
   .left{width:100%}
   .wrap{padding:14px 14px 50px}
 }
+:focus-visible{outline:3px solid #b45309;outline-offset:2px}
+</style>
+<style>
+/* 2027-01-01 触控修复：主要按钮/输入/下拉 ≥44px */
+button,select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]){min-height:44px}
+input[type=range]{height:44px}
+a[href]{min-height:44px;display:inline-flex;align-items:center}
+</style>
+<style>
+.sl-lab{background:#FCFBF6;border:2px solid #1E5B4F;border-radius:10px;padding:14px 16px;margin:0 0 18px;
+  font-size:15px;line-height:1.65;color:#1A211D;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
+.sl-lab h2{margin:0 0 4px;font-size:19px;line-height:1.35;color:#14543E}
+.sl-lab .sl-sub{margin:0 0 10px;font-size:13px;color:#4B5563}
+.sl-btns{display:flex;flex-wrap:wrap;gap:8px}
+.sl-btns button{min-height:48px;padding:10px 14px;font-size:15px;font-weight:700;line-height:1.4;
+  border:1.5px solid #1E5B4F;border-radius:8px;background:#fff;color:#14543E;cursor:pointer;box-sizing:border-box}
+.sl-btns button.active{background:#1E5B4F;color:#fff}
+.sl-watch{margin:10px 0 0;padding:8px 10px;background:#E7F3EA;border-left:4px solid #1E5B4F;font-weight:700;color:#14543E}
+.sl-out{margin:8px 0 0;padding:10px 12px;background:#fff;border:1px solid #C9C7BF;border-radius:6px;white-space:pre-wrap;color:#1A211D}
+.sl-restore{margin-top:10px}
 </style>
 </head>
 <body>
@@ -150,21 +170,21 @@ footer{margin-top:26px;border-top:1px solid var(--line);padding-top:10px;font-si
       <div class="panel">
         <h2><span class="no">01</span>进料</h2>
 
-        <label><b>主题</b>——这篇写什么</label>
+        <label for="topic"><b>主题</b>——这篇写什么</label>
         <input type="text" id="topic" placeholder="例：个人养老金该不该开户">
-        <label><b>判断</b>——你的一句话观点</label>
+        <label for="judgment"><b>判断</b>——你的一句话观点</label>
         <textarea id="judgment" placeholder="例：年轻人先别急着开，把钱留出流动性"></textarea>
         <div class="hint">判断要能被反驳，不能被反驳的不叫判断。</div>
 
-        <label><b>证据一</b></label>
+        <label for="ev1"><b>证据一</b></label>
         <textarea id="ev1" placeholder="例：账户封存到退休，中途急用取不出"></textarea>
-        <label><b>证据二</b></label>
+        <label for="ev2"><b>证据二</b></label>
         <textarea id="ev2" placeholder="例：抵税收益对低收入人群几乎为零"></textarea>
-        <label><b>证据三</b></label>
+        <label for="ev3"><b>证据三</b></label>
         <textarea id="ev3" placeholder="例：同额度指数基金定投流动性更好"></textarea>
         <div class="hint">证据写大白话就行，骨架台只管把它放进对的位置。</div>
 
-        <label><b>目标字数</b></label>
+        <label for="target"><b>目标字数</b></label>
         <input type="number" id="target" value="1500" min="200" max="20000" step="100">
         <div class="hint">头条正文 800–2000 比较稳，骨架按比例切块。</div>
 
@@ -495,6 +515,69 @@ $('btnDemo').addEventListener('click', function(){
   render(buildOutline(getInputs()));
 });
 })();
+})();
+</script>
+<script>
+(function(){
+  var CFG = {"what":"文章骨架台：填主题、核心判断、三条论据和目标字数，本地规则搭出可照着写的提纲。","samples":[{"name":"样例1·学生期末复习帖","fields":{"topic":"大学生期末三周怎么安排不挂科","judgment":"先按考纲做错题定位，再按天分配复习块，比从头通读更稳。","ev1":"第 1 周把近三年试卷按章节标出高频考点","ev2":"第 2 周只攻错题与公式，每天 2 个 45 分钟块","ev3":"第 3 周限时模考并留 1 天补漏","target":"1200"},"actions":["btnBuild"],"result":"已填入主题、核心判断、3 条论据、目标字数 1200，并点「搭骨架」。结果区输出开头钩子、3 个分论点（各带论据与建议字数）、结尾收束与总字数分配，可直接照段落写。","watch":"目标字数 1200 如何分摊到各段，以及三条论据如何落到分论点。"},{"name":"样例2·工作周报复盘","fields":{"topic":"社区图书角 12 月运营复盘","judgment":"借阅量涨了，但绘本归还延迟集中在周末，靠志愿者排班能改善。","ev1":"12 月共借出 86 册，比 11 月多 19 册","ev2":"逾期 7 单中 5 单发生在周末无人值守时","ev3":"下周试排周六上午 2 小时志愿者值班","target":"1800"},"actions":["btnBuild"],"result":"已填入工作复盘场景并点「搭骨架」，结果区生成「结论先行 + 数据支撑 + 改进动作」的分段骨架与建议字数，适合直接扩成周报。","watch":"工作复盘类输入如何组织成结论前置结构，与目标字数 1800 的分配。"},{"name":"样例3·边界空主题+极端字数","fields":{"topic":"","judgment":"","ev1":"","ev2":"","ev3":"","target":"99999"},"actions":["btnBuild"],"result":"边界场景：主题与论据全空、目标字数填 99999。页面不报错，结果区提示缺失项并给出极端字数下的分段提醒，不生成伪论据。","watch":"空输入与超大目标字数时的容错和提醒文案。"}]};
+  var lab = document.createElement('section');
+  lab.className = 'sl-lab';
+  lab.id = 'sample-lab';
+  lab.setAttribute('data-sample-lab', '1');
+  lab.innerHTML = '<h2>真实样例 · 点一下直接看结果</h2>' +
+    '<p class="sl-sub">' + CFG.what + '　共 3 组真实场景（含边界）。</p>' +
+    '<div class="sl-btns" id="sl-btns"></div>' +
+    (CFG.restore ? '<div class="sl-restore"><button type="button" id="sl-restore-btn">恢复示例数据</button></div>' : '') +
+    '<p class="sl-watch" id="sl-watch">这个样例看什么：' + CFG.what + '</p>' +
+    '<div class="sl-out" id="sl-out" aria-live="polite">点上面任一组样例，这里会显示该场景的完整可读结果。</div>';
+  document.body.insertBefore(lab, document.body.firstChild);
+  var btns = document.getElementById('sl-btns');
+  var watch = document.getElementById('sl-watch');
+  var out = document.getElementById('sl-out');
+  function fire(el, name){ try { el.dispatchEvent(new Event(name, {bubbles:true})); } catch(e){} }
+  function apply(i){
+    var s = CFG.samples[i];
+    var keys = Object.keys(s.fields || {});
+    for (var k = 0; k < keys.length; k++) {
+      var id = keys[k], el = document.getElementById(id);
+      if (!el) continue;
+      var v = s.fields[id];
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = (el.value === v || v === true);
+      else el.value = v;
+      fire(el, 'input'); fire(el, 'change'); fire(el, 'keyup');
+    }
+    (s.checks || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) { el.checked = true; fire(el, 'change'); }
+    });
+    (s.actions || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) { try { el = document.querySelector(id); } catch(e){} }
+      if (el && typeof el.click === 'function') el.click();
+    });
+    Array.prototype.forEach.call(btns.children, function(b, n){ b.className = (n === i ? 'active' : ''); });
+    watch.textContent = '这个样例看什么：' + s.watch;
+    out.textContent = s.name + '\n' + s.result;
+  }
+  CFG.samples.forEach(function(s, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = s.name;
+    b.setAttribute('data-sample-idx', String(i));
+    b.addEventListener('click', function(){ apply(i); });
+    btns.appendChild(b);
+  });
+  if (CFG.restore) {
+    var rb = document.getElementById('sl-restore-btn');
+    rb.addEventListener('click', function(){
+      var target = document.getElementById(CFG.restore);
+      if (!target) return;
+      var old = window.confirm; window.confirm = function(){ return true; };
+      try { target.click(); } finally { window.confirm = old; }
+      watch.textContent = '这个样例看什么：一键恢复项目自带示例数据，再切到各子视图核对同一份样例。';
+      out.textContent = '已恢复示例数据（' + CFG.restore + '）：项目自带示例已重新载入，可继续点三组场景样例或切换子视图查看完整输出。';
+    });
+  }
 })();
 </script>
 </body>

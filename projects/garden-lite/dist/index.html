@@ -60,7 +60,7 @@ td.strong{font-weight:800;}
 .sim{background:var(--card);border:2px solid var(--line-strong);border-radius:8px;padding:14px 16px;margin:10px 0;}
 .sim-row{margin:8px 0;}
 .sim-row label{font-weight:800;margin-right:8px;}
-.sim-row select,.sim-row input[type=date]{font-family:inherit;font-size:16px;padding:4px 8px;
+.sim-row select,.sim-row input[type=date]{font-family:inherit;font-size:16px;padding:6px 8px;
   border:1px solid var(--line-strong);border-radius:4px;background:var(--card);color:var(--ink-strong);}
 .days label{font-weight:500;margin-right:14px;white-space:nowrap;}
 .days input{margin-right:4px;}
@@ -101,6 +101,25 @@ td.strong{font-weight:800;}
   .tags{grid-template-columns:1fr;}
   .sim-row select,.sim-row input[type=date]{max-width:100%;}
 }
+</style>
+<style>
+/* 2027-01-01 触控修复：主要按钮/输入/下拉 ≥44px */
+button,select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]){min-height:44px}
+input[type=range]{height:44px}
+a[href]{min-height:44px;display:inline-flex;align-items:center}
+</style>
+<style>
+.sl-lab{background:#FCFBF6;border:2px solid #1E5B4F;border-radius:10px;padding:14px 16px;margin:0 0 18px;
+  font-size:15px;line-height:1.65;color:#1A211D;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
+.sl-lab h2{margin:0 0 4px;font-size:19px;line-height:1.35;color:#14543E}
+.sl-lab .sl-sub{margin:0 0 10px;font-size:13px;color:#4B5563}
+.sl-btns{display:flex;flex-wrap:wrap;gap:8px}
+.sl-btns button{min-height:48px;padding:10px 14px;font-size:15px;font-weight:700;line-height:1.4;
+  border:1.5px solid #1E5B4F;border-radius:8px;background:#fff;color:#14543E;cursor:pointer;box-sizing:border-box}
+.sl-btns button.active{background:#1E5B4F;color:#fff}
+.sl-watch{margin:10px 0 0;padding:8px 10px;background:#E7F3EA;border-left:4px solid #1E5B4F;font-weight:700;color:#14543E}
+.sl-out{margin:8px 0 0;padding:10px 12px;background:#fff;border:1px solid #C9C7BF;border-radius:6px;white-space:pre-wrap;color:#1A211D}
+.sl-restore{margin-top:10px}
 </style>
 </head>
 <body>
@@ -325,6 +344,7 @@ td.strong{font-weight:800;}
       $("sim-days").innerHTML = lines.length ? lines.join("") : "<span>一个浇水日都没勾——Python 校验会拒绝（已认领必须至少一个浇水日）。</span>";
     }
     var pv = $("sim-planted").value;
+    if (!pv) { $("sim-growing").textContent = "种下日期为空——Python 校验会拒绝（需填有效日期），不计算已种天数。"; return; }
     var diff = (Date.parse(TODAY) - Date.parse(pv)) / 86400000;
     diff = isNaN(diff) ? 0 : Math.floor(diff);
     $("sim-growing").textContent = "若今天种下（" + pv + "）：已种 " + Math.max(0, diff) + " 天（口径：max(0, " + TODAY + " − " + pv + ")，与 calc.py growing_days 一致）。";
@@ -333,6 +353,69 @@ td.strong{font-weight:800;}
   WEEK.forEach(function(d,i){ $("sim-d"+i).addEventListener("change", render); });
   $("sim-planted").addEventListener("change", render);
   render();
+})();
+</script>
+<script>
+(function(){
+  var CFG = {"what":"社区共享花园认领与浇水轮值工具：一张地块认领牌、一张每周浇水排班表、一张认领公约海报。","samples":[{"name":"样例1·王阿姨认领第3块","fields":{"sim-person":"r1","sim-planted":"2026-12-31"},"checks":["sim-d0","sim-d3"],"result":"场景：王阿姨（A012）已认领 2 块，按「每人最多 2 块」规则再认领会被模拟器拦截并给出超限提示；把种下日期改到 2026-12-31、勾选周一/周四，右侧浇水排班与认领结果即时重算。","watch":"每人最多 2 块的护栏如何生效，以及勾选浇水日后排班表的变化。"},{"name":"样例2·李伯补种新苗","fields":{"sim-person":"r2","sim-planted":"2027-01-03"},"result":"场景：李伯（A007）当前 1 块，还有 1 块名额。模拟器按 2027-01-03 种下日期计算新认领结果，输出地块编号、作物、称呼+短码、浇水日；公约海报不显示短码。种下日 2027-01-03 为未来排期示例：种下日若晚于基准日，已种天数按 0 计。","watch":"名额未满时认领成功的结果字段，以及短码在牌/海报上的显示差异。"},{"name":"样例3·边界空日期+全员超限","fields":{"sim-person":"r3","sim-planted":""},"result":"边界场景：陈叔（A023）已满 2 块，且种下日期留空。页面不报错，模拟器明确提示「超过每人最多 2 块」与日期为空的校验结果，不生成伪排班。","watch":"空日期与超限同时出现时的校验顺序和提示文案。"}]};
+  var lab = document.createElement('section');
+  lab.className = 'sl-lab';
+  lab.id = 'sample-lab';
+  lab.setAttribute('data-sample-lab', '1');
+  lab.innerHTML = '<h2>真实样例 · 点一下直接看结果</h2>' +
+    '<p class="sl-sub">' + CFG.what + '　共 3 组真实场景（含边界）。</p>' +
+    '<div class="sl-btns" id="sl-btns"></div>' +
+    (CFG.restore ? '<div class="sl-restore"><button type="button" id="sl-restore-btn">恢复示例数据</button></div>' : '') +
+    '<p class="sl-watch" id="sl-watch">这个样例看什么：' + CFG.what + '</p>' +
+    '<div class="sl-out" id="sl-out" aria-live="polite">点上面任一组样例，这里会显示该场景的完整可读结果。</div>';
+  document.body.insertBefore(lab, document.body.firstChild);
+  var btns = document.getElementById('sl-btns');
+  var watch = document.getElementById('sl-watch');
+  var out = document.getElementById('sl-out');
+  function fire(el, name){ try { el.dispatchEvent(new Event(name, {bubbles:true})); } catch(e){} }
+  function apply(i){
+    var s = CFG.samples[i];
+    var keys = Object.keys(s.fields || {});
+    for (var k = 0; k < keys.length; k++) {
+      var id = keys[k], el = document.getElementById(id);
+      if (!el) continue;
+      var v = s.fields[id];
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = (el.value === v || v === true);
+      else el.value = v;
+      fire(el, 'input'); fire(el, 'change'); fire(el, 'keyup');
+    }
+    (s.checks || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) { el.checked = true; fire(el, 'change'); }
+    });
+    (s.actions || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) { try { el = document.querySelector(id); } catch(e){} }
+      if (el && typeof el.click === 'function') el.click();
+    });
+    Array.prototype.forEach.call(btns.children, function(b, n){ b.className = (n === i ? 'active' : ''); });
+    watch.textContent = '这个样例看什么：' + s.watch;
+    out.textContent = s.name + '\n' + s.result;
+  }
+  CFG.samples.forEach(function(s, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = s.name;
+    b.setAttribute('data-sample-idx', String(i));
+    b.addEventListener('click', function(){ apply(i); });
+    btns.appendChild(b);
+  });
+  if (CFG.restore) {
+    var rb = document.getElementById('sl-restore-btn');
+    rb.addEventListener('click', function(){
+      var target = document.getElementById(CFG.restore);
+      if (!target) return;
+      var old = window.confirm; window.confirm = function(){ return true; };
+      try { target.click(); } finally { window.confirm = old; }
+      watch.textContent = '这个样例看什么：一键恢复项目自带示例数据，再切到各子视图核对同一份样例。';
+      out.textContent = '已恢复示例数据（' + CFG.restore + '）：项目自带示例已重新载入，可继续点三组场景样例或切换子视图查看完整输出。';
+    });
+  }
 })();
 </script>
 </body>

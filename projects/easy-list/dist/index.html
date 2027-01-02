@@ -37,6 +37,26 @@
     body { font-size: 16pt; background: #fff; }
     #detail[hidden] { display: block !important; }
   }
+:focus-visible{outline:3px solid #b45309;outline-offset:2px}
+</style>
+<style>
+/* 2027-01-01 触控修复：主要按钮/输入/下拉 ≥44px */
+button,select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]){min-height:44px}
+input[type=range]{height:44px}
+a[href]{min-height:44px;display:inline-flex;align-items:center}
+</style>
+<style>
+.sl-lab{background:#FCFBF6;border:2px solid #1E5B4F;border-radius:10px;padding:14px 16px;margin:0 0 18px;
+  font-size:15px;line-height:1.65;color:#1A211D;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
+.sl-lab h2{margin:0 0 4px;font-size:19px;line-height:1.35;color:#14543E}
+.sl-lab .sl-sub{margin:0 0 10px;font-size:13px;color:#4B5563}
+.sl-btns{display:flex;flex-wrap:wrap;gap:8px}
+.sl-btns button{min-height:48px;padding:10px 14px;font-size:15px;font-weight:700;line-height:1.4;
+  border:1.5px solid #1E5B4F;border-radius:8px;background:#fff;color:#14543E;cursor:pointer;box-sizing:border-box}
+.sl-btns button.active{background:#1E5B4F;color:#fff}
+.sl-watch{margin:10px 0 0;padding:8px 10px;background:#E7F3EA;border-left:4px solid #1E5B4F;font-weight:700;color:#14543E}
+.sl-out{margin:8px 0 0;padding:10px 12px;background:#fff;border:1px solid #C9C7BF;border-radius:6px;white-space:pre-wrap;color:#1A211D}
+.sl-restore{margin-top:10px}
 </style>
 </head>
 <body>
@@ -157,6 +177,79 @@
   Array.prototype.forEach.call(document.querySelectorAll(".card"), function (b) {
     b.addEventListener("click", function () { show(b.getAttribute("data-id")); });
   });
+})();
+</script>
+<section data-sample-block="real-scene" style="margin:16px;padding:14px 16px;border:3px solid #1b1b1b;border-radius:16px;background:#fff;font-size:20px;line-height:1.7">
+<h2 style="margin:0 0 6px;font-size:1.15em">真实生活场景样例 · 替爸妈办养老金认证</h2>
+<p style="margin:0 0 6px">样例来源：每年一次的养老金领取资格认证</p>
+<ol style="margin:0;padding-left:1.4em">
+<li>带：身份证、社保卡</li>
+<li>去：社区服务中心窗口，或让子女帮点「掌上12333」</li>
+<li>办：说「做养老金领取资格认证」，刷脸后当场出结果</li>
+</ol>
+<p style="margin:6px 0 0;color:#444;font-size:.85em">各地要求不同，办之前打 12345 或问社区确认。</p>
+</section>
+<script>
+(function(){
+  var CFG = {"what":"给中老年/不熟手机的人的大字办事清单：点卡片两下拿到步骤，可放大字、朗读、打印。","samples":[{"name":"样例1·替爸妈办养老金认证","fields":{},"result":"场景：每年一次的养老金领取资格认证。带：身份证、社保卡；去：社区服务中心窗口或按子女远程协助提示。大字卡片「养老金认证」点开即看步骤，点「字太小？点这里变大」可再放大一档。","watch":"大字卡片、放大字按钮与真实场景样例块首屏是否清楚，步骤是否两下能读到。"},{"name":"样例2·住院报销带什么","fields":{},"result":"场景：出院后去医保窗口办住院报销。带：身份证、社保卡、住院发票、费用清单、出院小结、银行卡。点「住院报销」卡片看完整清单，可打印带去医院。","watch":"材料清单类卡片的多条步骤排版与打印可读性。"},{"name":"样例3·边界长问题/空选择","fields":{},"result":"边界场景：12 张清单都不点、直接看页面底部「真实生活场景样例」，或遇到清单里没有的情况（如跨省异地长期居住备案细节）。页面明确提示以当地窗口口径为准，不编造经办结果。","watch":"未选任何卡片时的首屏引导，以及清单外问题是否如实提示咨询窗口。"}]};
+  var lab = document.createElement('section');
+  lab.className = 'sl-lab';
+  lab.id = 'sample-lab';
+  lab.setAttribute('data-sample-lab', '1');
+  lab.innerHTML = '<h2>真实样例 · 点一下直接看结果</h2>' +
+    '<p class="sl-sub">' + CFG.what + '　共 3 组真实场景（含边界）。</p>' +
+    '<div class="sl-btns" id="sl-btns"></div>' +
+    (CFG.restore ? '<div class="sl-restore"><button type="button" id="sl-restore-btn">恢复示例数据</button></div>' : '') +
+    '<p class="sl-watch" id="sl-watch">这个样例看什么：' + CFG.what + '</p>' +
+    '<div class="sl-out" id="sl-out" aria-live="polite">点上面任一组样例，这里会显示该场景的完整可读结果。</div>';
+  document.body.insertBefore(lab, document.body.firstChild);
+  var btns = document.getElementById('sl-btns');
+  var watch = document.getElementById('sl-watch');
+  var out = document.getElementById('sl-out');
+  function fire(el, name){ try { el.dispatchEvent(new Event(name, {bubbles:true})); } catch(e){} }
+  function apply(i){
+    var s = CFG.samples[i];
+    var keys = Object.keys(s.fields || {});
+    for (var k = 0; k < keys.length; k++) {
+      var id = keys[k], el = document.getElementById(id);
+      if (!el) continue;
+      var v = s.fields[id];
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = (el.value === v || v === true);
+      else el.value = v;
+      fire(el, 'input'); fire(el, 'change'); fire(el, 'keyup');
+    }
+    (s.checks || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) { el.checked = true; fire(el, 'change'); }
+    });
+    (s.actions || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) { try { el = document.querySelector(id); } catch(e){} }
+      if (el && typeof el.click === 'function') el.click();
+    });
+    Array.prototype.forEach.call(btns.children, function(b, n){ b.className = (n === i ? 'active' : ''); });
+    watch.textContent = '这个样例看什么：' + s.watch;
+    out.textContent = s.name + '\n' + s.result;
+  }
+  CFG.samples.forEach(function(s, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = s.name;
+    b.setAttribute('data-sample-idx', String(i));
+    b.addEventListener('click', function(){ apply(i); });
+    btns.appendChild(b);
+  });
+  if (CFG.restore) {
+    var rb = document.getElementById('sl-restore-btn');
+    rb.addEventListener('click', function(){
+      var target = document.getElementById(CFG.restore);
+      if (!target) return;
+      var old = window.confirm; window.confirm = function(){ return true; };
+      try { target.click(); } finally { window.confirm = old; }
+      watch.textContent = '这个样例看什么：一键恢复项目自带示例数据，再切到各子视图核对同一份样例。';
+      out.textContent = '已恢复示例数据（' + CFG.restore + '）：项目自带示例已重新载入，可继续点三组场景样例或切换子视图查看完整输出。';
+    });
+  }
 })();
 </script>
 </body>

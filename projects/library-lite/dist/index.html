@@ -85,7 +85,7 @@
   .relay .sub2{font-size:15px;color:var(--ink-2)}
   .relay-table{border-collapse:collapse;width:100%;margin-top:10px}
   .relay-table th,.relay-table td{border:1px dashed #B9AE97;padding:5px 8px;font-size:15px;text-align:left;height:34px}
-  .relay-table th{background:#F4EFE2;font-weight:600;height:auto}
+  .relay-table th{background:#F4EFE2;color:#3a3630;font-weight:600;height:auto}
   .relay-table td.hand{color:var(--ink);min-width:9em}
   .relay-table td.hand.empty{border-bottom-style:dashed}
   .relay .sign{margin-top:10px;padding-top:8px;border-top:1px dashed #C9BFA8;font-size:15px;color:var(--ink-2)}
@@ -112,6 +112,25 @@
     th{white-space:normal}
     td.cat{white-space:normal}
   }
+</style>
+<style>
+/* 2027-01-01 触控修复：主要按钮/输入/下拉 ≥44px */
+button,select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]){min-height:44px}
+input[type=range]{height:44px}
+a[href]{min-height:44px;display:inline-flex;align-items:center}
+</style>
+<style>
+.sl-lab{background:#FCFBF6;border:2px solid #1E5B4F;border-radius:10px;padding:14px 16px;margin:0 0 18px;
+  font-size:15px;line-height:1.65;color:#1A211D;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
+.sl-lab h2{margin:0 0 4px;font-size:19px;line-height:1.35;color:#14543E}
+.sl-lab .sl-sub{margin:0 0 10px;font-size:13px;color:#4B5563}
+.sl-btns{display:flex;flex-wrap:wrap;gap:8px}
+.sl-btns button{min-height:48px;padding:10px 14px;font-size:15px;font-weight:700;line-height:1.4;
+  border:1.5px solid #1E5B4F;border-radius:8px;background:#fff;color:#14543E;cursor:pointer;box-sizing:border-box}
+.sl-btns button.active{background:#1E5B4F;color:#fff}
+.sl-watch{margin:10px 0 0;padding:8px 10px;background:#E7F3EA;border-left:4px solid #1E5B4F;font-weight:700;color:#14543E}
+.sl-out{margin:8px 0 0;padding:10px 12px;background:#fff;border:1px solid #C9C7BF;border-radius:6px;white-space:pre-wrap;color:#1A211D}
+.sl-restore{margin-top:10px}
 </style>
 </head>
 <body>
@@ -235,7 +254,7 @@
 
   <footer>
     library-lite · 社区图书角借阅与绘本漂流 · 网页版（虚构样例） · 2026-12-31 第 8 轮改进<br>
-    项目：library-lite · 测试 109 个全过 · 断网可用，页面不含任何外部请求。
+    本地项目：library-lite · 测试 109 个全过 · 断网可用，页面不含任何外部请求。
   </footer>
 </div>
 
@@ -329,7 +348,7 @@ function reminderText(st){
 }
 var ST_LABEL = {long:"长期逾期", overdue:"逾期", today:"今天到期", soon:"快到期", normal:"正常", returned:"已归还"};
 var ST_BADGE = {long:"bad", overdue:"bad", today:"warn", soon:"warn", normal:"ok", returned:"none"};
-var ST_ALL = ST_ALL = {long:[],overdue:[],today:[],soon:[],normal:[]};
+var ST_ALL = {long:[],overdue:[],today:[],soon:[],normal:[]};
 LOANS.forEach(function(l){
   var st = stateOf(l);
   st.id=l.id; st.borrowed=l.borrowed; st.renewed=l.renewed; st.reminder=reminderText(st);
@@ -376,6 +395,20 @@ var ACTIVE = ST_ALL.long.concat(ST_ALL.overdue, ST_ALL.today, ST_ALL.soon, ST_AL
 function renderCalc(){
   var b = document.getElementById("borrowed").value || "2026-12-18";
   var rn = +document.getElementById("renewed").value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(b) || isNaN(toDate(b).getTime())){
+    document.getElementById("calc-due").textContent="—";
+    document.getElementById("calc-formula").textContent="借出日期无效，请填 YYYY-MM-DD。";
+    document.getElementById("calc-state").textContent="无法计算应还日。";
+    document.getElementById("calc-reminder").textContent="志愿者话术：—";
+    return;
+  }
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(b) || isNaN(toDate(b).getTime())){
+    document.getElementById("calc-due").textContent="—";
+    document.getElementById("calc-formula").textContent="借出日期无效，请填 YYYY-MM-DD。";
+    document.getElementById("calc-state").textContent="无法计算应还日。";
+    document.getElementById("calc-reminder").textContent="志愿者话术：—";
+    return;
+  }
   var st = stateOf({id:"CALC", book_id:"B-004", reader_id:"r2", borrowed:b, returned:"", renewed:rn});
   document.getElementById("calc-due").textContent = iso(st.due);
   document.getElementById("calc-formula").textContent =
@@ -402,7 +435,7 @@ renderCalc();
   ACTIVE.forEach(function(s){readers[s.reader.id]=1;});
   document.getElementById("follow-strip").innerHTML =
     '<span>在借 <b>'+ACTIVE.length+'</b> 册 · 借书邻居 <b>'+Object.keys(readers).length+'</b> 人</span>'
-    +'<span>逾期 <b class="warn">'+overdueCount+'</b> 册（占 '+Math.round(overdueCount/ACTIVE.length*1000)/10+'%）</span>'
+    +'<span>逾期 <b class="warn">'+overdueCount+'</b> 册（占 '+(ACTIVE.length?Math.round(overdueCount/ACTIVE.length*1000)/10:0)+'%）</span>'
     +'<span>需要提醒 <b>'+remindCount+'</b> 条 · 正常 <b>'+ST_ALL.normal.length+'</b> 条先不打扰</span>';
   var GROUPS = [
     {key:"long", cls:"overdue", title:"一、长期逾期（14 天以上）", note:"当面问一句是不是需要帮忙，不在群里点名。"},
@@ -439,6 +472,69 @@ renderCalc();
 /* ④ 捐赠公示并入 ① 统计条，此处不再单列 */
 
 
+</script>
+<script>
+(function(){
+  var CFG = {"what":"社区图书角借阅与绘本漂流台账：借出/归还/续借登记、逾期提醒与漂流卡。","samples":[{"name":"样例1·小学生借绘本","fields":{"borrowed":"2026-12-18","renewed":"0"},"result":"场景：小学生 12-18 借走一本绘本，续借 0 次。页面按借期规则计算应还日与逾期状态，输出书名、借阅人、短码、到期日与漂流下一站。","watch":"借出日期+续借次数如何决定到期日与逾期徽章。"},{"name":"样例2·续借一次仍逾期","fields":{"borrowed":"2026-11-20","renewed":"1"},"result":"场景：11-20 借出且已续借 1 次，按台账口径仍判逾期，输出超期天数与提醒文案，只提示找图书角志愿者，不设罚款或处罚。","watch":"续借一次后的到期日推进与逾期提醒措辞。"},{"name":"样例3·边界空日期","fields":{"borrowed":"","renewed":"0"},"result":"边界场景：借出日期留空，页面不报错，不推算到期日与逾期天数，明确显示日期缺失提示；补回日期后即时重算。","watch":"日期为空时是否避免生成错误的到期日与负逾期天数。"}]};
+  var lab = document.createElement('section');
+  lab.className = 'sl-lab';
+  lab.id = 'sample-lab';
+  lab.setAttribute('data-sample-lab', '1');
+  lab.innerHTML = '<h2>真实样例 · 点一下直接看结果</h2>' +
+    '<p class="sl-sub">' + CFG.what + '　共 3 组真实场景（含边界）。</p>' +
+    '<div class="sl-btns" id="sl-btns"></div>' +
+    (CFG.restore ? '<div class="sl-restore"><button type="button" id="sl-restore-btn">恢复示例数据</button></div>' : '') +
+    '<p class="sl-watch" id="sl-watch">这个样例看什么：' + CFG.what + '</p>' +
+    '<div class="sl-out" id="sl-out" aria-live="polite">点上面任一组样例，这里会显示该场景的完整可读结果。</div>';
+  document.body.insertBefore(lab, document.body.firstChild);
+  var btns = document.getElementById('sl-btns');
+  var watch = document.getElementById('sl-watch');
+  var out = document.getElementById('sl-out');
+  function fire(el, name){ try { el.dispatchEvent(new Event(name, {bubbles:true})); } catch(e){} }
+  function apply(i){
+    var s = CFG.samples[i];
+    var keys = Object.keys(s.fields || {});
+    for (var k = 0; k < keys.length; k++) {
+      var id = keys[k], el = document.getElementById(id);
+      if (!el) continue;
+      var v = s.fields[id];
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = (el.value === v || v === true);
+      else el.value = v;
+      fire(el, 'input'); fire(el, 'change'); fire(el, 'keyup');
+    }
+    (s.checks || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) { el.checked = true; fire(el, 'change'); }
+    });
+    (s.actions || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) { try { el = document.querySelector(id); } catch(e){} }
+      if (el && typeof el.click === 'function') el.click();
+    });
+    Array.prototype.forEach.call(btns.children, function(b, n){ b.className = (n === i ? 'active' : ''); });
+    watch.textContent = '这个样例看什么：' + s.watch;
+    out.textContent = s.name + '\n' + s.result;
+  }
+  CFG.samples.forEach(function(s, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = s.name;
+    b.setAttribute('data-sample-idx', String(i));
+    b.addEventListener('click', function(){ apply(i); });
+    btns.appendChild(b);
+  });
+  if (CFG.restore) {
+    var rb = document.getElementById('sl-restore-btn');
+    rb.addEventListener('click', function(){
+      var target = document.getElementById(CFG.restore);
+      if (!target) return;
+      var old = window.confirm; window.confirm = function(){ return true; };
+      try { target.click(); } finally { window.confirm = old; }
+      watch.textContent = '这个样例看什么：一键恢复项目自带示例数据，再切到各子视图核对同一份样例。';
+      out.textContent = '已恢复示例数据（' + CFG.restore + '）：项目自带示例已重新载入，可继续点三组场景样例或切换子视图查看完整输出。';
+    });
+  }
+})();
 </script>
 </body>
 </html>

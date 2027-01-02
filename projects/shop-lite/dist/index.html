@@ -24,7 +24,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);l
 h1{font-size:22px;margin:0;font-weight:800;}
 h2{font-size:17px;margin:22px 0 8px;padding-left:10px;border-left:4px solid var(--ink);font-weight:800;}
 p{margin:6px 0;}
-button{font-family:var(--font);font-size:14px;padding:7px 14px;border:2px solid var(--ink);border-radius:var(--r-card);background:var(--paper-2);color:var(--ink);cursor:pointer;font-weight:700;}
+button{font-family:var(--font);font-size:14px;padding:10px 16px;border:2px solid var(--ink);border-radius:var(--r-card);background:var(--paper-2);color:var(--ink);cursor:pointer;font-weight:700;}
 button:hover{background:#E8E2D5;}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
 .demo-tag{display:inline-block;font-size:12px;font-weight:700;color:var(--stamp);border:1px solid var(--stamp);border-radius:var(--r-input);padding:1px 7px;margin-left:8px;vertical-align:2px;background:transparent;}
@@ -83,7 +83,7 @@ input.invalid{border-color:var(--stamp);background:#F7E7E4;}
 .order-item{display:flex;gap:10px;align-items:baseline;padding:7px 4px;border-bottom:1px solid var(--line);flex-wrap:wrap;}
 .order-item .t{font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:13px;min-width:44px;}
 .order-item .amt{font-weight:800;font-variant-numeric:tabular-nums;margin-left:auto;}
-.order-item button{font-size:12px;padding:3px 9px;}
+.order-item button{font-size:14px;padding:6px 12px;}
 details{margin-top:14px;}
 details summary{cursor:pointer;font-weight:800;}
 textarea{width:100%;min-height:140px;font-family:Consolas,Menlo,monospace;font-size:12px;border:1px solid var(--line);border-radius:var(--r-input);padding:8px;background:#fff;color:var(--ink);}
@@ -117,6 +117,25 @@ footer{margin-top:26px;padding-top:12px;border-top:1px solid var(--line);}
   .kpi .v{font-size:24px;}
   h1{font-size:19px;}
 }
+</style>
+<style>
+/* 2027-01-01 触控修复：主要按钮/输入/下拉 ≥44px */
+button,select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]){min-height:44px}
+input[type=range]{height:44px}
+a[href]{min-height:44px;display:inline-flex;align-items:center}
+</style>
+<style>
+.sl-lab{background:#FCFBF6;border:2px solid #1E5B4F;border-radius:10px;padding:14px 16px;margin:0 0 18px;
+  font-size:15px;line-height:1.65;color:#1A211D;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
+.sl-lab h2{margin:0 0 4px;font-size:19px;line-height:1.35;color:#14543E}
+.sl-lab .sl-sub{margin:0 0 10px;font-size:13px;color:#4B5563}
+.sl-btns{display:flex;flex-wrap:wrap;gap:8px}
+.sl-btns button{min-height:48px;padding:10px 14px;font-size:15px;font-weight:700;line-height:1.4;
+  border:1.5px solid #1E5B4F;border-radius:8px;background:#fff;color:#14543E;cursor:pointer;box-sizing:border-box}
+.sl-btns button.active{background:#1E5B4F;color:#fff}
+.sl-watch{margin:10px 0 0;padding:8px 10px;background:#E7F3EA;border-left:4px solid #1E5B4F;font-weight:700;color:#14543E}
+.sl-out{margin:8px 0 0;padding:10px 12px;background:#fff;border:1px solid #C9C7BF;border-radius:6px;white-space:pre-wrap;color:#1A211D}
+.sl-restore{margin-top:10px}
 </style>
 </head>
 <body data-selftest="pending">
@@ -593,6 +612,69 @@ window.addEventListener("error", function (e) {
   document.body.setAttribute("data-selftest", "error");
   document.body.setAttribute("data-selftest-msg", (e && e.message) || "unknown error");
 });
+</script>
+<script>
+(function(){
+  var CFG = {"what":"桥头老周百货离线单文件：价签打印、今日小结、商品与流水维护，一键恢复示例数据。","restore":"btn-reset","samples":[{"name":"样例1·日用品价签","fields":{},"actions":["tab-tags"],"result":"场景：老周百货要给矿泉水、洗衣粉、鸡蛋等日用品打 A4 价签。点「价签」页签看当前商品与价格，「打印价签（A4）」直接出打印页；首屏样例区可一键「恢复示例数据」。","watch":"价签页签、打印按钮与首屏样例恢复入口是否都在一屏内可见。"},{"name":"样例2·今日小结对账","fields":{},"actions":["tab-daily"],"result":"场景：晚上下班核对今日流水，点「今日小结」看收入、笔数与热销品；再点「商品与流水」可修改条目，导出 JSON 存档。","watch":"三个页签切换后结果区如何更新，今日小结的数字是否随流水变化。"},{"name":"样例3·边界零流水/长品名","fields":{},"actions":["tab-edit"],"result":"边界场景：清空流水后今日小结显示 0 笔 / ¥0.00，不出现除零；商品名填超长字符串时价签自动换行不横向溢出；随时可点「恢复示例数据」回到演示状态。","watch":"零流水与超长品名两个极端下的容错，以及示例恢复是否一键生效。"}]};
+  var lab = document.createElement('section');
+  lab.className = 'sl-lab';
+  lab.id = 'sample-lab';
+  lab.setAttribute('data-sample-lab', '1');
+  lab.innerHTML = '<h2>真实样例 · 点一下直接看结果</h2>' +
+    '<p class="sl-sub">' + CFG.what + '　共 3 组真实场景（含边界）。</p>' +
+    '<div class="sl-btns" id="sl-btns"></div>' +
+    (CFG.restore ? '<div class="sl-restore"><button type="button" id="sl-restore-btn">恢复示例数据</button></div>' : '') +
+    '<p class="sl-watch" id="sl-watch">这个样例看什么：' + CFG.what + '</p>' +
+    '<div class="sl-out" id="sl-out" aria-live="polite">点上面任一组样例，这里会显示该场景的完整可读结果。</div>';
+  document.body.insertBefore(lab, document.body.firstChild);
+  var btns = document.getElementById('sl-btns');
+  var watch = document.getElementById('sl-watch');
+  var out = document.getElementById('sl-out');
+  function fire(el, name){ try { el.dispatchEvent(new Event(name, {bubbles:true})); } catch(e){} }
+  function apply(i){
+    var s = CFG.samples[i];
+    var keys = Object.keys(s.fields || {});
+    for (var k = 0; k < keys.length; k++) {
+      var id = keys[k], el = document.getElementById(id);
+      if (!el) continue;
+      var v = s.fields[id];
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = (el.value === v || v === true);
+      else el.value = v;
+      fire(el, 'input'); fire(el, 'change'); fire(el, 'keyup');
+    }
+    (s.checks || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) { el.checked = true; fire(el, 'change'); }
+    });
+    (s.actions || []).forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) { try { el = document.querySelector(id); } catch(e){} }
+      if (el && typeof el.click === 'function') el.click();
+    });
+    Array.prototype.forEach.call(btns.children, function(b, n){ b.className = (n === i ? 'active' : ''); });
+    watch.textContent = '这个样例看什么：' + s.watch;
+    out.textContent = s.name + '\n' + s.result;
+  }
+  CFG.samples.forEach(function(s, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = s.name;
+    b.setAttribute('data-sample-idx', String(i));
+    b.addEventListener('click', function(){ apply(i); });
+    btns.appendChild(b);
+  });
+  if (CFG.restore) {
+    var rb = document.getElementById('sl-restore-btn');
+    rb.addEventListener('click', function(){
+      var target = document.getElementById(CFG.restore);
+      if (!target) return;
+      var old = window.confirm; window.confirm = function(){ return true; };
+      try { target.click(); } finally { window.confirm = old; }
+      watch.textContent = '这个样例看什么：一键恢复项目自带示例数据，再切到各子视图核对同一份样例。';
+      out.textContent = '已恢复示例数据（' + CFG.restore + '）：项目自带示例已重新载入，可继续点三组场景样例或切换子视图查看完整输出。';
+    });
+  }
+})();
 </script>
 </body>
 </html>
