@@ -48,3 +48,8 @@
 ## 许可证
 
 MIT 许可证，见 [LICENSE](LICENSE)。可以自由使用、修改和分发，保留版权声明即可。
+
+## 更多项目
+
+- [agent-dev-tools](https://github.com/longhuang66/agent-dev-tools)：Agent 技能与方法（多源阅读、技能安全审计、AI视频人物设计）
+- [emberfrost-curling](https://github.com/longhuang66/emberfrost-curling)：浏览器冰壶游戏
